@@ -449,7 +449,76 @@ async function loadDashboard(session) {
   document.getElementById('dash-status').textContent =
     'Your personal trading data.';
 }
+const tradeForm = document.getElementById('add-trade-form');
 
+if (tradeForm) {
+  tradeForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const message = document.getElementById('trade-message');
+    const button = tradeForm.querySelector('button[type="submit"]');
+
+    message.textContent = 'Saving trade...';
+    button.disabled = true;
+
+    try {
+      const { data: { user }, error: userError } = await db.auth.getUser();
+
+      if (userError || !user) {
+        throw new Error('Please login again.');
+      }
+
+      const entry = Number(document.getElementById('trade-entry').value);
+      const exit = Number(document.getElementById('trade-exit').value);
+      const quantity = Number(document.getElementById('trade-quantity').value);
+      const charges = Number(document.getElementById('trade-charges').value || 0);
+      const side = document.getElementById('trade-side').value;
+
+      if (entry <= 0 || exit <= 0 || quantity <= 0 || charges < 0) {
+        throw new Error('Please enter valid trade values.');
+      }
+
+      const grossPnl = side === 'BUY'
+        ? (exit - entry) * quantity
+        : (entry - exit) * quantity;
+
+      const pnl = grossPnl - charges;
+
+      const { error } = await db.from('trades').insert({
+        user_id: user.id,
+        trade_date: document.getElementById('trade-date').value,
+        symbol: document.getElementById('trade-symbol').value,
+        option_type: document.getElementById('trade-option').value,
+        trade_side: side,
+        entry_price: entry,
+        exit_price: exit,
+        quantity,
+        charges,
+        pnl,
+        strategy: document.getElementById('trade-strategy').value,
+        notes: document.getElementById('trade-notes').value
+      });
+
+      if (error) throw error;
+
+      message.textContent = 'Trade saved successfully! P&L: ₹' + pnl.toFixed(2);
+      tradeForm.reset();
+      document.getElementById('trade-date').value =
+        new Date().toLocaleDateString('en-CA');
+
+      const { data: { session } } = await db.auth.getSession();
+      await loadDashboard(session);
+
+    } catch (error) {
+      message.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  document.getElementById('trade-date').value =
+    new Date().toLocaleDateString('en-CA');
+}
 const { data: { session } } = await db.auth.getSession();
 await loadDashboard(session);
 
