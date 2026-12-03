@@ -491,8 +491,8 @@ async function loadDashboard(session) {
       return;
     }
 
-    const { data: { session } } = await db.auth.getSession();
-    await loadDashboard(session);
+  const { data: { session: refreshedSession } } = await db.auth.getSession();
+await loadDashboard(refreshedSession);
   });
 
   actionTd.appendChild(editBtn);
