@@ -399,7 +399,7 @@ async function loadDashboard(session) {
 
   const { data, error } = await db
     .from('trades')
-    .select('trade_date,symbol,pnl')
+    .select('id,trade_date,symbol,option_type,trade_side,entry_price,exit_price,quantity,charges,pnl,strategy,notes')
     .order('trade_date', { ascending: false });
 
   if (error) {
