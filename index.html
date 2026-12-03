@@ -1,726 +1,208 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SUNNY SAMAL | Trading Journal</title>
 <meta name="description" content="Record trades, review P&L and improve trading discipline with SUNNY SAMAL Trading Journal.">
 <style>
-:root{--g:#159968;--ink:#142033;--muted:#667085;--line:#e7ebf0;--soft:#f6f9f7}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:15px/1.6 Inter,Arial,sans-serif;color:var(--ink)}a{text-decoration:none;color:inherit}.wrap{max-width:1140px;width:calc(100% - 40px);margin:auto}header{height:72px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#ffffffed;backdrop-filter:blur(10px);z-index:4}.nav{height:100%;display:flex;align-items:center;justify-content:space-between}.logo{font-weight:900;letter-spacing:.5px}.logo b,.green{color:var(--g)}.links{display:flex;gap:26px;color:#596579;font-size:14px}.btn{display:inline-block;background:var(--g);color:white;padding:11px 19px;border-radius:8px;font-weight:750;font-size:14px}.btn.outline{background:white;color:var(--ink);border:1px solid var(--line)}.hero{background:linear-gradient(180deg,#f4faf6,#fff);padding:72px 0}.hero-grid,.split{display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center}.tag{color:var(--g);font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}h1{font-size:clamp(40px,5vw,60px);line-height:1.08;letter-spacing:-2px;margin:15px 0}.lead{font-size:17px;color:var(--muted);max-width:520px}.ctas{display:flex;gap:12px;flex-wrap:wrap;margin:25px 0}.muted{color:var(--muted)}.preview{background:#111f34;padding:13px;border-radius:17px;box-shadow:0 24px 60px #14203325}.screen{background:#f7f9fc;border-radius:10px;padding:16px}.dashhead{display:flex;justify-content:space-between;margin-bottom:12px;font-size:13px;font-weight:750}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.metric,.chartbox,.mini{background:white;border:1px solid var(--line);border-radius:8px;padding:10px}.metric small{display:block;color:#8792a2;font-size:10px}.metric b{font-size:16px}.pos{color:var(--g)}.chartbox{margin-top:9px}.chartbox small{color:#8792a2}.chart{width:100%;height:105px}.minis{display:grid;grid-template-columns:1.2fr .8fr;gap:9px;margin-top:9px}.mini{font-size:10px}.mini strong{display:block;margin-bottom:7px}.trade{display:flex;justify-content:space-between;border-top:1px solid #eef0f3;padding:5px 0;color:#647084}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.calendar i{font-style:normal;text-align:center;background:#e8f7ef;color:var(--g);padding:5px 0;border-radius:4px}.calendar i.red{background:#fff0ef;color:#bd4d4d}.trust{padding:20px 0;border-block:1px solid var(--line);text-align:center}.trust small{color:#8993a2;font-weight:800;letter-spacing:1px}.symbols{display:flex;justify-content:center;gap:35px;flex-wrap:wrap;margin-top:10px;font-weight:850;color:#536176}section{padding:72px 0}.heading{text-align:center;max-width:670px;margin:0 auto 34px}.heading h2,.split h2{font-size:clamp(29px,4vw,40px);line-height:1.15;letter-spacing:-1px;margin:10px 0}.heading p,.split p{color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{border:1px solid var(--line);border-radius:13px;padding:22px}.ico{width:37px;height:37px;border-radius:9px;background:#e8f7ef;color:var(--g);display:grid;place-items:center;font-weight:900;font-size:18px}.card h3{margin:12px 0 5px;font-size:17px}.card p{margin:0;color:var(--muted);font-size:13px}.soft{background:var(--soft)}.check{list-style:none;padding:0}.check li{padding:6px 0;color:#4c596b}.check li:before{content:'✓';color:var(--g);font-weight:900;margin-right:10px}.panel{border:1px solid var(--line);border-radius:15px;padding:22px;background:white;box-shadow:0 15px 40px #1420330d}.row{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:11px 0;color:var(--muted);font-size:13px}.row b{color:var(--ink)}.bar{height:8px;background:#edf1f4;border-radius:10px;margin:8px 0 14px}.bar i{display:block;height:100%;background:var(--g);border-radius:10px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.step{padding:18px;background:#f5f8f7;border-top:2px solid var(--g);border-radius:0 0 10px 10px}.step small{color:var(--g);font-weight:850}.step h3{font-size:16px;margin:8px 0 4px}.step p{font-size:12px;color:var(--muted);margin:0}.calendar-panel{background:#122139;color:white;border-radius:16px;padding:22px}.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.calgrid span{font-size:9px;color:#aab8ca;text-align:center}.calgrid b{font-size:10px;text-align:center;background:#18875f;padding:10px 2px;border-radius:6px}.calgrid b.loss{background:#914c50}.price-area{background:#f5f9f6}.pricecard{max-width:460px;margin:auto;text-align:center;padding:30px;background:white;border:1px solid #dfe9e2;border-radius:16px}.price{font-size:49px;font-weight:900}.price small{font-size:15px;color:var(--muted);font-weight:500}.pricecard ul{text-align:left;max-width:290px;margin:20px auto;padding:0;list-style:none}.pricecard li{padding:5px 0;color:#4c596b}.pricecard li:before{content:'✓';color:var(--g);margin-right:10px;font-weight:900}.note{font-size:11px;color:#929baa}.faq{max-width:760px;margin:auto}.faq details{padding:16px 2px;border-bottom:1px solid var(--line)}summary{font-weight:750;cursor:pointer}.faq p{color:var(--muted);font-size:14px}.cta{background:#122139;color:white;text-align:center;padding:42px;border-radius:16px}.cta p{color:#b9c5d3}footer{padding:28px 0;border-top:1px solid var(--line);color:#8993a2;font-size:12px}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
-@media(max-width:800px){.links{display:none}.hero-grid,.split{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}}@media(max-width:540px){.wrap{width:calc(100% - 28px)}.hero{padding:45px 0}.metrics{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.minis{grid-template-columns:1fr}section{padding:52px 0}.cta{padding:28px 18px}}
-  .add-trade-card {
-  background: #111d21;
-  border: 1px solid #263a3d;
-  border-radius: 18px;
-  padding: 28px;
-  margin: 30px 0;
+:root{--g:#159968;--ink:#142033;--muted:#667085;--line:#e7ebf0;--soft:#f6f9f7}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.6 Inter,Arial,sans-serif;color:var(--ink)}
+a{text-decoration:none;color:inherit}
+.wrap{max-width:1140px;width:calc(100% - 40px);margin:auto}
+header{height:72px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#ffffffed;backdrop-filter:blur(10px);z-index:4}
+.nav{height:100%;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:900;letter-spacing:.5px}
+.logo b,.green{color:var(--g)}
+.links{display:flex;gap:26px;color:#596579;font-size:14px}
+.btn{display:inline-block;background:var(--g);color:white;padding:11px 19px;border-radius:8px;font-weight:750;font-size:14px;border:0;cursor:pointer}
+.btn.outline{background:white;color:var(--ink);border:1px solid var(--line)}
+.hero{background:linear-gradient(180deg,#f4faf6,#fff);padding:72px 0}
+.hero-grid,.split{display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center}
+.tag{color:var(--g);font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
+.hero h1{font-size:clamp(40px,5vw,60px);line-height:1.08;letter-spacing:-2px;margin:15px 0}
+.lead{font-size:17px;color:var(--muted);max-width:520px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin:25px 0}
+.muted{color:var(--muted)}
+.preview{background:#111f34;padding:13px;border-radius:17px;box-shadow:0 24px 60px #14203325}
+.screen{background:#f7f9fc;border-radius:10px;padding:16px}
+.dashhead{display:flex;justify-content:space-between;margin-bottom:12px;font-size:13px;font-weight:750}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.metric,.chartbox,.mini{background:white;border:1px solid var(--line);border-radius:8px;padding:10px}
+.metric small{display:block;color:#8792a2;font-size:10px}
+.metric b{font-size:16px}
+.pos{color:var(--g)}
+.chartbox{margin-top:9px}
+.chartbox small{color:#8792a2}
+.chart{width:100%;height:105px}
+.minis{display:grid;grid-template-columns:1.2fr .8fr;gap:9px;margin-top:9px}
+.mini{font-size:10px}
+.mini strong{display:block;margin-bottom:7px}
+.trade{display:flex;justify-content:space-between;border-top:1px solid #eef0f3;padding:5px 0;color:#647084}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.calendar i{font-style:normal;text-align:center;background:#e8f7ef;color:var(--g);padding:5px 0;border-radius:4px}
+.calendar i.red{background:#fff0ef;color:#bd4d4d}
+.trust{padding:20px 0;border-block:1px solid var(--line);text-align:center}
+.trust small{color:#8993a2;font-weight:800;letter-spacing:1px}
+.symbols{display:flex;justify-content:center;gap:35px;flex-wrap:wrap;margin-top:10px;font-weight:850;color:#536176}
+.public-section{padding:72px 0}
+.heading{text-align:center;max-width:670px;margin:0 auto 34px}
+.heading h2,.split h2{font-size:clamp(29px,4vw,40px);line-height:1.15;letter-spacing:-1px;margin:10px 0}
+.heading p,.split p{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{border:1px solid var(--line);border-radius:13px;padding:22px}
+.ico{width:37px;height:37px;border-radius:9px;background:#e8f7ef;color:var(--g);display:grid;place-items:center;font-weight:900;font-size:18px}
+.card h3{margin:12px 0 5px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:13px}
+.soft{background:var(--soft)}
+.check{list-style:none;padding:0}
+.check li{padding:6px 0;color:#4c596b}
+.check li:before{content:'✓';color:var(--g);font-weight:900;margin-right:10px}
+.panel{border:1px solid var(--line);border-radius:15px;padding:22px;background:white;box-shadow:0 15px 40px #1420330d}
+.row{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:11px 0;color:var(--muted);font-size:13px}
+.row b{color:var(--ink)}
+.bar{height:8px;background:#edf1f4;border-radius:10px;margin:8px 0 14px}
+.bar i{display:block;height:100%;background:var(--g);border-radius:10px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{padding:18px;background:#f5f8f7;border-top:2px solid var(--g);border-radius:0 0 10px 10px}
+.step small{color:var(--g);font-weight:850}
+.step h3{font-size:16px;margin:8px 0 4px}
+.step p{font-size:12px;color:var(--muted);margin:0}
+.price-area{background:#f5f9f6}
+.pricecard{max-width:460px;margin:auto;text-align:center;padding:30px;background:white;border:1px solid #dfe9e2;border-radius:16px}
+.price{font-size:49px;font-weight:900}
+.price small{font-size:15px;color:var(--muted);font-weight:500}
+.pricecard ul{text-align:left;max-width:290px;margin:20px auto;padding:0;list-style:none}
+.pricecard li{padding:5px 0;color:#4c596b}
+.pricecard li:before{content:'✓';color:var(--g);margin-right:10px;font-weight:900}
+.note{font-size:11px;color:#929baa}
+.faq{max-width:760px;margin:auto}
+.faq details{padding:16px 2px;border-bottom:1px solid var(--line)}
+summary{font-weight:750;cursor:pointer}
+.faq p{color:var(--muted);font-size:14px}
+footer{padding:28px 0;border-top:1px solid var(--line);color:#8993a2;font-size:12px}
+.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+#access .auth-card{max-width:460px;margin:40px auto;padding:32px;background:#111d25;border:1px solid #263b43;border-radius:20px;color:#fff}
+#access label{display:block;color:#d5e2e5;font-size:13px;margin:10px 0 6px}
+#access input{width:100%;padding:13px;margin:0 0 12px;border-radius:8px;border:1px solid #40545b;background:#172831;color:white}
+#auth-message{color:#a6f0cf;text-align:center;min-height:20px}
+#trading-dashboard{display:none;background:#0b171d;color:#eef7f5;padding:24px;min-height:100vh;font-family:Arial,sans-serif}
+#trading-dashboard *{box-sizing:border-box}
+#trading-dashboard .journal-shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;max-width:1500px;margin:auto}
+#trading-dashboard aside{background:#12232b;border:1px solid #29404a;border-radius:18px;padding:22px;height:fit-content;position:sticky;top:20px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#trading-dashboard aside a{display:block;padding:13px;color:#c4d5d7;border-radius:9px;transition:.2s}
+#trading-dashboard aside a:hover{background:#203a40;color:#39d6a0}
+#trading-dashboard .journal-main{min-width:0}
+#trading-dashboard .journal-topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:25px}
+#trading-dashboard h1,#trading-dashboard h2{letter-spacing:-.4px}
+#trading-dashboard .dash-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:22px 0}
+#trading-dashboard .dash-card{background:linear-gradient(145deg,#192f38,#12232b);border:1px solid #294650;border-radius:15px;padding:20px;min-width:0;box-shadow:0 8px 22px rgba(0,0,0,.13);transition:.2s}
+#trading-dashboard .dash-card:hover{transform:translateY(-3px);border-color:#39d6a0}
+#trading-dashboard .dash-card p{color:#9bb2b8;font-size:13px;margin:0 0 14px}
+#trading-dashboard .dash-card h2{color:#39d6a0;font-size:23px;margin:0;overflow-wrap:anywhere}
+#trading-dashboard .add-trade-card,#trading-dashboard .pnl-chart-card,#trading-dashboard .dash-table-wrap{background:#14232c;border:1px solid #29404a;border-radius:16px;padding:22px;margin:24px 0;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+#trading-dashboard .trade-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0}
+#trading-dashboard label{display:inline-block;color:#b9cbd0;font-size:13px;margin-bottom:8px}
+#trading-dashboard input,#trading-dashboard select,#trading-dashboard textarea{width:100%;min-height:43px;background:#0d1b22;color:#eef7f5;border:1px solid #34505a;border-radius:8px;padding:11px 12px;outline:none}
+#trading-dashboard input:focus,#trading-dashboard select:focus{border-color:#39d6a0;box-shadow:0 0 0 2px rgba(57,214,160,.12)}
+#trading-dashboard .btn{background:#20b987;color:#061b16;border:0;border-radius:9px;padding:12px 20px;font-weight:700;cursor:pointer}
+#trading-dashboard .btn:hover{background:#39d6a0}
+#trading-dashboard .dash-table-wrap{overflow-x:auto}
+#trading-dashboard .dash-table{width:100%;min-width:520px;border-collapse:collapse}
+#trading-dashboard .dash-table th{color:#8fa8af;background:#102129;font-size:12px;text-align:left;padding:14px;border-bottom:1px solid #29404a}
+#trading-dashboard .dash-table td{color:#e0ecee;padding:15px 14px;border-bottom:1px solid #263c44;font-size:13px}
+#trading-dashboard .dash-table tr:hover td{background:rgba(57,214,160,.035)}
+@media(max-width:1100px){#trading-dashboard .dash-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.links{display:none}.hero-grid,.split{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){
+#trading-dashboard{padding:12px}
+#trading-dashboard .journal-shell{grid-template-columns:minmax(0,1fr);gap:16px}
+#trading-dashboard aside{position:static;padding:15px}
+#trading-dashboard aside a{display:inline-block;padding:10px;font-size:12px}
+#trading-dashboard .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#trading-dashboard .dash-card{padding:15px}
+#trading-dashboard .dash-card h2{font-size:19px}
+#trading-dashboard .trade-form-grid{grid-template-columns:1fr}
+#trading-dashboard .add-trade-card,#trading-dashboard .pnl-chart-card,#trading-dashboard .dash-table-wrap{padding:15px}
 }
-
-.add-trade-card h2 {
-  color: #e9f5f1;
-  margin: 0 0 24px;
-  font-size: 23px;
-}
-
-.trade-form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 22px;
-}
-
-.trade-form-grid label {
-  display: block;
-  color: #a9c0ba;
-  font-size: 13px;
-  margin-bottom: 8px;
-}
-
-.trade-form-grid input,
-.trade-form-grid select {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 13px;
-  border-radius: 9px;
-  border: 1px solid #304649;
-  background: #0b1518;
-  color: #e9f5f1;
-  font-size: 14px;
-  outline: none;
-}
-
-.trade-form-grid input:focus,
-.trade-form-grid select:focus {
-  border-color: #39d6a0;
-}
-
-#add-trade-form button {
-  cursor: pointer;
-  border: none;
-}
-
-#trade-message {
-  color: #39d6a0;
-  margin-top: 14px;
-}
-
-@media (max-width: 600px) {
-  .add-trade-card {
-    padding: 18px;
-  }
-
-  .trade-form-grid {
-    grid-template-columns: 1fr;
-  }
-}
-</style></head><body>
+@media(max-width:540px){.wrap{width:calc(100% - 28px)}.hero{padding:45px 0}.metrics{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.minis{grid-template-columns:1fr}.public-section{padding:52px 0}}
+@media(max-width:380px){#trading-dashboard .dash-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
 <header><div class="wrap nav"><a class="logo" href="#">SUNNY <b>SAMAL</b></a><nav class="links"><a href="#features">Features</a><a href="#workflow">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav><a class="btn" href="#access">Login / Sign up</a></div></header>
-<main>
+
+<main id="public-site">
 <section class="hero"><div class="wrap hero-grid"><div><div class="tag">Trading journal for Indian markets</div><h1>Every trade has a lesson. <span class="green">Make it count.</span></h1><p class="lead">Record your trades, understand your P&amp;L and discover the habits behind your results — all in one simple trading workspace.</p><div class="ctas"><a class="btn" href="#access">Get Started</a><a class="btn outline" href="#features">Explore Features</a></div><small class="muted">Built for NIFTY · BANKNIFTY · SENSEX · STOCKS</small></div>
 <div class="preview"><div class="screen"><div class="dashhead"><span>Trading dashboard</span><span class="muted">Sample preview · This month</span></div><div class="metrics"><div class="metric"><small>Net P&amp;L</small><b class="pos">₹24,850</b></div><div class="metric"><small>Win rate</small><b>64.2%</b></div><div class="metric"><small>Total trades</small><b>48</b></div><div class="metric"><small>Profit factor</small><b>1.82</b></div></div><div class="chartbox"><small>Equity curve · Illustrative data</small><svg class="chart" viewBox="0 0 500 110" preserveAspectRatio="none"><path d="M0 90 L40 75 L80 82 L120 55 L160 66 L200 42 L240 53 L280 30 L320 39 L360 18 L400 27 L450 9 L500 15" fill="none" stroke="#159968" stroke-width="3" stroke-linecap="round"/></svg></div><div class="minis"><div class="mini"><strong>Recent trades</strong><div class="trade"><span>NIFTY Options</span><b class="pos">+₹4,250</b></div><div class="trade"><span>BANKNIFTY</span><b style="color:#bd4d4d">−₹1,150</b></div><div class="trade"><span>SENSEX Options</span><b class="pos">+₹2,800</b></div></div><div class="mini"><strong>Monthly calendar</strong><div class="calendar"><i>1</i><i class="red">2</i><i>3</i><i>4</i><i>5</i><i class="red">6</i><i>7</i><i>8</i><i>9</i><i>10</i><i class="red">11</i><i>12</i><i>13</i><i>14</i></div></div></div></div></div></div></section>
 <div class="trust"><div class="wrap"><small>DESIGNED FOR YOUR TRADING WORKFLOW</small><div class="symbols"><span>NIFTY</span><span>BANKNIFTY</span><span>SENSEX</span><span>STOCKS</span><span>F&amp;O</span></div><p class="note">Broker imports such as Dhan, Zerodha and others are planned, subject to API access and approval.</p></div></div>
-<section id="features"><div class="wrap"><div class="heading"><div class="tag">One connected workspace</div><h2>More than a trade log.</h2><p>Capture what happened, measure your performance and learn from every trading session.</p></div><div class="cards">
+<section id="features" class="public-section"><div class="wrap"><div class="heading"><div class="tag">One connected workspace</div><h2>More than a trade log.</h2><p>Capture what happened, measure your performance and learn from every trading session.</p></div><div class="cards">
 <div class="card"><div class="ico">↗</div><h3>Trade Journal</h3><p>Record entry, exit, quantity, charges, setup, reason and lessons for every trade.</p></div>
 <div class="card"><div class="ico">₹</div><h3>P&amp;L Analytics</h3><p>Review net P&amp;L, win rate, average win/loss and profit factor in one view.</p></div>
-<div class="card"><div class="ico">▦</div><h3>Trading Calendar</h3><p>See daily and weekly results and open any date to review your trades.</p></div>
+<div class="card"><div class="ico">▦</div><h3>Trading Calendar</h3><p>See daily and weekly results and review your trades.</p></div>
 <div class="card"><div class="ico">◎</div><h3>Strategy Analysis</h3><p>Compare your setups and identify which strategies need more review.</p></div>
 <div class="card"><div class="ico">✓</div><h3>Risk &amp; Discipline</h3><p>Track stop-loss discipline, risk per trade and recurring execution mistakes.</p></div>
-<div class="card"><div class="ico">⇄</div><h3>Broker Import</h3><p>Plan for supported broker imports and CSV uploads, with secure read-only access where available.</p></div>
+<div class="card"><div class="ico">⇄</div><h3>Broker Import</h3><p>Plan for supported broker imports and CSV uploads, subject to access and approval.</p></div>
 </div></div></section>
-<section class="soft"><div class="wrap split"><div><div class="tag">Performance, made clear</div><h2>Know what is working — and what needs work.</h2><p>Move beyond a single profit or loss number. Review the quality of your decisions across instruments, strategies and trading days.</p><ul class="check"><li>Daily, weekly and monthly P&amp;L views</li><li>Win rate and average win/loss analysis</li><li>Strategy-wise performance comparison</li><li>Trade notes and mistake tracking</li></ul></div><div class="panel"><b>Performance snapshot</b><p class="note">Illustrative figures — not actual trading results.</p><div class="row"><span>Win rate</span><b>64.2%</b></div><div class="bar"><i style="width:64%"></i></div><div class="row"><span>Profit factor</span><b>1.82</b></div><div class="bar"><i style="width:72%"></i></div><div class="row"><span>Rule-following score</span><b>78 / 100</b></div><div class="bar"><i style="width:78%"></i></div><div class="row"><span>Best setup</span><b>Trend Pullback</b></div></div></div></section>
-<section><div class="wrap split"><div class="calendar-panel"><b>Monthly P&amp;L calendar · Sample</b><div class="calgrid"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span><b>+2.1k</b><b>+1.4k</b><b class="loss">−900</b><b>+3.2k</b><b>+1.8k</b><b class="loss">−1.2k</b><b>+2.6k</b><b>+900</b><b class="loss">−700</b><b>+2.4k</b><b>+1.1k</b><b class="loss">−600</b><b>+3.5k</b><b>+1.7k</b></div></div><div><div class="tag">See the bigger picture</div><h2>Your month, one trading day at a time.</h2><p>Spot profitable sessions, difficult days and patterns in your trading routine. Open a date in your future dashboard to inspect the trades behind its result.</p></div></div></section>
-<section id="workflow" class="soft"><div class="wrap"><div class="heading"><div class="tag">Simple daily process</div><h2>Prepare. Trade. Review. Improve.</h2><p>A repeatable workflow to help you learn from your own trading data.</p></div><div class="steps"><div class="step"><small>01 · PREPARE</small><h3>Set your plan</h3><p>Write down market context, strategy and risk.</p></div><div class="step"><small>02 · RECORD</small><h3>Log your trades</h3><p>Capture entries, exits, quantities and reasons.</p></div><div class="step"><small>03 · REVIEW</small><h3>Study the result</h3><p>Check P&amp;L, execution quality and mistakes.</p></div><div class="step"><small>04 · IMPROVE</small><h3>Learn and adjust</h3><p>Use your journal to plan the next session.</p></div></div></div></section>
-<section id="pricing" class="price-area"><div class="wrap"><div class="heading"><div class="tag">Straightforward pricing</div><h2>One plan. Your complete journal.</h2><p>Simple monthly access for traders who want to review their performance.</p></div><div class="pricecard"><div class="tag">SUNNY SAMAL TRADING JOURNAL</div><div class="price">₹499 <small>/ month</small></div><p class="muted">Monthly subscription · planned launch price</p><ul><li>Personal trade journal</li><li>Trade history and P&amp;L reports</li><li>Calendar and analytics</li><li>Strategy and risk review tools</li><li>Private user account</li></ul><a class="btn" href="#access">Get Started</a><p class="note">Payment checkout and subscription activation will be connected before public launch. Final tax display will be confirmed.</p></div></div></section>
-<section id="faq"><div class="wrap"><div class="heading"><div class="tag">Questions</div><h2>Frequently asked questions</h2></div><div class="faq"><details><summary>What is SUNNY SAMAL Trading Journal?</summary><p>A planned online workspace to record trades, review P&amp;L and analyse trading performance.</p></details><details><summary>Which markets will it support?</summary><p>The initial product is planned around NIFTY, BANKNIFTY, SENSEX and stocks.</p></details><details><summary>Will trades import automatically from my broker?</summary><p>Broker imports are planned. Availability depends on each broker's API access, permissions and technical integration. Manual entry and supported file imports can be provided as alternatives.</p></details><details><summary>Will my trading data be private?</summary><p>Each account is intended to have private, user-specific records. Secure authentication and database access controls must be completed and tested before launch.</p></details></div></div></section>
-
-<section id="access">
-  <div class="wrap">
-    <div style="max-width:460px;margin:40px auto;padding:32px;background:#111d25;border:1px solid #263b43;border-radius:20px;color:#fff;">
-      <div style="text-align:center;margin-bottom:25px;">
-        <h2 style="font-size:28px;margin-bottom:8px;">Welcome to Sunny Samal</h2>
-        <p style="color:#9aafb5;">Your AI Trading Journal starts here.</p>
-      </div>
-
-      <div style="display:flex;gap:10px;margin-bottom:24px;">
-        <button type="button" onclick="document.getElementById('login-form').style.display='block';document.getElementById('signup-form').style.display='none';" style="flex:1;padding:12px;background:#a6f0cf;color:#10221b;border:0;border-radius:8px;font-weight:bold;cursor:pointer;">Login</button>
-        <button type="button" onclick="document.getElementById('signup-form').style.display='block';document.getElementById('login-form').style.display='none';" style="flex:1;padding:12px;background:#263b43;color:#fff;border:0;border-radius:8px;cursor:pointer;">Sign Up</button>
-      </div>
-
-      <form id="login-form">
-        <label>Email Address</label>
-        <input type="email" id="login-email" placeholder="Enter your email" required style="width:100%;padding:13px;margin:8px 0 18px;border-radius:8px;border:1px solid #40545b;background:#172831;color:white;box-sizing:border-box;">
-
-        <label>Password</label>
-        <input type="password" id="login-password" placeholder="Enter password" required style="width:100%;padding:13px;margin:8px 0 20px;border-radius:8px;border:1px solid #40545b;background:#172831;color:white;box-sizing:border-box;">
-
-        <button type="submit" style="width:100%;padding:14px;background:#a6f0cf;color:#10221b;border:0;border-radius:8px;font-weight:bold;cursor:pointer;">Login to Dashboard</button>
-      </form>
-
-      <form id="signup-form" style="display:none;">
-        <label>Full Name</label>
-        <input type="text" id="signup-name" placeholder="Enter your name" required style="width:100%;padding:13px;margin:8px 0 18px;border-radius:8px;border:1px solid #40545b;background:#172831;color:white;box-sizing:border-box;">
-
-        <label>Email Address</label>
-        <input type="email" id="signup-email" placeholder="Enter your email" required style="width:100%;padding:13px;margin:8px 0 18px;border-radius:8px;border:1px solid #40545b;background:#172831;color:white;box-sizing:border-box;">
-
-        <label>Password</label>
-        <input type="password" id="signup-password" placeholder="Create password (minimum 6 characters)" minlength="6" required style="width:100%;padding:13px;margin:8px 0 20px;border-radius:8px;border:1px solid #40545b;background:#172831;color:white;box-sizing:border-box;">
-
-        <button type="submit" style="width:100%;padding:14px;background:#a6f0cf;color:#10221b;border:0;border-radius:8px;font-weight:bold;cursor:pointer;">Create Account</button>
-      </form>
-
-      <p style="text-align:center;color:#82999f;font-size:12px;margin-top:22px;">Your trading data will remain private and secure.</p>
-    </div>
-  </div>
-</section>
-
-</main><footer><div class="wrap foot"><b style="color:#142033">SUNNY SAMAL · Trading Journal</b><span>© 2026 SUNNY SAMAL. Trading involves risk. This journal is a record-keeping and analytics tool, not investment advice.</span></div></footer>
-  
-<script type="module">
-
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-const supabase = createClient(
-  'https://hzrffcpxlecbvdqeyyup.supabase.co',
-  'sb_publishable_ObDxOe9x9PA15xlX85EfCw_J4nLJUcL'
-);
-
-const loginForm = document.getElementById('login-form');
-const signupForm = document.getElementById('signup-form');
-
-const message = document.createElement('p');
-message.id = 'auth-message';
-message.style.cssText = 'text-align:center;margin-top:15px;color:#a6f0cf;';
-document.getElementById('access').querySelector('.cta')?.appendChild(message);
-document.getElementById('access').querySelector('form')?.parentElement?.appendChild(message);
-
-loginForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  message.textContent = 'Logging in...';
-
-  const { error } = await supabase.auth.signInWithPassword({
-    email: document.getElementById('login-email').value,
-    password: document.getElementById('login-password').value
-  });
-
-  message.textContent = error ? error.message : 'Login successful! Dashboard setup is the next step.';
-});
-
-signupForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  message.textContent = 'Creating account...';
-
-  const { data, error } = await supabase.auth.signUp({
-    email: document.getElementById('signup-email').value,
-    password: document.getElementById('signup-password').value,
-    options: {
-      data: {
-        full_name: document.getElementById('signup-name').value
-      }
-    }
-  });
-
-  message.textContent = error
-    ? error.message
-    : 'Account created! Please check your email for verification.';
-});
-</script>
-
-/* SUNNY SAMAL - PROFESSIONAL TRADING DASHBOARD */
-
-#trading-dashboard {
-  font-family: Arial, sans-serif;
-  box-sizing: border-box;
-}
-
-#trading-dashboard *,
-#trading-dashboard *::before,
-#trading-dashboard *::after {
-  box-sizing: border-box;
-}
-
-#trading-dashboard > div {
-  grid-template-columns: 230px minmax(0, 1fr) !important;
-  gap: 24px !important;
-}
-
-#trading-dashboard aside {
-  box-shadow: 0 10px 30px rgba(0,0,0,.18);
-}
-
-#trading-dashboard aside a {
-  border-radius: 9px;
-  transition: .2s ease;
-}
-
-#trading-dashboard aside a:hover {
-  background: #203a40;
-  color: #39d6a0 !important;
-  padding-left: 18px !important;
-}
-
-#trading-dashboard h1,
-#trading-dashboard h2 {
-  letter-spacing: -.4px;
-}
-
-#trading-dashboard .dash-grid {
-  display: grid !important;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-  gap: 14px !important;
-  margin: 22px 0;
-}
-
-#trading-dashboard .dash-card {
-  background: linear-gradient(145deg, #192f38, #12232b) !important;
-  border: 1px solid #294650 !important;
-  border-radius: 15px !important;
-  padding: 20px !important;
-  min-width: 0;
-  box-shadow: 0 8px 22px rgba(0,0,0,.13);
-  transition: .2s ease;
-}
-
-#trading-dashboard .dash-card:hover {
-  transform: translateY(-3px);
-  border-color: #39d6a0 !important;
-}
-
-#trading-dashboard .dash-card p {
-  color: #9bb2b8 !important;
-  font-size: 13px !important;
-  margin: 0 0 14px !important;
-}
-
-#trading-dashboard .dash-card h2 {
-  color: #39d6a0 !important;
-  font-size: 23px !important;
-  margin: 0 !important;
-  overflow-wrap: anywhere;
-}
-
-#trading-dashboard .add-trade-card,
-#trading-dashboard .pnl-chart-card,
-#trading-dashboard .dash-table-wrap {
-  box-shadow: 0 10px 30px rgba(0,0,0,.15);
-}
-
-#trading-dashboard .trade-form-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px !important;
-  margin: 22px 0;
-}
-
-#trading-dashboard label {
-  display: inline-block;
-  color: #b9cbd0;
-  font-size: 13px;
-  margin-bottom: 8px;
-}
-
-#trading-dashboard input,
-#trading-dashboard select,
-#trading-dashboard textarea {
-  width: 100%;
-  min-height: 43px;
-  background: #0d1b22;
-  color: #eef7f5;
-  border: 1px solid #34505a;
-  border-radius: 8px;
-  padding: 11px 12px;
-  outline: none;
-}
-
-#trading-dashboard input:focus,
-#trading-dashboard select:focus,
-#trading-dashboard textarea:focus {
-  border-color: #39d6a0;
-  box-shadow: 0 0 0 2px rgba(57,214,160,.12);
-}
-
-#trading-dashboard .btn {
-  background: #20b987;
-  color: #061b16;
-  border: 0;
-  border-radius: 9px;
-  padding: 12px 20px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: .2s ease;
-}
-
-#trading-dashboard .btn:hover {
-  background: #39d6a0;
-  transform: translateY(-1px);
-}
-
-#trading-dashboard .dash-table-wrap {
-  overflow-x: auto;
-}
-
-#trading-dashboard .dash-table {
-  width: 100%;
-  min-width: 520px;
-  border-collapse: collapse;
-}
-
-#trading-dashboard .dash-table th {
-  color: #8fa8af;
-  background: #102129;
-  font-size: 12px;
-  text-align: left;
-  padding: 14px;
-  border-bottom: 1px solid #29404a;
-}
-
-#trading-dashboard .dash-table td {
-  color: #e0ecee;
-  padding: 15px 14px;
-  border-bottom: 1px solid #263c44;
-  font-size: 13px;
-}
-
-#trading-dashboard .dash-table tr:hover td {
-  background: rgba(57,214,160,.035);
-}
-
-/* TABLET */
-@media (max-width: 1100px) {
-  #trading-dashboard .dash-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  }
-
-  #trading-dashboard > div {
-    grid-template-columns: 190px minmax(0, 1fr) !important;
-  }
-}
-
-/* MOBILE */
-@media (max-width: 700px) {
-  #trading-dashboard {
-    padding: 12px !important;
-  }
-
-  #trading-dashboard > div {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 16px !important;
-  }
-
-  #trading-dashboard aside {
-    position: static !important;
-    padding: 15px !important;
-  }
-
-  #trading-dashboard aside a {
-    display: inline-block !important;
-    padding: 10px !important;
-    font-size: 12px;
-  }
-
-  #trading-dashboard aside p {
-    margin-top: 15px !important;
-  }
-
-  #trading-dashboard aside button {
-    max-width: 130px;
-  }
-
-  #trading-dashboard .dash-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 10px !important;
-  }
-
-  #trading-dashboard .dash-card {
-    padding: 15px !important;
-  }
-
-  #trading-dashboard .dash-card h2 {
-    font-size: 19px !important;
-  }
-
-  #trading-dashboard .trade-form-grid {
-    grid-template-columns: 1fr !important;
-  }
-
-  #trading-dashboard .pnl-chart-card,
-  #trading-dashboard .add-trade-card,
-  #trading-dashboard .dash-table-wrap {
-    padding: 15px !important;
-  }
-
-  #trading-dashboard #ss-overview h1 {
-    font-size: 23px !important;
-  }
-}
-
-@media (max-width: 380px) {
-  #trading-dashboard .dash-grid {
-    grid-template-columns: 1fr !important;
-  }
-}
-
-<style>
-#trading-dashboard {
-  display:none;
-  max-width:1200px;
-  margin:40px auto;
-  padding:24px;
-  color:#fff;
-}
-#trading-dashboard .dash-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
-  margin: 25px 0;
-}
-
-#trading-dashboard .dash-card {
-  background: linear-gradient(145deg, #192f38, #112229);
-  border: 1px solid #294b52;
-  padding: 20px;
-  border-radius: 16px;
-  min-width: 0;
-  transition: 0.25s ease;
-}
-
-#trading-dashboard .dash-card:hover {
-  transform: translateY(-4px);
-  border-color: #39d6a0;
-}
-
-#trading-dashboard .dash-card p {
-  color: #9aafb5;
-  font-size: 13px;
-  margin: 0 0 12px;
-}
-
-#trading-dashboard .dash-card h2 {
-  font-size: 25px;
-  color: #39d6a0;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-#trading-dashboard .pnl-chart-card {
-  border: 1px solid #294b52;
-  box-shadow: 0 8px 25px rgba(0,0,0,0.18);
-}
-
-#trading-dashboard .dash-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 15px;
-  min-width: 550px;
-}
-
-#trading-dashboard th,
-#trading-dashboard td {
-  padding: 14px;
-  text-align: left;
-  border-bottom: 1px solid #29404a;
-}
-
-#trading-dashboard th {
-  color: #39d6a0;
-  font-size: 13px;
-}
-
-#trading-dashboard .dash-table-wrap {
-  overflow-x: auto;
-  background: #14232c;
-  border: 1px solid #29404a;
-  border-radius: 16px;
-  padding: 20px;
-  margin-top: 25px;
-}
-
-@media (max-width: 1000px) {
-  #trading-dashboard .dash-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 600px) {
-  #trading-dashboard .dash-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  #trading-dashboard .dash-card {
-    padding: 15px;
-  }
-
-  #trading-dashboard .dash-card h2 {
-    font-size: 21px;
-  }
-
-  #trading-dashboard .pnl-chart-card {
-    padding: 14px !important;
-  }
-}
-</style>
-
-
-<section id="trading-dashboard" style="display:none;background:#0b171d;color:#eef7f5;padding:24px;min-height:100vh;">
-
-  <div style="display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;max-width:1500px;margin:auto;">
-
-    <!-- SIDEBAR -->
-    <aside style="background:#12232b;border:1px solid #29404a;border-radius:18px;padding:22px;height:fit-content;position:sticky;top:20px;">
-
-      <h2 style="color:#39d6a0;margin:0 0 5px;">SUNNY SAMAL</h2>
-      <p style="color:#8fa8af;font-size:12px;margin:0 0 30px;">AI TRADING JOURNAL</p>
-
-      <p style="color:#718b93;font-size:11px;letter-spacing:1px;">WORKSPACE</p>
-
-      <a href="#ss-overview" style="display:block;padding:13px;background:#203a40;color:#39d6a0;border-radius:9px;text-decoration:none;margin:8px 0;">▣ Dashboard</a>
-
-      <a href="#ss-add-trade" style="display:block;padding:13px;color:#c4d5d7;text-decoration:none;">＋ Add New Trade</a>
-
-      <a href="#ss-history" style="display:block;padding:13px;color:#c4d5d7;text-decoration:none;">▤ Trade History</a>
-
-      <p style="color:#718b93;font-size:11px;letter-spacing:1px;margin-top:30px;">ACCOUNT</p>
-
-      <button id="logout-btn" class="btn" style="width:100%;padding:12px;background:#263a3d;color:white;border:0;border-radius:9px;cursor:pointer;">
-        Logout
-      </button>
-
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <main style="min-width:0;">
-
-      <div id="ss-overview" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:25px;">
-        <div>
-          <h1 style="font-size:28px;margin:0 0 7px;">Trading Overview</h1>
-          <p style="color:#8fa8af;margin:0;">Welcome to your personal trading journal.</p>
-        </div>
-        <span style="background:#18372f;color:#39d6a0;padding:9px 15px;border-radius:30px;font-size:12px;">● LIVE JOURNAL</span>
-      </div>
-
-      <!-- SUMMARY CARDS -->
-      <div class="dash-grid">
-
-        <div class="dash-card">
-          <p>Total Net P&L</p>
-          <h2 id="dash-total">₹0.00</h2>
-        </div>
-
-        <div class="dash-card">
-          <p>Today's P&L</p>
-          <h2 id="dash-today">₹0.00</h2>
-        </div>
-
-        <div class="dash-card">
-          <p>Monthly P&L</p>
-          <h2 id="dash-month">₹0.00</h2>
-        </div>
-
-        <div class="dash-card">
-          <p>Total Trades</p>
-          <h2 id="dash-count">0</h2>
-        </div>
-
-        <div class="dash-card">
-          <p>Win Rate</p>
-          <h2 id="dash-winrate">0%</h2>
-        </div>
-
-      </div>
-
-      <!-- PERFORMANCE CHART -->
-      <div class="pnl-chart-card" style="background:#14232c;border:1px solid #29404a;padding:22px;border-radius:16px;margin:24px 0;">
-        <h2 style="margin:0 0 7px;">Performance Analytics</h2>
-        <p style="color:#8fa8af;margin:0 0 20px;">Daily Profit & Loss Overview</p>
-
-        <div style="height:300px;position:relative;">
-          <canvas id="pnl-chart"></canvas>
-        </div>
-      </div>
-
-      <!-- ADD TRADE -->
-      <div id="ss-add-trade" class="add-trade-card" style="background:#14232c;border:1px solid #29404a;padding:22px;border-radius:16px;margin:24px 0;">
-
-        <h2 style="margin-top:0;">＋ Add New Trade</h2>
-
-        <form id="add-trade-form">
-
-          <div class="trade-form-grid">
-
-            <div>
-              <label>Trade Date</label>
-              <input type="date" id="trade-date" required>
-            </div>
-
-            <div>
-              <label>Symbol</label>
-              <select id="trade-symbol" required>
-                <option value="NIFTY">NIFTY</option>
-                <option value="BANKNIFTY">BANKNIFTY</option>
-                <option value="SENSEX">SENSEX</option>
-                <option value="FINNIFTY">FINNIFTY</option>
-                <option value="OTHER">OTHER</option>
-              </select>
-            </div>
-
-            <div>
-              <label>Option Type</label>
-              <select id="trade-option">
-                <option value="CE">CE</option>
-                <option value="PE">PE</option>
-                <option value="EQUITY">Equity</option>
-              </select>
-            </div>
-
-            <div>
-              <label>Buy / Sell</label>
-              <select id="trade-side" required>
-                <option value="BUY">BUY</option>
-                <option value="SELL">SELL</option>
-              </select>
-            </div>
-
-            <div>
-              <label>Entry Price</label>
-              <input type="number" id="trade-entry" step="0.01" min="0" required>
-            </div>
-
-            <div>
-              <label>Exit Price</label>
-              <input type="number" id="trade-exit" step="0.01" min="0" required>
-            </div>
-
-            <div>
-              <label>Quantity (Units)</label>
-              <input type="number" id="trade-quantity" min="1" step="1" required>
-            </div>
-
-            <div>
-              <label>Charges (₹)</label>
-              <input type="number" id="trade-charges" min="0" step="0.01" value="0">
-            </div>
-
-            <div>
-              <label>Strategy</label>
-              <input type="text" id="trade-strategy" placeholder="e.g. Scalping">
-            </div>
-
-            <div>
-              <label>Notes</label>
-              <input type="text" id="trade-notes" placeholder="Trade notes">
-            </div>
-
-          </div>
-
-          <button type="submit" class="btn">Save Trade</button>
-          <p id="trade-message"></p>
-
-        </form>
-      </div>
-
-      <!-- TRADE HISTORY -->
-      <div id="ss-history" class="dash-table-wrap" style="background:#14232c;border:1px solid #29404a;border-radius:16px;padding:20px;margin-top:24px;">
-
-        <h2 style="margin-top:0;">All Trades History</h2>
-
-        <div class="date-filter" style="display:flex;gap:12px;flex-wrap:wrap;margin:20px 0;align-items:end;">
-
-          <div>
-            <label>From Date</label><br>
-            <input type="date" id="filter-from" style="padding:10px;border-radius:8px;">
-          </div>
-
-          <div>
-            <label>To Date</label><br>
-            <input type="date" id="filter-to" style="padding:10px;border-radius:8px;">
-          </div>
-
-          <button type="button" id="apply-date-filter" class="btn">Apply Filter</button>
-
-          <button type="button" id="reset-date-filter" class="btn">Reset</button>
-
-        </div>
-
-        <table class="dash-table">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Symbol</th>
-              <th>P&L</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-
-          <tbody id="dash-trades">
-            <tr><td colspan="4">Loading trades...</td></tr>
-          </tbody>
-        </table>
-
-        <p id="dash-status" style="color:#9aafb5;"></p>
-
-      </div>
-
-    </main>
-  </div>
+<section class="soft public-section"><div class="wrap split"><div><div class="tag">Performance, made clear</div><h2>Know what is working — and what needs work.</h2><p>Move beyond a single profit or loss number. Review the quality of your decisions across instruments, strategies and trading days.</p><ul class="check"><li>Daily, weekly and monthly P&amp;L views</li><li>Win rate and average win/loss analysis</li><li>Strategy-wise performance comparison</li><li>Trade notes and mistake tracking</li></ul></div><div class="panel"><b>Performance snapshot</b><p class="note">Illustrative figures — not actual trading results.</p><div class="row"><span>Win rate</span><b>64.2%</b></div><div class="bar"><i style="width:64%"></i></div><div class="row"><span>Profit factor</span><b>1.82</b></div><div class="bar"><i style="width:72%"></i></div><div class="row"><span>Rule-following score</span><b>78 / 100</b></div><div class="bar"><i style="width:78%"></i></div><div class="row"><span>Best setup</span><b>Trend Pullback</b></div></div></div></section>
+<section id="workflow" class="soft public-section"><div class="wrap"><div class="heading"><div class="tag">Simple daily process</div><h2>Prepare. Trade. Review. Improve.</h2><p>A repeatable workflow to help you learn from your own trading data.</p></div><div class="steps"><div class="step"><small>01 · PREPARE</small><h3>Set your plan</h3><p>Write down market context, strategy and risk.</p></div><div class="step"><small>02 · RECORD</small><h3>Log your trades</h3><p>Capture entries, exits, quantities and reasons.</p></div><div class="step"><small>03 · REVIEW</small><h3>Study the result</h3><p>Check P&amp;L, execution quality and mistakes.</p></div><div class="step"><small>04 · IMPROVE</small><h3>Learn and adjust</h3><p>Use your journal to plan the next session.</p></div></div></div></section>
+<section id="pricing" class="price-area public-section"><div class="wrap"><div class="heading"><div class="tag">Straightforward pricing</div><h2>One plan. Your complete journal.</h2><p>Simple monthly access for traders who want to review their performance.</p></div><div class="pricecard"><div class="tag">SUNNY SAMAL TRADING JOURNAL</div><div class="price">₹499 <small>/ month</small></div><p class="muted">Monthly subscription · planned launch price</p><ul><li>Personal trade journal</li><li>Trade history and P&amp;L reports</li><li>Calendar and analytics</li><li>Strategy and risk review tools</li><li>Private user account</li></ul><a class="btn" href="#access">Get Started</a><p class="note">Payment checkout and subscription activation will be connected before public launch.</p></div></div></section>
+<section id="faq" class="public-section"><div class="wrap"><div class="heading"><div class="tag">Questions</div><h2>Frequently asked questions</h2></div><div class="faq"><details><summary>What is SUNNY SAMAL Trading Journal?</summary><p>An online workspace to record trades, review P&amp;L and analyse trading performance.</p></details><details><summary>Which markets will it support?</summary><p>The initial product is designed around NIFTY, BANKNIFTY, SENSEX and stocks.</p></details><details><summary>Will trades import automatically from my broker?</summary><p>Broker imports depend on each broker's API access, permissions and technical integration. Manual entry is available.</p></details><details><summary>Will my trading data be private?</summary><p>Each account is intended to have private, user-specific records. Secure authentication and database access controls are used for account data.</p></details></div></div></section>
+<section id="access" class="public-section"><div class="wrap"><div class="auth-card">
+<div style="text-align:center;margin-bottom:25px"><h2 style="font-size:28px;margin-bottom:8px">Welcome to Sunny Samal</h2><p style="color:#9aafb5">Your AI Trading Journal starts here.</p></div>
+<div style="display:flex;gap:10px;margin-bottom:24px"><button type="button" id="show-login" class="btn" style="flex:1">Login</button><button type="button" id="show-signup" class="btn" style="flex:1;background:#263b43">Sign Up</button></div>
+<form id="login-form"><label>Email Address</label><input type="email" id="login-email" placeholder="Enter your email" required><label>Password</label><input type="password" id="login-password" placeholder="Enter password" required><button type="submit" class="btn" style="width:100%">Login to Dashboard</button></form>
+<form id="signup-form" style="display:none"><label>Full Name</label><input type="text" id="signup-name" placeholder="Enter your name" required><label>Email Address</label><input type="email" id="signup-email" placeholder="Enter your email" required><label>Password</label><input type="password" id="signup-password" placeholder="Create password (minimum 6 characters)" minlength="6" required><button type="submit" class="btn" style="width:100%">Create Account</button></form>
+<p id="auth-message"></p><p style="text-align:center;color:#82999f;font-size:12px;margin-top:22px">Your trading data will remain private and secure.</p>
+</div></div></section>
+</main>
+<footer><div class="wrap foot"><b style="color:#142033">SUNNY SAMAL · Trading Journal</b><span>© 2026 SUNNY SAMAL. Trading involves risk. This journal is a record-keeping and analytics tool, not investment advice.</span></div></footer>
+
+<section id="trading-dashboard">
+<div class="journal-shell">
+<aside>
+<h2 style="color:#39d6a0;margin:0 0 5px">SUNNY SAMAL</h2><p style="color:#8fa8af;font-size:12px;margin:0 0 25px">AI TRADING JOURNAL</p>
+<p style="color:#718b93;font-size:11px;letter-spacing:1px">WORKSPACE</p>
+<a href="#ss-overview" style="background:#203a40;color:#39d6a0">▣ Dashboard</a>
+<a href="#ss-add-trade">＋ Add New Trade</a>
+<a href="#ss-history">▤ Trade History</a>
+<p style="color:#718b93;font-size:11px;letter-spacing:1px;margin-top:25px">ACCOUNT</p>
+<button id="logout-btn" class="btn" style="width:100%;background:#263a3d;color:white">Logout</button>
+</aside>
+<main class="journal-main">
+<div id="ss-overview" class="journal-topbar"><div><h1 style="font-size:28px;margin:0 0 7px">Trading Overview</h1><p style="color:#8fa8af;margin:0">Welcome to your personal trading journal.</p></div><span style="background:#18372f;color:#39d6a0;padding:9px 15px;border-radius:30px;font-size:12px">● LIVE JOURNAL</span></div>
+<div class="dash-grid">
+<div class="dash-card"><p>Total Net P&amp;L</p><h2 id="dash-total">₹0.00</h2></div>
+<div class="dash-card"><p>Today's P&amp;L</p><h2 id="dash-today">₹0.00</h2></div>
+<div class="dash-card"><p>Monthly P&amp;L</p><h2 id="dash-month">₹0.00</h2></div>
+<div class="dash-card"><p>Total Trades</p><h2 id="dash-count">0</h2></div>
+<div class="dash-card"><p>Win Rate</p><h2 id="dash-winrate">0%</h2></div>
+</div>
+<div class="pnl-chart-card"><h2 style="margin:0 0 7px">Performance Analytics</h2><p style="color:#8fa8af;margin:0 0 20px">Daily Profit &amp; Loss Overview</p><div style="height:300px;position:relative"><canvas id="pnl-chart"></canvas></div></div>
+<div id="ss-add-trade" class="add-trade-card"><h2 style="margin-top:0">＋ Add New Trade</h2>
+<form id="add-trade-form"><div class="trade-form-grid">
+<div><label>Trade Date</label><input type="date" id="trade-date" required></div>
+<div><label>Symbol</label><select id="trade-symbol" required><option value="NIFTY">NIFTY</option><option value="BANKNIFTY">BANKNIFTY</option><option value="SENSEX">SENSEX</option><option value="FINNIFTY">FINNIFTY</option><option value="OTHER">OTHER</option></select></div>
+<div><label>Option Type</label><select id="trade-option"><option value="CE">CE</option><option value="PE">PE</option><option value="EQUITY">Equity</option></select></div>
+<div><label>Buy / Sell</label><select id="trade-side" required><option value="BUY">BUY</option><option value="SELL">SELL</option></select></div>
+<div><label>Entry Price</label><input type="number" id="trade-entry" step="0.01" min="0" required></div>
+<div><label>Exit Price</label><input type="number" id="trade-exit" step="0.01" min="0" required></div>
+<div><label>Quantity (Units)</label><input type="number" id="trade-quantity" min="1" step="1" required></div>
+<div><label>Charges (₹)</label><input type="number" id="trade-charges" min="0" step="0.01" value="0"></div>
+<div><label>Strategy</label><input type="text" id="trade-strategy" placeholder="e.g. Scalping"></div>
+<div><label>Notes</label><input type="text" id="trade-notes" placeholder="Trade notes"></div>
+</div><button type="submit" class="btn">Save Trade</button><p id="trade-message"></p></form></div>
+<div id="ss-history" class="dash-table-wrap"><h2 style="margin-top:0">All Trades History</h2>
+<div class="date-filter" style="display:flex;gap:12px;flex-wrap:wrap;margin:20px 0;align-items:end">
+<div><label>From Date</label><input type="date" id="filter-from"></div><div><label>To Date</label><input type="date" id="filter-to"></div>
+<button type="button" id="apply-date-filter" class="btn">Apply Filter</button><button type="button" id="reset-date-filter" class="btn">Reset</button>
+</div>
+<table class="dash-table"><thead><tr><th>Date</th><th>Symbol</th><th>P&amp;L</th><th>Actions</th></tr></thead><tbody id="dash-trades"><tr><td colspan="4">Loading trades...</td></tr></tbody></table><p id="dash-status" style="color:#9aafb5"></p>
+</div>
+</main>
+</div>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -733,7 +215,11 @@ const db = createClient(
 );
 
 const dashboard = document.getElementById('trading-dashboard');
-const access = document.getElementById('access');
+const publicSite = document.getElementById('public-site');
+const header = document.querySelector('header');
+const footer = document.querySelector('footer');
+const authMessage = document.getElementById('auth-message');
+let pnlChart = null;
 
 function money(value) {
   return '₹' + Number(value || 0).toLocaleString('en-IN', {
@@ -742,35 +228,51 @@ function money(value) {
   });
 }
 
-
-const originalDisplays = new Map();
-
 function showDashboardPage(loggedIn) {
-  [...document.body.children].forEach(element => {
-    if (
-      element.id === 'trading-dashboard' ||
-      element.tagName === 'SCRIPT' ||
-      element.tagName === 'STYLE'
-    ) return;
-
-    if (!originalDisplays.has(element)) {
-      originalDisplays.set(element, element.style.display);
-    }
-
-    element.style.display = loggedIn
-      ? 'none'
-      : originalDisplays.get(element);
-  });
-
   dashboard.style.display = loggedIn ? 'block' : 'none';
+  publicSite.style.display = loggedIn ? 'none' : 'block';
+  header.style.display = loggedIn ? 'none' : 'block';
+  footer.style.display = loggedIn ? 'none' : 'block';
 }
-let pnlChart = null;
+
+document.getElementById('show-login').addEventListener('click', () => {
+  document.getElementById('login-form').style.display = 'block';
+  document.getElementById('signup-form').style.display = 'none';
+  authMessage.textContent = '';
+});
+document.getElementById('show-signup').addEventListener('click', () => {
+  document.getElementById('signup-form').style.display = 'block';
+  document.getElementById('login-form').style.display = 'none';
+  authMessage.textContent = '';
+});
+
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  authMessage.textContent = 'Logging in...';
+  const { error } = await db.auth.signInWithPassword({
+    email: document.getElementById('login-email').value.trim(),
+    password: document.getElementById('login-password').value
+  });
+  authMessage.textContent = error ? error.message : 'Login successful. Loading dashboard...';
+});
+
+document.getElementById('signup-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  authMessage.textContent = 'Creating account...';
+  const { error } = await db.auth.signUp({
+    email: document.getElementById('signup-email').value.trim(),
+    password: document.getElementById('signup-password').value,
+    options: { data: { full_name: document.getElementById('signup-name').value.trim() } }
+  });
+  authMessage.textContent = error ? error.message : 'Account created! Please check your email for verification.';
+});
+
 async function loadDashboard(session) {
   showDashboardPage(!!session);
-
   if (!session) return;
 
-  document.getElementById('dash-status').textContent = 'Loading your trades...';
+  const status = document.getElementById('dash-status');
+  status.textContent = 'Loading your trades...';
 
   const { data, error } = await db
     .from('trades')
@@ -778,31 +280,24 @@ async function loadDashboard(session) {
     .order('trade_date', { ascending: false });
 
   if (error) {
-    document.getElementById('dash-status').textContent = error.message;
+    status.textContent = error.message;
     return;
   }
 
   const allTrades = data || [];
+  const fromDate = document.getElementById('filter-from').value;
+  const toDate = document.getElementById('filter-to').value;
+  const trades = allTrades.filter(t => {
+    if (fromDate && t.trade_date < fromDate) return false;
+    if (toDate && t.trade_date > toDate) return false;
+    return true;
+  });
 
-const fromDate = document.getElementById('filter-from')?.value;
-const toDate = document.getElementById('filter-to')?.value;
-
-const trades = allTrades.filter(t => {
-  if (fromDate && t.trade_date < fromDate) return false;
-  if (toDate && t.trade_date > toDate) return false;
-  return true;
-});
   const today = new Date().toLocaleDateString('en-CA');
   const month = today.slice(0, 7);
-
   const total = trades.reduce((sum, t) => sum + Number(t.pnl || 0), 0);
-  const todayPnl = trades
-    .filter(t => t.trade_date === today)
-    .reduce((sum, t) => sum + Number(t.pnl || 0), 0);
-  const monthPnl = trades
-    .filter(t => t.trade_date?.startsWith(month))
-    .reduce((sum, t) => sum + Number(t.pnl || 0), 0);
-
+  const todayPnl = trades.filter(t => t.trade_date === today).reduce((sum, t) => sum + Number(t.pnl || 0), 0);
+  const monthPnl = trades.filter(t => t.trade_date?.startsWith(month)).reduce((sum, t) => sum + Number(t.pnl || 0), 0);
   const wins = trades.filter(t => Number(t.pnl) > 0).length;
   const winRate = trades.length ? wins / trades.length * 100 : 0;
 
@@ -811,273 +306,191 @@ const trades = allTrades.filter(t => {
   document.getElementById('dash-month').textContent = money(monthPnl);
   document.getElementById('dash-count').textContent = trades.length;
   document.getElementById('dash-winrate').textContent = winRate.toFixed(1) + '%';
-// Daily P&L Chart
-const dailyPnl = {};
 
-trades.forEach(t => {
-  const date = t.trade_date;
-  dailyPnl[date] = (dailyPnl[date] || 0) + Number(t.pnl || 0);
-});
+  const dailyPnl = {};
+  trades.forEach(t => {
+    dailyPnl[t.trade_date] = (dailyPnl[t.trade_date] || 0) + Number(t.pnl || 0);
+  });
+  const chartDates = Object.keys(dailyPnl).sort();
+  const chartValues = chartDates.map(date => dailyPnl[date]);
+  const chartCanvas = document.getElementById('pnl-chart');
 
-const chartDates = Object.keys(dailyPnl).sort();
-const chartValues = chartDates.map(date => dailyPnl[date]);
-
-const chartCanvas = document.getElementById('pnl-chart');
-
-if (chartCanvas && window.Chart) {
-  if (pnlChart) {
-    pnlChart.destroy();
+  if (chartCanvas && window.Chart) {
+    if (pnlChart) pnlChart.destroy();
+    pnlChart = new window.Chart(chartCanvas, {
+      type: 'bar',
+      data: {
+        labels: chartDates,
+        datasets: [{
+          label: 'Daily Net P&L (₹)',
+          data: chartValues,
+          backgroundColor: chartValues.map(value => value >= 0 ? '#39d6a0' : '#ef6262'),
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: '#ffffff' } } },
+        scales: {
+          x: { ticks: { color: '#9aafb5' }, grid: { display: false } },
+          y: { ticks: { color: '#9aafb5' }, grid: { color: '#304448' } }
+        }
+      }
+    });
   }
 
-  pnlChart = new window.Chart(chartCanvas, {
-    type: 'bar',
-    data: {
-      labels: chartDates,
-      datasets: [{
-        label: 'Daily Net P&L (₹)',
-        data: chartValues,
-        backgroundColor: chartValues.map(value =>
-          value >= 0 ? '#39d6a0' : '#ef6262'
-        ),
-        borderRadius: 6
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          labels: { color: '#ffffff' }
-        }
-      },
-      scales: {
-        x: {
-          ticks: { color: '#9aafb5' },
-          grid: { display: false }
-        },
-        y: {
-          ticks: { color: '#9aafb5' },
-          grid: { color: '#304448' }
-        }
-      }
-    }
-  });
-}
-const tbody = document.getElementById('dash-trades');
-tbody.replaceChildren();
+  const tbody = document.getElementById('dash-trades');
+  tbody.replaceChildren();
 
-if (!trades.length) {
-  const tr = document.createElement('tr');
-  const td = document.createElement('td');
-  td.colSpan = 4;
-  td.textContent = 'No trades added yet.';
-  tr.appendChild(td);
-  tbody.appendChild(tr);
-
-} else {
-
-  trades.slice(0, 10).forEach(t => {
+  if (!trades.length) {
     const tr = document.createElement('tr');
-
-    [t.trade_date, t.symbol, money(t.pnl)].forEach(value => {
-      const td = document.createElement('td');
-      td.textContent = value ?? '';
-      tr.appendChild(td);
-    });
-
-    const actionTd = document.createElement('td');
-
-    const editBtn = document.createElement('button');
-    editBtn.textContent = 'Edit';
-    editBtn.type = 'button';
-    editBtn.style.cssText = 'margin:4px;padding:7px 12px;border:0;border-radius:6px;background:#39d6a0;color:#10221b;cursor:pointer;';
-
-    editBtn.addEventListener('click', () => {
-      document.getElementById('trade-date').value = t.trade_date;
-      document.getElementById('trade-symbol').value = t.symbol;
-      document.getElementById('trade-option').value = t.option_type || 'CE';
-      document.getElementById('trade-side').value = t.trade_side || 'BUY';
-      document.getElementById('trade-entry').value = t.entry_price;
-      document.getElementById('trade-exit').value = t.exit_price;
-      document.getElementById('trade-quantity').value = t.quantity;
-      document.getElementById('trade-charges').value = t.charges;
-      document.getElementById('trade-strategy').value = t.strategy || '';
-      document.getElementById('trade-notes').value = t.notes || '';
-
-      const form = document.getElementById('add-trade-form');
-      form.dataset.editId = t.id;
-      form.scrollIntoView({ behavior: 'smooth' });
-
-      document.getElementById('trade-message').textContent =
-        'Editing trade. Make changes and save.';
-    });
-
-    const deleteBtn = document.createElement('button');
-    deleteBtn.textContent = 'Delete';
-    deleteBtn.type = 'button';
-    deleteBtn.style.cssText = 'margin:4px;padding:7px 12px;border:0;border-radius:6px;background:#ef6262;color:white;cursor:pointer;';
-
-    deleteBtn.addEventListener('click', async () => {
-      if (!confirm('Are you sure you want to delete this trade?')) return;
-
-      const { error } = await db
-        .from('trades')
-        .delete()
-        .eq('id', t.id)
-        .eq('user_id', session.user.id);
-
-      if (error) {
-        alert(error.message);
-        return;
-      }
-
-      await loadDashboard(session);
-    });
-
-    actionTd.appendChild(editBtn);
-    actionTd.appendChild(deleteBtn);
-    tr.appendChild(actionTd);
+    const td = document.createElement('td');
+    td.colSpan = 4;
+    td.textContent = 'No trades added yet.';
+    tr.appendChild(td);
     tbody.appendChild(tr);
-  });
-}
+  } else {
+    trades.slice(0, 10).forEach(t => {
+      const tr = document.createElement('tr');
+      [t.trade_date, t.symbol, money(t.pnl)].forEach(value => {
+        const td = document.createElement('td');
+        td.textContent = value ?? '';
+        tr.appendChild(td);
+      });
 
-document.getElementById('dash-status').textContent =
-  'Your personal trading data.';;
-}
-  const applyFilterBtn = document.getElementById('apply-date-filter');
-const resetFilterBtn = document.getElementById('reset-date-filter');
+      const actionTd = document.createElement('td');
+      const editBtn = document.createElement('button');
+      editBtn.textContent = 'Edit';
+      editBtn.type = 'button';
+      editBtn.style.cssText = 'margin:4px;padding:7px 12px;border:0;border-radius:6px;background:#39d6a0;color:#10221b;cursor:pointer;';
+      editBtn.addEventListener('click', () => {
+        document.getElementById('trade-date').value = t.trade_date;
+        document.getElementById('trade-symbol').value = t.symbol;
+        document.getElementById('trade-option').value = t.option_type || 'CE';
+        document.getElementById('trade-side').value = t.trade_side || 'BUY';
+        document.getElementById('trade-entry').value = t.entry_price;
+        document.getElementById('trade-exit').value = t.exit_price;
+        document.getElementById('trade-quantity').value = t.quantity;
+        document.getElementById('trade-charges').value = t.charges;
+        document.getElementById('trade-strategy').value = t.strategy || '';
+        document.getElementById('trade-notes').value = t.notes || '';
+        document.getElementById('add-trade-form').dataset.editId = t.id;
+        document.getElementById('ss-add-trade').scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('trade-message').textContent = 'Editing trade. Make changes and save.';
+      });
 
-if (applyFilterBtn) {
-  applyFilterBtn.addEventListener('click', async () => {
-    const { data: { session } } = await db.auth.getSession();
-    await loadDashboard(session);
-  });
-}
+      const deleteBtn = document.createElement('button');
+      deleteBtn.textContent = 'Delete';
+      deleteBtn.type = 'button';
+      deleteBtn.style.cssText = 'margin:4px;padding:7px 12px;border:0;border-radius:6px;background:#ef6262;color:white;cursor:pointer;';
+      deleteBtn.addEventListener('click', async () => {
+        if (!confirm('Are you sure you want to delete this trade?')) return;
+        const { error: deleteError } = await db.from('trades').delete().eq('id', t.id).eq('user_id', session.user.id);
+        if (deleteError) {
+          alert(deleteError.message);
+          return;
+        }
+        await loadDashboard(session);
+      });
 
-if (resetFilterBtn) {
-  resetFilterBtn.addEventListener('click', async () => {
-    document.getElementById('filter-from').value = '';
-    document.getElementById('filter-to').value = '';
-
-    const { data: { session } } = await db.auth.getSession();
-    await loadDashboard(session);
-  });
-}
-  const logoutBtn = document.getElementById('logout-btn');
-
-if (logoutBtn) {
-  logoutBtn.addEventListener('click', async () => {
-    logoutBtn.disabled = true;
-
-    const { error } = await db.auth.signOut();
-
-    if (error) {
-      alert(error.message);
-      logoutBtn.disabled = false;
-    } else {
-      window.location.reload();
-    }
-  });
-}
-const tradeForm = document.getElementById('add-trade-form');
-
-if (tradeForm) {
-  tradeForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    const message = document.getElementById('trade-message');
-    const button = tradeForm.querySelector('button[type="submit"]');
-
-    message.textContent = 'Saving trade...';
-    button.disabled = true;
-
-    try {
-      const { data: { user }, error: userError } = await db.auth.getUser();
-
-      if (userError || !user) {
-        throw new Error('Please login again.');
-      }
-
-      const entry = Number(document.getElementById('trade-entry').value);
-      const exit = Number(document.getElementById('trade-exit').value);
-      const quantity = Number(document.getElementById('trade-quantity').value);
-      const charges = Number(document.getElementById('trade-charges').value || 0);
-      const side = document.getElementById('trade-side').value;
-
-      if (entry <= 0 || exit <= 0 || quantity <= 0 || charges < 0) {
-        throw new Error('Please enter valid trade values.');
-      }
-
-      const grossPnl = side === 'BUY'
-        ? (exit - entry) * quantity
-        : (entry - exit) * quantity;
-
-      const pnl = grossPnl - charges;
-
-      const tradeData = {
-  trade_date: document.getElementById('trade-date').value,
-  symbol: document.getElementById('trade-symbol').value,
-  option_type: document.getElementById('trade-option').value,
-  trade_side: side,
-  entry_price: entry,
-  exit_price: exit,
-  quantity,
-  charges,
-  pnl,
-  strategy: document.getElementById('trade-strategy').value,
-  notes: document.getElementById('trade-notes').value
-};
-
-const editId = tradeForm.dataset.editId;
-let error;
-
-if (editId) {
-  const result = await db
-    .from('trades')
-    .update(tradeData)
-    .eq('id', editId)
-    .eq('user_id', user.id);
-
-  error = result.error;
-} else {
-  const result = await db
-    .from('trades')
-    .insert({
-      user_id: user.id,
-      ...tradeData
+      actionTd.append(editBtn, deleteBtn);
+      tr.appendChild(actionTd);
+      tbody.appendChild(tr);
     });
-
-  error = result.error;
+  }
+  status.textContent = 'Your personal trading data.';
 }
 
-if (error) throw error;
-      message.textContent = (editId ? 'Trade updated successfully! P&L: ₹' : 'Trade saved successfully! P&L: ₹') + pnl.toFixed(2);
-
-delete tradeForm.dataset.editId;
-      tradeForm.reset();
-      document.getElementById('trade-date').value =
-        new Date().toLocaleDateString('en-CA');
-
-     const { data: { session: sessionOne } } = await db.auth.getSession();
-await loadDashboard(sessionOne);
-
-    } catch (error) {
-      message.textContent = error.message;
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-  document.getElementById('trade-date').value =
-    new Date().toLocaleDateString('en-CA');
-}
-const { data: { session: sessionTwo } } = await db.auth.getSession();
-await loadDashboard(sessionTwo);
-
-db.auth.onAuthStateChange((_event, session) => {
-  loadDashboard(session);
+document.getElementById('apply-date-filter').addEventListener('click', async () => {
+  const { data: { session } } = await db.auth.getSession();
+  await loadDashboard(session);
+});
+document.getElementById('reset-date-filter').addEventListener('click', async () => {
+  document.getElementById('filter-from').value = '';
+  document.getElementById('filter-to').value = '';
+  const { data: { session } } = await db.auth.getSession();
+  await loadDashboard(session);
 });
 
-</script>
+document.getElementById('logout-btn').addEventListener('click', async () => {
+  const button = document.getElementById('logout-btn');
+  button.disabled = true;
+  const { error } = await db.auth.signOut();
+  if (error) {
+    alert(error.message);
+    button.disabled = false;
+  } else {
+    window.location.reload();
+  }
+});
 
-</body></html>
+const tradeForm = document.getElementById('add-trade-form');
+tradeForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const message = document.getElementById('trade-message');
+  const button = tradeForm.querySelector('button[type="submit"]');
+  message.textContent = 'Saving trade...';
+  button.disabled = true;
+
+  try {
+    const { data: { user }, error: userError } = await db.auth.getUser();
+    if (userError || !user) throw new Error('Please login again.');
+
+    const entry = Number(document.getElementById('trade-entry').value);
+    const exit = Number(document.getElementById('trade-exit').value);
+    const quantity = Number(document.getElementById('trade-quantity').value);
+    const charges = Number(document.getElementById('trade-charges').value || 0);
+    const side = document.getElementById('trade-side').value;
+    if (entry <= 0 || exit <= 0 || quantity <= 0 || charges < 0) throw new Error('Please enter valid trade values.');
+
+    const grossPnl = side === 'BUY' ? (exit - entry) * quantity : (entry - exit) * quantity;
+    const pnl = grossPnl - charges;
+    const tradeData = {
+      trade_date: document.getElementById('trade-date').value,
+      symbol: document.getElementById('trade-symbol').value,
+      option_type: document.getElementById('trade-option').value,
+      trade_side: side,
+      entry_price: entry,
+      exit_price: exit,
+      quantity,
+      charges,
+      pnl,
+      strategy: document.getElementById('trade-strategy').value,
+      notes: document.getElementById('trade-notes').value
+    };
+
+    const editId = tradeForm.dataset.editId;
+    let saveError;
+    if (editId) {
+      const result = await db.from('trades').update(tradeData).eq('id', editId).eq('user_id', user.id);
+      saveError = result.error;
+    } else {
+      const result = await db.from('trades').insert({ user_id: user.id, ...tradeData });
+      saveError = result.error;
+    }
+    if (saveError) throw saveError;
+
+    message.textContent = (editId ? 'Trade updated successfully! P&L: ₹' : 'Trade saved successfully! P&L: ₹') + pnl.toFixed(2);
+    delete tradeForm.dataset.editId;
+    tradeForm.reset();
+    document.getElementById('trade-date').value = new Date().toLocaleDateString('en-CA');
+    document.getElementById('trade-charges').value = '0';
+    const { data: { session } } = await db.auth.getSession();
+    await loadDashboard(session);
+  } catch (err) {
+    message.textContent = err.message || 'Something went wrong.';
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById('trade-date').value = new Date().toLocaleDateString('en-CA');
+const { data: { session } } = await db.auth.getSession();
+await loadDashboard(session);
+db.auth.onAuthStateChange((_event, sessionNow) => {
+  loadDashboard(sessionNow);
+});
+</script>
+</body>
+</html>
