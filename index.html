@@ -602,8 +602,8 @@ delete tradeForm.dataset.editId;
       document.getElementById('trade-date').value =
         new Date().toLocaleDateString('en-CA');
 
-      const { data: { session } } = await db.auth.getSession();
-      await loadDashboard(session);
+     const { data: { session: sessionOne } } = await db.auth.getSession();
+await loadDashboard(sessionOne);
 
     } catch (error) {
       message.textContent = error.message;
@@ -615,8 +615,8 @@ delete tradeForm.dataset.editId;
   document.getElementById('trade-date').value =
     new Date().toLocaleDateString('en-CA');
 }
-const { data: { session } } = await db.auth.getSession();
-await loadDashboard(session);
+const { data: { session: sessionTwo } } = await db.auth.getSession();
+await loadDashboard(sessionTwo);
 
 db.auth.onAuthStateChange((_event, session) => {
   loadDashboard(session);
