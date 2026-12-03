@@ -440,16 +440,66 @@ async function loadDashboard(session) {
     tr.appendChild(td);
     tbody.appendChild(tr);
   } else {
-    trades.slice(0, 10).forEach(t => {
-      const tr = document.createElement('tr');
-      [t.trade_date, t.symbol, money(t.pnl)].forEach(value => {
-        const td = document.createElement('td');
-        td.textContent = value ?? '';
-        tr.appendChild(td);
-      });
-      tbody.appendChild(tr);
-    });
-  }
+  trades.slice(0, 10).forEach(t => {
+  const tr = document.createElement('tr');
+
+  [t.trade_date, t.symbol, money(t.pnl)].forEach(value => {
+    const td = document.createElement('td');
+    td.textContent = value ?? '';
+    tr.appendChild(td);
+  });
+
+  const actionTd = document.createElement('td');
+
+  const editBtn = document.createElement('button');
+  editBtn.textContent = 'Edit';
+  editBtn.type = 'button';
+  editBtn.style.cssText = 'margin:4px;padding:7px 12px;border:0;border-radius:6px;background:#39d6a0;color:#10221b;cursor:pointer;';
+
+  editBtn.addEventListener('click', () => {
+    document.getElementById('trade-date').value = t.trade_date;
+    document.getElementById('trade-symbol').value = t.symbol;
+    document.getElementById('trade-option').value = t.option_type || 'CE';
+    document.getElementById('trade-side').value = t.trade_side || 'BUY';
+    document.getElementById('trade-entry').value = t.entry_price;
+    document.getElementById('trade-exit').value = t.exit_price;
+    document.getElementById('trade-quantity').value = t.quantity;
+    document.getElementById('trade-charges').value = t.charges;
+    document.getElementById('trade-strategy').value = t.strategy || '';
+    document.getElementById('trade-notes').value = t.notes || '';
+
+    document.getElementById('add-trade-form').dataset.editId = t.id;
+    document.getElementById('add-trade-form').scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('trade-message').textContent = 'Editing trade. Make changes and save.';
+  });
+
+  const deleteBtn = document.createElement('button');
+  deleteBtn.textContent = 'Delete';
+  deleteBtn.type = 'button';
+  deleteBtn.style.cssText = 'margin:4px;padding:7px 12px;border:0;border-radius:6px;background:#ef6262;color:white;cursor:pointer;';
+
+  deleteBtn.addEventListener('click', async () => {
+    if (!confirm('Are you sure you want to delete this trade?')) return;
+
+    const { error } = await db
+      .from('trades')
+      .delete()
+      .eq('id', t.id);
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    const { data: { session } } = await db.auth.getSession();
+    await loadDashboard(session);
+  });
+
+  actionTd.appendChild(editBtn);
+  actionTd.appendChild(deleteBtn);
+  tr.appendChild(actionTd);
+  tbody.appendChild(tr);
+});
 
   document.getElementById('dash-status').textContent =
     'Your personal trading data.';
@@ -505,24 +555,49 @@ if (tradeForm) {
 
       const pnl = grossPnl - charges;
 
-      const { error } = await db.from('trades').insert({
-        user_id: user.id,
-        trade_date: document.getElementById('trade-date').value,
-        symbol: document.getElementById('trade-symbol').value,
-        option_type: document.getElementById('trade-option').value,
-        trade_side: side,
-        entry_price: entry,
-        exit_price: exit,
-        quantity,
-        charges,
-        pnl,
-        strategy: document.getElementById('trade-strategy').value,
-        notes: document.getElementById('trade-notes').value
-      });
+      const tradeData = {
+  trade_date: document.getElementById('trade-date').value,
+  symbol: document.getElementById('trade-symbol').value,
+  option_type: document.getElementById('trade-option').value,
+  trade_side: side,
+  entry_price: entry,
+  exit_price: exit,
+  quantity,
+  charges,
+  pnl,
+  strategy: document.getElementById('trade-strategy').value,
+  notes: document.getElementById('trade-notes').value
+};
+
+const editId = tradeForm.dataset.editId;
+let error;
+
+if (editId) {
+  const result = await db
+    .from('trades')
+    .update(tradeData)
+    .eq('id', editId)
+    .eq('user_id', user.id);
+
+  error = result.error;
+} else {
+  const result = await db
+    .from('trades')
+    .insert({
+      user_id: user.id,
+      ...tradeData
+    });
+
+  error = result.error;
+}
+
+if (error) throw error;
 
       if (error) throw error;
 
-      message.textContent = 'Trade saved successfully! P&L: ₹' + pnl.toFixed(2);
+      message.textContent = (editId ? 'Trade updated successfully! P&L: ₹' : 'Trade saved successfully! P&L: ₹') + pnl.toFixed(2);
+
+delete tradeForm.dataset.editId;
       tradeForm.reset();
       document.getElementById('trade-date').value =
         new Date().toLocaleDateString('en-CA');
