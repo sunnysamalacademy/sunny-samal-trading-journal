@@ -332,7 +332,29 @@ signupForm.addEventListener('submit', async (e) => {
   </div>
 
   <div class="dash-table-wrap">
-    <h2>All Trades Historys</h2>
+   <h2>All Trades History</h2>
+
+<div class="date-filter" style="display:flex;gap:12px;flex-wrap:wrap;margin:20px 0;align-items:end;">
+
+  <div>
+    <label>From Date</label><br>
+    <input type="date" id="filter-from" style="padding:10px;border-radius:8px;">
+  </div>
+
+  <div>
+    <label>To Date</label><br>
+    <input type="date" id="filter-to" style="padding:10px;border-radius:8px;">
+  </div>
+
+  <button type="button" id="apply-date-filter" class="btn">
+    Apply Filter
+  </button>
+
+  <button type="button" id="reset-date-filter" class="btn">
+    Reset
+  </button>
+
+</div>
     <table class="dash-table">
       <thead>
         <tr>
@@ -408,7 +430,16 @@ async function loadDashboard(session) {
     return;
   }
 
-  const trades = data || [];
+  const allTrades = data || [];
+
+const fromDate = document.getElementById('filter-from')?.value;
+const toDate = document.getElementById('filter-to')?.value;
+
+const trades = allTrades.filter(t => {
+  if (fromDate && t.trade_date < fromDate) return false;
+  if (toDate && t.trade_date > toDate) return false;
+  return true;
+});
   const today = new Date().toLocaleDateString('en-CA');
   const month = today.slice(0, 7);
 
@@ -509,6 +540,25 @@ if (!trades.length) {
 
 document.getElementById('dash-status').textContent =
   'Your personal trading data.';;
+}
+  const applyFilterBtn = document.getElementById('apply-date-filter');
+const resetFilterBtn = document.getElementById('reset-date-filter');
+
+if (applyFilterBtn) {
+  applyFilterBtn.addEventListener('click', async () => {
+    const { data: { session } } = await db.auth.getSession();
+    await loadDashboard(session);
+  });
+}
+
+if (resetFilterBtn) {
+  resetFilterBtn.addEventListener('click', async () => {
+    document.getElementById('filter-from').value = '';
+    document.getElementById('filter-to').value = '';
+
+    const { data: { session } } = await db.auth.getSession();
+    await loadDashboard(session);
+  });
 }
   const logoutBtn = document.getElementById('logout-btn');
 
