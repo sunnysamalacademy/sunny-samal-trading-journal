@@ -330,7 +330,14 @@ signupForm.addEventListener('submit', async (e) => {
       <h2 id="dash-winrate">0%</h2>
     </div>
   </div>
+<div class="pnl-chart-card" style="background:#142326;padding:24px;border-radius:16px;margin:25px 0;">
+  <h2 style="color:#fff;">Trading Performance</h2>
+  <p style="color:#9aafb5;">Daily Profit & Loss Overview</p>
 
+  <div style="height:300px;position:relative;">
+    <canvas id="pnl-chart"></canvas>
+  </div>
+</div>
   <div class="dash-table-wrap">
    <h2>All Trades History</h2>
 
@@ -371,7 +378,7 @@ signupForm.addEventListener('submit', async (e) => {
     <p id="dash-status" style="color:#9aafb5;"></p>
   </div>
 </section>
-
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
@@ -412,7 +419,7 @@ function showDashboardPage(loggedIn) {
 
   dashboard.style.display = loggedIn ? 'block' : 'none';
 }
-
+let pnlChart = null;
 async function loadDashboard(session) {
   showDashboardPage(!!session);
 
@@ -459,7 +466,58 @@ const trades = allTrades.filter(t => {
   document.getElementById('dash-month').textContent = money(monthPnl);
   document.getElementById('dash-count').textContent = trades.length;
   document.getElementById('dash-winrate').textContent = winRate.toFixed(1) + '%';
+// Daily P&L Chart
+const dailyPnl = {};
 
+trades.forEach(t => {
+  const date = t.trade_date;
+  dailyPnl[date] = (dailyPnl[date] || 0) + Number(t.pnl || 0);
+});
+
+const chartDates = Object.keys(dailyPnl).sort();
+const chartValues = chartDates.map(date => dailyPnl[date]);
+
+const chartCanvas = document.getElementById('pnl-chart');
+
+if (chartCanvas && window.Chart) {
+  if (pnlChart) {
+    pnlChart.destroy();
+  }
+
+  pnlChart = new window.Chart(chartCanvas, {
+    type: 'bar',
+    data: {
+      labels: chartDates,
+      datasets: [{
+        label: 'Daily Net P&L (₹)',
+        data: chartValues,
+        backgroundColor: chartValues.map(value =>
+          value >= 0 ? '#39d6a0' : '#ef6262'
+        ),
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: { color: '#ffffff' }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#9aafb5' },
+          grid: { display: false }
+        },
+        y: {
+          ticks: { color: '#9aafb5' },
+          grid: { color: '#304448' }
+        }
+      }
+    }
+  });
+}
 const tbody = document.getElementById('dash-trades');
 tbody.replaceChildren();
 
