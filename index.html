@@ -166,7 +166,79 @@ signupForm.addEventListener('submit', async (e) => {
 <section id="trading-dashboard">
   <h1>Trading Dashboard</h1>
   <p style="color:#9aafb5;">Welcome to your personal trading journal.</p>
+<div class="add-trade-card">
+  <h2>+ Add New Trade</h2>
 
+  <form id="add-trade-form">
+    <div class="trade-form-grid">
+      <div>
+        <label>Trade Date</label>
+        <input type="date" id="trade-date" required>
+      </div>
+
+      <div>
+        <label>Symbol</label>
+        <select id="trade-symbol" required>
+          <option value="NIFTY">NIFTY</option>
+          <option value="BANKNIFTY">BANKNIFTY</option>
+          <option value="SENSEX">SENSEX</option>
+          <option value="FINNIFTY">FINNIFTY</option>
+          <option value="OTHER">OTHER</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Option Type</label>
+        <select id="trade-option">
+          <option value="CE">CE</option>
+          <option value="PE">PE</option>
+          <option value="EQUITY">Equity</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Buy / Sell</label>
+        <select id="trade-side" required>
+          <option value="BUY">BUY</option>
+          <option value="SELL">SELL</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Entry Price</label>
+        <input type="number" id="trade-entry" step="0.01" min="0" required>
+      </div>
+
+      <div>
+        <label>Exit Price</label>
+        <input type="number" id="trade-exit" step="0.01" min="0" required>
+      </div>
+
+      <div>
+        <label>Quantity (Units)</label>
+        <input type="number" id="trade-quantity" min="1" step="1" required>
+      </div>
+
+      <div>
+        <label>Charges (₹)</label>
+        <input type="number" id="trade-charges" min="0" step="0.01" value="0">
+      </div>
+
+      <div>
+        <label>Strategy</label>
+        <input type="text" id="trade-strategy" placeholder="e.g. Scalping">
+      </div>
+
+      <div>
+        <label>Notes</label>
+        <input type="text" id="trade-notes" placeholder="Trade notes">
+      </div>
+    </div>
+
+    <button type="submit" class="btn">Save Trade</button>
+    <p id="trade-message"></p>
+  </form>
+</div>
   <div class="dash-grid">
     <div class="dash-card">
       <p>Total Net P&L</p>
