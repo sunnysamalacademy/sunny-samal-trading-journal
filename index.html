@@ -192,40 +192,95 @@ signupForm.addEventListener('submit', async (e) => {
   color:#fff;
 }
 #trading-dashboard .dash-grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
-  gap:16px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin: 25px 0;
 }
+
 #trading-dashboard .dash-card {
-  background:#14232c;
-  border:1px solid #29404a;
-  padding:22px;
-  border-radius:14px;
+  background: linear-gradient(145deg, #192f38, #112229);
+  border: 1px solid #294b52;
+  padding: 20px;
+  border-radius: 16px;
+  min-width: 0;
+  transition: 0.25s ease;
 }
+
+#trading-dashboard .dash-card:hover {
+  transform: translateY(-4px);
+  border-color: #39d6a0;
+}
+
 #trading-dashboard .dash-card p {
-  color:#9aafb5;
-  margin-bottom:10px;
+  color: #9aafb5;
+  font-size: 13px;
+  margin: 0 0 12px;
 }
+
 #trading-dashboard .dash-card h2 {
-  font-size:28px;
-  margin:0;
+  font-size: 25px;
+  color: #39d6a0;
+  margin: 0;
+  overflow-wrap: anywhere;
 }
+
+#trading-dashboard .pnl-chart-card {
+  border: 1px solid #294b52;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+}
+
 #trading-dashboard .dash-table {
-  width:100%;
-  border-collapse:collapse;
-  margin-top:15px;
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  min-width: 550px;
 }
-#trading-dashboard th,#trading-dashboard td {
-  padding:13px;
-  text-align:left;
-  border-bottom:1px solid #29404a;
+
+#trading-dashboard th,
+#trading-dashboard td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #29404a;
 }
+
+#trading-dashboard th {
+  color: #39d6a0;
+  font-size: 13px;
+}
+
 #trading-dashboard .dash-table-wrap {
-  overflow-x:auto;
-  background:#14232c;
-  border-radius:14px;
-  padding:18px;
-  margin-top:25px;
+  overflow-x: auto;
+  background: #14232c;
+  border: 1px solid #29404a;
+  border-radius: 16px;
+  padding: 20px;
+  margin-top: 25px;
+}
+
+@media (max-width: 1000px) {
+  #trading-dashboard .dash-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  #trading-dashboard .dash-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #trading-dashboard .dash-card {
+    padding: 15px;
+  }
+
+  #trading-dashboard .dash-card h2 {
+    font-size: 21px;
+  }
+
+  #trading-dashboard .pnl-chart-card {
+    padding: 14px !important;
+  }
 }
 </style>
 
