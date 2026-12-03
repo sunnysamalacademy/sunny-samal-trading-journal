@@ -226,14 +226,33 @@ function money(value) {
   });
 }
 
-async function loadDashboard(session) {
-  if (!session) {
-    dashboard.style.display = 'none';
-    return;
-  }
 
-  dashboard.style.display = 'block';
-  if (access) access.style.display = 'none';
+const originalDisplays = new Map();
+
+function showDashboardPage(loggedIn) {
+  [...document.body.children].forEach(element => {
+    if (
+      element.id === 'trading-dashboard' ||
+      element.tagName === 'SCRIPT' ||
+      element.tagName === 'STYLE'
+    ) return;
+
+    if (!originalDisplays.has(element)) {
+      originalDisplays.set(element, element.style.display);
+    }
+
+    element.style.display = loggedIn
+      ? 'none'
+      : originalDisplays.get(element);
+  });
+
+  dashboard.style.display = loggedIn ? 'block' : 'none';
+}
+
+async function loadDashboard(session) {
+  showDashboardPage(!!session);
+
+  if (!session) return;
 
   document.getElementById('dash-status').textContent = 'Loading your trades...';
 
@@ -260,7 +279,7 @@ async function loadDashboard(session) {
     .reduce((sum, t) => sum + Number(t.pnl || 0), 0);
 
   const wins = trades.filter(t => Number(t.pnl) > 0).length;
-  const winRate = trades.length ? (wins / trades.length) * 100 : 0;
+  const winRate = trades.length ? wins / trades.length * 100 : 0;
 
   document.getElementById('dash-total').textContent = money(total);
   document.getElementById('dash-today').textContent = money(todayPnl);
@@ -300,6 +319,7 @@ await loadDashboard(session);
 db.auth.onAuthStateChange((_event, session) => {
   loadDashboard(session);
 });
+
 </script>
 
 </body></html>
