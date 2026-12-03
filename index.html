@@ -67,4 +67,54 @@
 </section>
 
 </main><footer><div class="wrap foot"><b style="color:#142033">SUNNY SAMAL · Trading Journal</b><span>© 2026 SUNNY SAMAL. Trading involves risk. This journal is a record-keeping and analytics tool, not investment advice.</span></div></footer>
+  
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const supabase = createClient(
+  'https://hzrffcpxlecbvdqeyyup.supabase.co',
+  'sb_publishable_ObDxOe9x9PA15xlX85EfCw_J4nLJUcL'
+);
+
+const loginForm = document.getElementById('login-form');
+const signupForm = document.getElementById('signup-form');
+
+const message = document.createElement('p');
+message.id = 'auth-message';
+message.style.cssText = 'text-align:center;margin-top:15px;color:#a6f0cf;';
+document.getElementById('access').querySelector('.cta')?.appendChild(message);
+document.getElementById('access').querySelector('form')?.parentElement?.appendChild(message);
+
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  message.textContent = 'Logging in...';
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email: document.getElementById('login-email').value,
+    password: document.getElementById('login-password').value
+  });
+
+  message.textContent = error ? error.message : 'Login successful! Dashboard setup is the next step.';
+});
+
+signupForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  message.textContent = 'Creating account...';
+
+  const { data, error } = await supabase.auth.signUp({
+    email: document.getElementById('signup-email').value,
+    password: document.getElementById('signup-password').value,
+    options: {
+      data: {
+        full_name: document.getElementById('signup-name').value
+      }
+    }
+  });
+
+  message.textContent = error
+    ? error.message
+    : 'Account created! Please check your email for verification.';
+});
+</script>
+
 </body></html>
