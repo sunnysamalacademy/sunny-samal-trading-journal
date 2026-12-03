@@ -117,4 +117,189 @@ signupForm.addEventListener('submit', async (e) => {
 });
 </script>
 
+<style>
+#trading-dashboard {
+  display:none;
+  max-width:1200px;
+  margin:40px auto;
+  padding:24px;
+  color:#fff;
+}
+#trading-dashboard .dash-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:16px;
+}
+#trading-dashboard .dash-card {
+  background:#14232c;
+  border:1px solid #29404a;
+  padding:22px;
+  border-radius:14px;
+}
+#trading-dashboard .dash-card p {
+  color:#9aafb5;
+  margin-bottom:10px;
+}
+#trading-dashboard .dash-card h2 {
+  font-size:28px;
+  margin:0;
+}
+#trading-dashboard .dash-table {
+  width:100%;
+  border-collapse:collapse;
+  margin-top:15px;
+}
+#trading-dashboard th,#trading-dashboard td {
+  padding:13px;
+  text-align:left;
+  border-bottom:1px solid #29404a;
+}
+#trading-dashboard .dash-table-wrap {
+  overflow-x:auto;
+  background:#14232c;
+  border-radius:14px;
+  padding:18px;
+  margin-top:25px;
+}
+</style>
+
+<section id="trading-dashboard">
+  <h1>Trading Dashboard</h1>
+  <p style="color:#9aafb5;">Welcome to your personal trading journal.</p>
+
+  <div class="dash-grid">
+    <div class="dash-card">
+      <p>Total Net P&L</p>
+      <h2 id="dash-total">₹0.00</h2>
+    </div>
+    <div class="dash-card">
+      <p>Today's P&L</p>
+      <h2 id="dash-today">₹0.00</h2>
+    </div>
+    <div class="dash-card">
+      <p>Monthly P&L</p>
+      <h2 id="dash-month">₹0.00</h2>
+    </div>
+    <div class="dash-card">
+      <p>Total Trades</p>
+      <h2 id="dash-count">0</h2>
+    </div>
+    <div class="dash-card">
+      <p>Win Rate</p>
+      <h2 id="dash-winrate">0%</h2>
+    </div>
+  </div>
+
+  <div class="dash-table-wrap">
+    <h2>Recent Trades</h2>
+    <table class="dash-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Symbol</th>
+          <th>P&L</th>
+        </tr>
+      </thead>
+      <tbody id="dash-trades">
+        <tr><td colspan="3">Loading trades...</td></tr>
+      </tbody>
+    </table>
+    <p id="dash-status" style="color:#9aafb5;"></p>
+  </div>
+</section>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const db = createClient(
+  'https://hzrffcpxlecbvdqeyyup.supabase.co',
+  'sb_publishable_ObDxOe9x9PA15xlX85EfCw_J4nLJUcL'
+);
+
+const dashboard = document.getElementById('trading-dashboard');
+const access = document.getElementById('access');
+
+function money(value) {
+  return '₹' + Number(value || 0).toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+async function loadDashboard(session) {
+  if (!session) {
+    dashboard.style.display = 'none';
+    return;
+  }
+
+  dashboard.style.display = 'block';
+  if (access) access.style.display = 'none';
+
+  document.getElementById('dash-status').textContent = 'Loading your trades...';
+
+  const { data, error } = await db
+    .from('trades')
+    .select('trade_date,symbol,pnl')
+    .order('trade_date', { ascending: false });
+
+  if (error) {
+    document.getElementById('dash-status').textContent = error.message;
+    return;
+  }
+
+  const trades = data || [];
+  const today = new Date().toLocaleDateString('en-CA');
+  const month = today.slice(0, 7);
+
+  const total = trades.reduce((sum, t) => sum + Number(t.pnl || 0), 0);
+  const todayPnl = trades
+    .filter(t => t.trade_date === today)
+    .reduce((sum, t) => sum + Number(t.pnl || 0), 0);
+  const monthPnl = trades
+    .filter(t => t.trade_date?.startsWith(month))
+    .reduce((sum, t) => sum + Number(t.pnl || 0), 0);
+
+  const wins = trades.filter(t => Number(t.pnl) > 0).length;
+  const winRate = trades.length ? (wins / trades.length) * 100 : 0;
+
+  document.getElementById('dash-total').textContent = money(total);
+  document.getElementById('dash-today').textContent = money(todayPnl);
+  document.getElementById('dash-month').textContent = money(monthPnl);
+  document.getElementById('dash-count').textContent = trades.length;
+  document.getElementById('dash-winrate').textContent = winRate.toFixed(1) + '%';
+
+  const tbody = document.getElementById('dash-trades');
+  tbody.replaceChildren();
+
+  if (!trades.length) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 3;
+    td.textContent = 'No trades added yet.';
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  } else {
+    trades.slice(0, 10).forEach(t => {
+      const tr = document.createElement('tr');
+      [t.trade_date, t.symbol, money(t.pnl)].forEach(value => {
+        const td = document.createElement('td');
+        td.textContent = value ?? '';
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('dash-status').textContent =
+    'Your personal trading data.';
+}
+
+const { data: { session } } = await db.auth.getSession();
+await loadDashboard(session);
+
+db.auth.onAuthStateChange((_event, session) => {
+  loadDashboard(session);
+});
+</script>
+
 </body></html>
