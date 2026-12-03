@@ -134,19 +134,7 @@
 </main><footer><div class="wrap foot"><b style="color:#142033">SUNNY SAMAL · Trading Journal</b><span>© 2026 SUNNY SAMAL. Trading involves risk. This journal is a record-keeping and analytics tool, not investment advice.</span></div></footer>
   
 <script type="module">
-  const logoutBtn = document.getElementById('logout-btn');
 
-if (logoutBtn) {
-  logoutBtn.addEventListener('click', async () => {
-    const { error } = await db.auth.signOut();
-
-    if (error) {
-      alert(error.message);
-    } else {
-      window.location.reload();
-    }
-  });
-}
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 const supabase = createClient(
@@ -464,6 +452,22 @@ async function loadDashboard(session) {
 
   document.getElementById('dash-status').textContent =
     'Your personal trading data.';
+}
+  const logoutBtn = document.getElementById('logout-btn');
+
+if (logoutBtn) {
+  logoutBtn.addEventListener('click', async () => {
+    logoutBtn.disabled = true;
+
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+      alert(error.message);
+      logoutBtn.disabled = false;
+    } else {
+      window.location.reload();
+    }
+  });
 }
 const tradeForm = document.getElementById('add-trade-form');
 
