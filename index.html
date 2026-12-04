@@ -1091,10 +1091,6 @@ calendar.querySelector('.ss-cal-head').insertAdjacentElement('afterend', monthly
   calendar.style.display = 'none';
 
 const calendarButton = document.getElementById('ss-calendar-toggle');
-calendarButton.type = 'button';
-calendarButton.id = 'ss-calendar-toggle';
-calendarButton.textContent = '📅 Trading Calendar';
-calendarButton.style.cssText = 'width:100%;padding:12px;margin:8px 0;border:0;border-radius:10px;cursor:pointer;text-align:left;font-weight:700;background:#eef2ff;color:#3730a3;';
 
 const mainContent = dashboard.querySelector('.ss-content');
 const historySection = dashboard.querySelector('#ss-history');
@@ -1103,19 +1099,19 @@ if (mainContent && historySection) {
   mainContent.insertBefore(calendar, historySection);
 }
 
-if (sidebar) {
-  sidebar.appendChild(calendarButton);
-} else {
-  dashboard.prepend(calendarButton);
-}
+calendar.style.display = 'none';
 
-calendarButton.addEventListener('click', function () {
-  const isHidden = calendar.style.display === 'none';
-  calendar.style.display = isHidden ? 'block' : 'none';
-  calendarButton.textContent = isHidden
-    ? '📅 Hide Trading Calendar'
-    : '📅 Trading Calendar';
-});
+if (calendarButton) {
+  calendarButton.addEventListener('click', function () {
+    const isHidden = calendar.style.display === 'none';
+
+    calendar.style.display = isHidden ? 'block' : 'none';
+
+    calendarButton.innerHTML = isHidden
+      ? '<span>📅</span> Hide Trading Calendar'
+      : '<span>📅</span> Trading Calendar';
+  });
+}
   else dashboard.prepend(calendar);
 
   let shown = new Date();
