@@ -1071,13 +1071,18 @@ db.auth.onAuthStateChange((_event, sessionNow) => {
   const dashGrid = dashboard.querySelector('.dash-grid');
   calendar.style.display = 'none';
 
-const calendarButton = document.createElement('button');
+const calendarButton = document.getElementById('ss-calendar-toggle');
 calendarButton.type = 'button';
 calendarButton.id = 'ss-calendar-toggle';
 calendarButton.textContent = '📅 Trading Calendar';
 calendarButton.style.cssText = 'width:100%;padding:12px;margin:8px 0;border:0;border-radius:10px;cursor:pointer;text-align:left;font-weight:700;background:#eef2ff;color:#3730a3;';
 
-const sidebar = dashboard.querySelector('aside');
+const mainContent = dashboard.querySelector('.ss-content');
+const historySection = dashboard.querySelector('#ss-history');
+
+if (mainContent && historySection) {
+  mainContent.insertBefore(calendar, historySection);
+}
 
 if (sidebar) {
   sidebar.appendChild(calendarButton);
