@@ -910,5 +910,65 @@ db.auth.onAuthStateChange((_event, sessionNow) => {
   loadDashboard(sessionNow);
 });
 </script>
+  <style>
+#ss-theme-toggle {
+  padding: 10px 18px;
+  border: 1px solid #888;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  margin: 12px 0;
+}
+#trading-dashboard.ss-dark {
+  background: #111827 !important;
+  color: #f9fafb !important;
+}
+#trading-dashboard.ss-dark .dash-card,
+#trading-dashboard.ss-dark table,
+#trading-dashboard.ss-dark form {
+  background: #1f2937 !important;
+  color: #f9fafb !important;
+}
+#trading-dashboard.ss-dark input,
+#trading-dashboard.ss-dark select,
+#trading-dashboard.ss-dark textarea {
+  background: #374151 !important;
+  color: #fff !important;
+  border-color: #4b5563 !important;
+}
+#trading-dashboard.ss-dark td,
+#trading-dashboard.ss-dark th,
+#trading-dashboard.ss-dark label,
+#trading-dashboard.ss-dark p,
+#trading-dashboard.ss-dark h1,
+#trading-dashboard.ss-dark h2,
+#trading-dashboard.ss-dark h3 {
+  color: #f9fafb !important;
+}
+</style>
+
+<script>
+(function () {
+  const dashboard = document.getElementById('trading-dashboard');
+  if (!dashboard || document.getElementById('ss-theme-toggle')) return;
+
+  const button = document.createElement('button');
+  button.id = 'ss-theme-toggle';
+  button.type = 'button';
+  dashboard.prepend(button);
+
+  function applyTheme(dark) {
+    dashboard.classList.toggle('ss-dark', dark);
+    button.textContent = dark ? '☀️ Light Mode' : '🌙 Dark Mode';
+    localStorage.setItem('ss-journal-theme', dark ? 'dark' : 'light');
+  }
+
+  applyTheme(localStorage.getItem('ss-journal-theme') === 'dark');
+
+  button.addEventListener('click', function () {
+    applyTheme(!dashboard.classList.contains('ss-dark'));
+  });
+})();
+</script>
 </body>
 </html>
