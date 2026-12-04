@@ -970,5 +970,199 @@ db.auth.onAuthStateChange((_event, sessionNow) => {
   });
 })();
 </script>
+  <style>
+#ss-trading-calendar {
+  background: #fff;
+  color: #172033;
+  padding: 20px;
+  border-radius: 16px;
+  margin: 22px 0;
+  border: 1px solid #e5e7eb;
+}
+#ss-trading-calendar .ss-cal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+#ss-trading-calendar button {
+  padding: 8px 13px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #172033;
+  cursor: pointer;
+}
+#ss-trading-calendar .ss-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+#ss-trading-calendar .ss-cal-day {
+  min-height: 72px;
+  padding: 8px 4px;
+  border-radius: 9px;
+  background: #f1f5f9;
+  text-align: center;
+  font-size: 13px;
+}
+#ss-trading-calendar .ss-cal-day small {
+  display: block;
+  margin-top: 7px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+#ss-trading-calendar .ss-cal-profit { color: #059669; }
+#ss-trading-calendar .ss-cal-loss { color: #dc2626; }
+#ss-trading-calendar .ss-cal-empty { opacity: .45; }
+#ss-trading-calendar .ss-cal-week {
+  text-align: center;
+  font-weight: 700;
+  padding: 8px 0;
+}
+#trading-dashboard.ss-dark #ss-trading-calendar {
+  background: #1f2937;
+  color: #fff;
+  border-color: #374151;
+}
+#trading-dashboard.ss-dark #ss-trading-calendar .ss-cal-day {
+  background: #374151;
+}
+@media(max-width:500px) {
+  #ss-trading-calendar { padding: 12px; }
+  #ss-trading-calendar .ss-cal-day {
+    min-height: 58px;
+    font-size: 11px;
+    padding: 5px 2px;
+  }
+}
+</style>
+
+<script>
+(function () {
+  const dashboard = document.getElementById('trading-dashboard');
+  const tradeBody = document.getElementById('dash-trades');
+  if (!dashboard || !tradeBody || document.getElementById('ss-trading-calendar')) return;
+
+  const calendar = document.createElement('section');
+  calendar.id = 'ss-trading-calendar';
+  calendar.innerHTML = `
+    <div class="ss-cal-head">
+      <h2>📅 Trading Calendar</h2>
+      <div>
+        <button type="button" id="ss-cal-prev">←</button>
+        <strong id="ss-cal-month"></strong>
+        <button type="button" id="ss-cal-next">→</button>
+      </div>
+    </div>
+    <div class="ss-cal-grid" id="ss-cal-grid"></div>
+    <p id="ss-cal-summary">Select a trading day to review your P&L.</p>
+  `;
+
+  const grid = calendar.querySelector('#ss-cal-grid');
+  const monthLabel = calendar.querySelector('#ss-cal-month');
+  const summary = calendar.querySelector('#ss-cal-summary');
+
+  const dashGrid = dashboard.querySelector('.dash-grid');
+  if (dashGrid) dashGrid.insertAdjacentElement('afterend', calendar);
+  else dashboard.prepend(calendar);
+
+  let shown = new Date();
+  shown.setDate(1);
+
+  function readTrades() {
+    const totals = {};
+    Array.from(tradeBody.querySelectorAll('tr')).forEach(row => {
+      const cells = row.querySelectorAll('td');
+      if (cells.length < 3) return;
+
+      const rawDate = cells[0].innerText.trim();
+      const date = new Date(rawDate);
+      if (isNaN(date.getTime())) return;
+
+      const key = [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, '0'),
+        String(date.getDate()).padStart(2, '0')
+      ].join('-');
+
+      const pnlText = cells[2].innerText.replace(/,/g, '');
+      const match = pnlText.match(/-?\d+(?:\.\d+)?/);
+      if (!match) return;
+
+      totals[key] = (totals[key] || 0) + Number(match[0]);
+    });
+    return totals;
+  }
+
+  function render() {
+    const totals = readTrades();
+    const year = shown.getFullYear();
+    const month = shown.getMonth();
+    monthLabel.textContent = shown.toLocaleDateString('en-IN', {
+      month: 'long', year: 'numeric'
+    });
+
+    grid.innerHTML = '';
+    ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(day => {
+      const el = document.createElement('div');
+      el.className = 'ss-cal-week';
+      el.textContent = day;
+      grid.appendChild(el);
+    });
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const days = new Date(year, month + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+      const blank = document.createElement('div');
+      blank.className = 'ss-cal-day ss-cal-empty';
+      grid.appendChild(blank);
+    }
+
+    for (let day = 1; day <= days; day++) {
+      const key = `${year}-${String(month + 1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+      const value = totals[key];
+      const cell = document.createElement('div');
+      cell.className = 'ss-cal-day';
+      const number = document.createElement('div');
+      number.textContent = day;
+      cell.appendChild(number);
+
+      if (value !== undefined) {
+        const pnl = document.createElement('small');
+        pnl.className = value >= 0 ? 'ss-cal-profit' : 'ss-cal-loss';
+        pnl.textContent = `${value >= 0 ? '+' : ''}₹${value.toFixed(2)}`;
+        cell.appendChild(pnl);
+        cell.title = 'Click to view this day P&L';
+        cell.style.cursor = 'pointer';
+        cell.addEventListener('click', () => {
+          summary.textContent = `${key} — Net P&L: ${value >= 0 ? '+' : ''}₹${value.toFixed(2)}`;
+        });
+      }
+      grid.appendChild(cell);
+    }
+  }
+
+  calendar.querySelector('#ss-cal-prev').addEventListener('click', () => {
+    shown.setMonth(shown.getMonth() - 1);
+    render();
+  });
+  calendar.querySelector('#ss-cal-next').addEventListener('click', () => {
+    shown.setMonth(shown.getMonth() + 1);
+    render();
+  });
+
+  new MutationObserver(render).observe(tradeBody, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+
+  render();
+})();
+</script>
 </body>
 </html>
