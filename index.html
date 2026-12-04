@@ -349,6 +349,20 @@ body{background:#090a0c}
 @media(max-width:700px){.ss-marketbar{padding:0 12px}.ss-market-ticker{display:none}.ss-market-right{font-size:8px}.ss-layout{grid-template-columns:1fr}.ss-sidebar{position:static!important;height:auto!important;min-height:0!important;padding:10px!important;border-right:0!important;border-bottom:1px solid #24262b!important}.ss-side-brand{padding:4px 6px 12px;margin-bottom:8px}.ss-nav-label{padding:7px}.ss-sidebar .ss-nav{display:inline-flex!important;width:auto!important;padding:8px!important;font-size:10px!important}.ss-account{display:none}.ss-sidebar #logout-btn{margin-top:8px!important}.ss-content{padding:16px 11px}.ss-page-head h1{font-size:21px}.ss-table-heading{align-items:flex-start;flex-direction:column}.ss-date-filters{flex-wrap:wrap}.ss-footer-note{flex-direction:column}.ss-footer-note span{text-align:left}}
 @media(max-width:430px){.ss-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ss-stat{padding:12px}.ss-stat strong{font-size:17px}.ss-toolbar{align-items:flex-start}.ss-table-actions{width:100%;flex-wrap:wrap}#trading-dashboard #ss-trade-search{width:100%}#trading-dashboard .ss-form-grid{grid-template-columns:1fr}}
 
+
+/* ===== TRADE PERFORMANCE REPORTS ===== */
+#trading-dashboard .ss-report-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+#trading-dashboard .ss-report-card{background:#101820;border:1px solid #293744;border-radius:10px;padding:15px;min-width:0}
+#trading-dashboard .ss-report-card small{display:block;color:#8b9aaa;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px}
+#trading-dashboard .ss-report-card strong{display:block;color:#edf3f7;font-size:19px;overflow-wrap:anywhere}
+#trading-dashboard .ss-report-card em{display:block;color:#8494a3;font-size:10px;font-style:normal;margin-top:5px}
+#trading-dashboard .ss-report-positive{color:#25d39c!important}
+#trading-dashboard .ss-report-negative{color:#f06b78!important}
+#trading-dashboard .ss-report-insight{background:#0d151d;border:1px solid #25323e;border-radius:9px;padding:14px;color:#cbd6df;font-size:12px;line-height:1.7;margin-top:12px}
+#trading-dashboard .ss-report-insight b{color:#25d39c}
+@media(max-width:900px){#trading-dashboard .ss-report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){#trading-dashboard .ss-report-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -394,6 +408,7 @@ body{background:#090a0c}
       <a class="ss-nav" href="#ss-history"><span>▤</span> Trades</a>
       <a class="ss-nav" href="#ss-add-trade"><span>＋</span> Add New Trade</a>
       <div class="ss-nav-label">PERFORMANCE</div>
+      <a class="ss-nav" href="#ss-reports"><span>▥</span> Performance Reports</a>
       <a class="ss-nav" href="#ss-chart"><span>⌁</span> Reports &amp; Charts</a>
       <a class="ss-nav" href="#ss-history"><span>◷</span> Trade History</a>
       <div class="ss-nav-label">ACCOUNT</div>
@@ -439,6 +454,22 @@ body{background:#090a0c}
           <div><label>Strategy</label><input type="text" id="trade-strategy" placeholder="e.g. Scalping"></div>
           <div><label>Notes</label><input type="text" id="trade-notes" placeholder="Trade notes"></div>
         </div><button type="submit" class="ss-primary">Save Trade</button><p id="trade-message" class="ss-status"></p></form>
+      </section>
+
+
+      <section id="ss-reports" class="ss-chart-panel">
+        <div class="ss-section-title"><div><div class="ss-eyebrow">TRADE STATISTICS</div><h2>Trading Performance Reports</h2><p>Automatically calculated from your saved trades and selected date filter.</p></div></div>
+        <div class="ss-report-grid">
+          <article class="ss-report-card"><small>Winning Trades</small><strong id="report-wins" class="ss-report-positive">0</strong><em id="report-wins-sub">0% of all trades</em></article>
+          <article class="ss-report-card"><small>Losing Trades</small><strong id="report-losses" class="ss-report-negative">0</strong><em id="report-losses-sub">0% of all trades</em></article>
+          <article class="ss-report-card"><small>Average Win</small><strong id="report-avg-win" class="ss-report-positive">₹0.00</strong><em>Average profit per winning trade</em></article>
+          <article class="ss-report-card"><small>Average Loss</small><strong id="report-avg-loss" class="ss-report-negative">₹0.00</strong><em>Average loss per losing trade</em></article>
+          <article class="ss-report-card"><small>Profit Factor</small><strong id="report-profit-factor">0.00</strong><em>Gross profit ÷ gross loss</em></article>
+          <article class="ss-report-card"><small>Best Trade</small><strong id="report-best" class="ss-report-positive">₹0.00</strong><em id="report-best-sub">No trades yet</em></article>
+          <article class="ss-report-card"><small>Worst Trade</small><strong id="report-worst" class="ss-report-negative">₹0.00</strong><em id="report-worst-sub">No trades yet</em></article>
+          <article class="ss-report-card"><small>Best Symbol</small><strong id="report-symbol">—</strong><em id="report-symbol-sub">Based on net P&amp;L</em></article>
+        </div>
+        <div id="report-insight" class="ss-report-insight">Add trades to see your performance insights here.</div>
       </section>
 
       <section id="ss-chart" class="ss-chart-panel"><div class="ss-section-title"><div><div class="ss-eyebrow">PERFORMANCE</div><h2>Profit &amp; Loss Analytics</h2></div></div><div class="ss-chart-wrap"><canvas id="pnl-chart"></canvas></div></section>
@@ -542,6 +573,41 @@ async function loadDashboard(session) {
   const monthPnl = trades.filter(t => t.trade_date?.startsWith(month)).reduce((sum, t) => sum + Number(t.pnl || 0), 0);
   const wins = trades.filter(t => Number(t.pnl) > 0).length;
   const winRate = trades.length ? wins / trades.length * 100 : 0;
+
+  const winners = trades.filter(t => Number(t.pnl) > 0);
+  const losers = trades.filter(t => Number(t.pnl) < 0);
+  const grossProfit = winners.reduce((sum, t) => sum + Number(t.pnl || 0), 0);
+  const grossLoss = Math.abs(losers.reduce((sum, t) => sum + Number(t.pnl || 0), 0));
+  const avgWin = winners.length ? grossProfit / winners.length : 0;
+  const avgLoss = losers.length ? grossLoss / losers.length : 0;
+  const profitFactor = grossLoss > 0 ? grossProfit / grossLoss : (grossProfit > 0 ? Infinity : 0);
+  const bestTrade = trades.length ? trades.reduce((best, t) => Number(t.pnl || 0) > Number(best.pnl || 0) ? t : best) : null;
+  const worstTrade = trades.length ? trades.reduce((worst, t) => Number(t.pnl || 0) < Number(worst.pnl || 0) ? t : worst) : null;
+  const symbolTotals = {};
+  trades.forEach(t => { symbolTotals[t.symbol] = (symbolTotals[t.symbol] || 0) + Number(t.pnl || 0); });
+  const bestSymbol = Object.entries(symbolTotals).sort((a, b) => b[1] - a[1])[0];
+  const setReport = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+  setReport('report-wins', winners.length);
+  setReport('report-losses', losers.length);
+  setReport('report-wins-sub', `${trades.length ? (winners.length / trades.length * 100).toFixed(1) : '0.0'}% of all trades`);
+  setReport('report-losses-sub', `${trades.length ? (losers.length / trades.length * 100).toFixed(1) : '0.0'}% of all trades`);
+  setReport('report-avg-win', money(avgWin));
+  setReport('report-avg-loss', money(avgLoss));
+  setReport('report-profit-factor', profitFactor === Infinity ? '∞' : profitFactor.toFixed(2));
+  setReport('report-best', bestTrade ? money(bestTrade.pnl) : '₹0.00');
+  setReport('report-best-sub', bestTrade ? `${bestTrade.symbol} · ${bestTrade.trade_date}` : 'No trades yet');
+  setReport('report-worst', worstTrade ? money(worstTrade.pnl) : '₹0.00');
+  setReport('report-worst-sub', worstTrade ? `${worstTrade.symbol} · ${worstTrade.trade_date}` : 'No trades yet');
+  setReport('report-symbol', bestSymbol ? bestSymbol[0] : '—');
+  setReport('report-symbol-sub', bestSymbol ? `${money(bestSymbol[1])} net P&L` : 'Based on net P&L');
+  const reportInsight = document.getElementById('report-insight');
+  if (reportInsight) {
+    if (!trades.length) reportInsight.textContent = 'Add trades to see your performance insights here.';
+    else if (!winners.length) reportInsight.textContent = 'No winning trades in this selected period yet. Review your entries, exits and risk on each trade.';
+    else if (!losers.length) reportInsight.textContent = 'All recorded trades in this selected period are profitable. Continue following your risk rules; past results do not guarantee future performance.';
+    else reportInsight.innerHTML = `Your win rate is <b>${(winners.length / trades.length * 100).toFixed(1)}%</b>. Average win: <b>${money(avgWin)}</b>. Average loss: <b>${money(avgLoss)}</b>. Review the symbols and setups behind your largest losses.`;
+  }
+
 
   document.getElementById('dash-total').textContent = money(total);
   document.getElementById('dash-today').textContent = money(todayPnl);
