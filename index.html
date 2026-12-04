@@ -364,6 +364,47 @@ body{background:#090a0c}
 @media(max-width:420px){#trading-dashboard .ss-report-grid{grid-template-columns:1fr}}
 
 </style>
+  <style>
+@media (max-width: 768px) {
+  #trading-dashboard {
+    padding: 12px !important;
+    overflow-x: hidden;
+  }
+
+  #trading-dashboard .dash-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  #trading-dashboard .dash-card {
+    min-width: 0;
+    padding: 12px !important;
+  }
+
+  #trading-dashboard input,
+  #trading-dashboard select,
+  #trading-dashboard textarea,
+  #trading-dashboard button {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  #trading-dashboard table {
+    min-width: 600px;
+  }
+
+  #trading-dashboard table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 400px) {
+  #trading-dashboard .dash-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+</style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="logo" href="#">SUNNY <b>SAMAL</b></a><nav class="links"><a href="#features">Features</a><a href="#workflow">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav><a class="btn" href="#access">Login / Sign up</a></div></header>
