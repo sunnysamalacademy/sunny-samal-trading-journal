@@ -1066,7 +1066,29 @@ db.auth.onAuthStateChange((_event, sessionNow) => {
   const summary = calendar.querySelector('#ss-cal-summary');
 
   const dashGrid = dashboard.querySelector('.dash-grid');
-  if (dashGrid) dashGrid.insertAdjacentElement('afterend', calendar);
+  calendar.style.display = 'none';
+
+const calendarButton = document.createElement('button');
+calendarButton.type = 'button';
+calendarButton.id = 'ss-calendar-toggle';
+calendarButton.textContent = '📅 Trading Calendar';
+calendarButton.style.cssText = 'width:100%;padding:12px;margin:8px 0;border:0;border-radius:10px;cursor:pointer;text-align:left;font-weight:700;background:#eef2ff;color:#3730a3;';
+
+const sidebar = dashboard.querySelector('aside');
+
+if (sidebar) {
+  sidebar.appendChild(calendarButton);
+} else {
+  dashboard.prepend(calendarButton);
+}
+
+calendarButton.addEventListener('click', function () {
+  const isHidden = calendar.style.display === 'none';
+  calendar.style.display = isHidden ? 'block' : 'none';
+  calendarButton.textContent = isHidden
+    ? '📅 Hide Trading Calendar'
+    : '📅 Trading Calendar';
+});
   else dashboard.prepend(calendar);
 
   let shown = new Date();
