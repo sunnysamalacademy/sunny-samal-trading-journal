@@ -129,6 +129,136 @@ footer{padding:28px 0;border-top:1px solid var(--line);color:#8993a2;font-size:1
 }
 @media(max-width:540px){.wrap{width:calc(100% - 28px)}.hero{padding:45px 0}.metrics{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.minis{grid-template-columns:1fr}.public-section{padding:52px 0}}
 @media(max-width:380px){#trading-dashboard .dash-grid{grid-template-columns:1fr}}
+
+/* ===== SUNNY SAMAL PREMIUM TRADING TERMINAL REDESIGN ===== */
+:root{
+  --ss-bg:#090d12;--ss-panel:#111821;--ss-panel2:#151f2a;--ss-line:#25313d;
+  --ss-text:#edf3f7;--ss-muted:#8b9aaa;--ss-green:#19c993;--ss-red:#f06b78;
+  --ss-blue:#3978f6;--ss-gold:#d8a849;
+}
+body{background:#090d12}
+#trading-dashboard{
+  display:none;background:radial-gradient(ellipse at 75% 0%,#14212d 0%,#090d12 48%);
+  color:var(--ss-text);padding:18px 22px;min-height:100vh;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+}
+#trading-dashboard *{box-sizing:border-box}
+#trading-dashboard .journal-shell{
+  display:grid;grid-template-columns:238px minmax(0,1fr);gap:22px;
+  max-width:1600px;margin:0 auto;align-items:start
+}
+#trading-dashboard aside{
+  background:rgba(17,24,33,.96);border:1px solid var(--ss-line);border-radius:16px;
+  padding:22px 15px;height:calc(100vh - 36px);min-height:650px;position:sticky;top:18px;
+  box-shadow:0 18px 55px #0007;display:flex;flex-direction:column
+}
+#trading-dashboard aside h2{font-size:19px!important;letter-spacing:.5px}
+#trading-dashboard aside p{font-weight:700}
+#trading-dashboard aside a{
+  display:flex;align-items:center;gap:10px;padding:12px 13px;margin:3px 0;
+  color:#aebdca;border-radius:9px;font-size:13px;font-weight:600;transition:.18s;
+  border:1px solid transparent
+}
+#trading-dashboard aside a:hover,#trading-dashboard aside a[href="#ss-overview"]{
+  background:#1a2a35;color:#46dfb0;border-color:#263d49
+}
+#trading-dashboard aside p[style*="letter-spacing"]{margin:22px 10px 8px!important;color:#718394!important;font-size:10px!important}
+#trading-dashboard #logout-btn{margin-top:auto;background:#202c37!important;color:#dce5ec!important;border:1px solid #344351!important}
+#trading-dashboard #logout-btn:hover{background:#2b3946!important}
+#trading-dashboard .journal-main{min-width:0;padding:4px 2px 30px}
+#trading-dashboard .journal-topbar{
+  display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;
+  padding:10px 2px 20px;margin-bottom:8px;border-bottom:1px solid #202b35
+}
+#trading-dashboard .journal-topbar h1{font-size:27px!important;font-weight:750;letter-spacing:-.8px!important}
+#trading-dashboard .journal-topbar p{font-size:13px;color:var(--ss-muted)!important}
+#trading-dashboard .journal-topbar span{
+  background:#102c27!important;color:#4be0b1!important;border:1px solid #1c5145;
+  padding:8px 13px!important;border-radius:7px!important;font-weight:700;letter-spacing:.4px
+}
+#trading-dashboard .dash-grid{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0 20px
+}
+#trading-dashboard .dash-card{
+  position:relative;overflow:hidden;background:linear-gradient(145deg,#151f29,#101720);
+  border:1px solid #283542;border-radius:12px;padding:17px 17px 16px;min-width:0;
+  box-shadow:0 8px 24px #0003;transition:transform .18s,border-color .18s
+}
+#trading-dashboard .dash-card:hover{transform:translateY(-2px);border-color:#3b5966}
+#trading-dashboard .dash-card:after{
+  content:"";position:absolute;right:-22px;top:-28px;width:80px;height:80px;
+  border-radius:50%;background:#1bc9940b
+}
+#trading-dashboard .dash-card p{
+  color:#94a4b3;font-size:11px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.65px;margin:0 0 13px
+}
+#trading-dashboard .dash-card h2{
+  color:#eaf2f6;font-size:clamp(17px,1.5vw,23px);font-weight:750;margin:0;
+  overflow-wrap:anywhere;letter-spacing:-.5px
+}
+#trading-dashboard #dash-total{color:#25d39c}
+#trading-dashboard .pnl-chart-card,#trading-dashboard .add-trade-card,#trading-dashboard .dash-table-wrap{
+  background:linear-gradient(145deg,#131d27,#101720);border:1px solid #283542;
+  border-radius:13px;padding:20px;margin:18px 0;box-shadow:0 10px 30px #0003
+}
+#trading-dashboard .pnl-chart-card h2,#trading-dashboard .add-trade-card h2,
+#trading-dashboard .dash-table-wrap h2{font-size:17px;font-weight:750;letter-spacing:-.3px}
+#trading-dashboard .pnl-chart-card p{font-size:12px;color:var(--ss-muted)!important}
+#trading-dashboard .trade-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 18px;margin:20px 0}
+#trading-dashboard label{display:block;color:#aebdca;font-size:11px;font-weight:700;letter-spacing:.35px;margin:0 0 7px;text-transform:uppercase}
+#trading-dashboard input,#trading-dashboard select,#trading-dashboard textarea{
+  width:100%;min-height:43px;background:#0b1219;color:#edf3f7;border:1px solid #2b3a48;
+  border-radius:8px;padding:11px 12px;outline:none;font-size:13px;transition:border-color .15s,box-shadow .15s
+}
+#trading-dashboard input:focus,#trading-dashboard select:focus,#trading-dashboard textarea:focus{
+  border-color:#21c997;box-shadow:0 0 0 3px #21c99718
+}
+#trading-dashboard .btn{
+  background:linear-gradient(135deg,#1fc997,#11a979);color:#061710;border:0;border-radius:8px;
+  padding:11px 17px;font-size:12px;font-weight:800;letter-spacing:.2px;cursor:pointer;
+  box-shadow:0 5px 14px #12b98622;transition:filter .15s,transform .15s
+}
+#trading-dashboard .btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+#trading-dashboard .btn:disabled{opacity:.55;cursor:wait;transform:none}
+#trading-dashboard .dash-table-wrap{overflow-x:auto}
+#trading-dashboard .date-filter{padding:12px;background:#0d151d;border:1px solid #25323e;border-radius:9px}
+#trading-dashboard .date-filter>div{min-width:150px;flex:1}
+#trading-dashboard .dash-table{width:100%;min-width:600px;border-collapse:separate;border-spacing:0}
+#trading-dashboard .dash-table th{
+  color:#8799a9;background:#0d151d;font-size:10px;text-transform:uppercase;
+  letter-spacing:.7px;text-align:left;padding:13px 14px;border-top:1px solid #283542;
+  border-bottom:1px solid #283542
+}
+#trading-dashboard .dash-table th:first-child{border-radius:7px 0 0 0}
+#trading-dashboard .dash-table th:last-child{border-radius:0 7px 0 0}
+#trading-dashboard .dash-table td{
+  color:#dce6ed;padding:13px 14px;border-bottom:1px solid #202c37;font-size:12px
+}
+#trading-dashboard .dash-table tr:hover td{background:#182530}
+#trading-dashboard #dash-status,#trading-dashboard #trade-message{color:#91a5b4!important;font-size:12px}
+#trading-dashboard canvas{max-width:100%}
+@media(max-width:1200px){
+  #trading-dashboard .journal-shell{grid-template-columns:205px minmax(0,1fr);gap:15px}
+  #trading-dashboard .dash-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  #trading-dashboard{padding:10px}
+  #trading-dashboard .journal-shell{grid-template-columns:minmax(0,1fr);gap:12px}
+  #trading-dashboard aside{height:auto;min-height:0;position:static;padding:14px}
+  #trading-dashboard aside h2{font-size:17px!important}
+  #trading-dashboard aside p[style*="letter-spacing"]{margin:12px 8px 5px!important}
+  #trading-dashboard aside a{display:inline-flex;padding:9px 10px;font-size:11px}
+  #trading-dashboard #logout-btn{margin-top:12px}
+  #trading-dashboard .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #trading-dashboard .dash-card{padding:14px}
+  #trading-dashboard .dash-card h2{font-size:18px}
+  #trading-dashboard .trade-form-grid{grid-template-columns:1fr}
+  #trading-dashboard .add-trade-card,#trading-dashboard .pnl-chart-card,#trading-dashboard .dash-table-wrap{padding:14px}
+  #trading-dashboard .journal-topbar h1{font-size:23px!important}
+}
+@media(max-width:380px){#trading-dashboard .dash-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -172,7 +302,7 @@ footer{padding:28px 0;border-top:1px solid var(--line);color:#8993a2;font-size:1
 <button id="logout-btn" class="btn" style="width:100%;background:#263a3d;color:white">Logout</button>
 </aside>
 <main class="journal-main">
-<div id="ss-overview" class="journal-topbar"><div><h1 style="font-size:28px;margin:0 0 7px">Trading Overview</h1><p style="color:#8fa8af;margin:0">Welcome to your personal trading journal.</p></div><span style="background:#18372f;color:#39d6a0;padding:9px 15px;border-radius:30px;font-size:12px">● LIVE JOURNAL</span></div>
+<div id="ss-overview" class="journal-topbar"><div><h1 style="font-size:28px;margin:0 0 7px">Trading Overview</h1><p style="color:#8fa8af;margin:0">Your trading performance, all in one place.</p></div><span style="background:#18372f;color:#39d6a0;padding:9px 15px;border-radius:30px;font-size:12px">● LIVE JOURNAL</span></div>
 <div class="dash-grid">
 <div class="dash-card"><p>Total Net P&amp;L</p><h2 id="dash-total">₹0.00</h2></div>
 <div class="dash-card"><p>Today's P&amp;L</p><h2 id="dash-today">₹0.00</h2></div>
