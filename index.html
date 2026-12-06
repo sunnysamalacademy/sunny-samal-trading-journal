@@ -909,7 +909,11 @@ tradeForm.addEventListener('submit', async (e) => {
       charges,
       pnl,
       strategy: document.getElementById('trade-strategy').value,
-      notes: document.getElementById('trade-notes').value
+      notes: document.getElementById('trade-notes').value,
+mood_before: document.getElementById('trade-mood-before').value || null,
+mood_after: document.getElementById('trade-mood-after').value || null,
+mistake_type: document.getElementById('trade-mistake').value || null,
+followed_plan: document.getElementById('trade-followed-plan').value === 'true'
     };
 
     const editId = tradeForm.dataset.editId;
