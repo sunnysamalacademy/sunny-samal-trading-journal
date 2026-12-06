@@ -575,6 +575,16 @@ body{background:#090a0c}
           <article class="ss-report-card"><small>Worst Trade</small><strong id="report-worst" class="ss-report-negative">₹0.00</strong><em id="report-worst-sub">No trades yet</em></article>
           <article class="ss-report-card"><small>Best Symbol</small><strong id="report-symbol">—</strong><em id="report-symbol-sub">Based on net P&amp;L</em></article>
         </div>
+        <div class="ss-section-title" style="margin-top:22px"><div><div class="ss-eyebrow">RISK CONTROL</div><h2>Risk Management Analytics</h2><p>Review trade risk, losing periods and equity drawdown from your recorded results.</p></div></div>
+        <div class="ss-report-grid">
+          <article class="ss-report-card"><small>Average Profit</small><strong id="risk-avg-profit" class="ss-report-positive">₹0.00</strong><em>Per winning trade</em></article>
+          <article class="ss-report-card"><small>Average Loss</small><strong id="risk-avg-loss" class="ss-report-negative">₹0.00</strong><em>Absolute loss per losing trade</em></article>
+          <article class="ss-report-card"><small>Risk–Reward Ratio</small><strong id="risk-reward-ratio">—</strong><em>Average win ÷ average loss</em></article>
+          <article class="ss-report-card"><small>Max Winning Streak</small><strong id="risk-win-streak">0</strong><em>Consecutive profitable trades</em></article>
+          <article class="ss-report-card"><small>Max Losing Streak</small><strong id="risk-loss-streak">0</strong><em>Consecutive losing trades</em></article>
+          <article class="ss-report-card"><small>Maximum Drawdown</small><strong id="risk-max-drawdown" class="ss-report-negative">₹0.00</strong><em>Peak-to-trough decline in recorded P&amp;L</em></article>
+          <article class="ss-report-card"><small>Worst Daily P&amp;L</small><strong id="risk-worst-day" class="ss-report-negative">₹0.00</strong><em id="risk-worst-day-date">No daily losses recorded</em></article>
+        </div>
         <div id="report-insight" class="ss-report-insight">Add trades to see your performance insights here.</div>
       </section>
 <section id="ss-psychology" class="ss-chart-panel">
@@ -732,6 +742,48 @@ async function loadDashboard(session) {
   }
 
   const allTrades = data || [];
+
+  // Risk management metrics calculated from chronologically ordered saved trades.
+  {
+    const ordered = [...allTrades].sort((a, b) =>
+      String(a.trade_date || '').localeCompare(String(b.trade_date || ''))
+    );
+    const pnlValues = ordered.map(t => Number(t.pnl || 0)).filter(Number.isFinite);
+    const winningPnls = pnlValues.filter(v => v > 0);
+    const losingPnls = pnlValues.filter(v => v < 0);
+    const avgProfit = winningPnls.length ? winningPnls.reduce((a,b) => a+b,0) / winningPnls.length : 0;
+    const avgLossAbs = losingPnls.length ? Math.abs(losingPnls.reduce((a,b) => a+b,0) / losingPnls.length) : 0;
+    let winRun = 0, lossRun = 0, maxWinRun = 0, maxLossRun = 0;
+    pnlValues.forEach(v => {
+      if (v > 0) { winRun++; lossRun = 0; maxWinRun = Math.max(maxWinRun, winRun); }
+      else if (v < 0) { lossRun++; winRun = 0; maxLossRun = Math.max(maxLossRun, lossRun); }
+      else { winRun = 0; lossRun = 0; }
+    });
+    let equity = 0, peak = 0, maxDrawdown = 0;
+    ordered.forEach(t => {
+      equity += Number(t.pnl || 0);
+      peak = Math.max(peak, equity);
+      maxDrawdown = Math.max(maxDrawdown, peak - equity);
+    });
+    const dailyTotals = {};
+    ordered.forEach(t => {
+      if (!t.trade_date) return;
+      dailyTotals[t.trade_date] = (dailyTotals[t.trade_date] || 0) + Number(t.pnl || 0);
+    });
+    const worstDay = Object.entries(dailyTotals).sort((a,b) => a[1] - b[1])[0];
+    const fmt = value => '₹' + Number(value || 0).toLocaleString('en-IN', {minimumFractionDigits:2,maximumFractionDigits:2});
+    const put = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+    put('risk-avg-profit', fmt(avgProfit));
+    put('risk-avg-loss', fmt(avgLossAbs));
+    put('risk-reward-ratio', avgLossAbs ? (avgProfit / avgLossAbs).toFixed(2) + ' : 1' : (avgProfit ? 'No losing trades' : '—'));
+    put('risk-win-streak', maxWinRun);
+    put('risk-loss-streak', maxLossRun);
+    put('risk-max-drawdown', fmt(maxDrawdown));
+    put('risk-worst-day', worstDay ? fmt(worstDay[1]) : fmt(0));
+    put('risk-worst-day-date', worstDay ? worstDay[0] + ' · combined daily P&L' : 'No daily results recorded');
+  }
+
+
 
   // Free, rules-based Trade Insights: no external AI service or API key required.
   const coachButton = document.getElementById('ss-ai-generate');
