@@ -201,6 +201,10 @@ body{background:#090d12}
 #trading-dashboard #dash-total.ss-green{color:#25d39c}
 #trading-dashboard #dash-total.ss-red{color:#f06b78}
 #trading-dashboard #dash-total.ss-neutral{color:#aab4bf}
+#trading-dashboard #dash-month-display{color:#aab4bf}
+#trading-dashboard #dash-month-display.ss-green{color:#25d39c!important}
+#trading-dashboard #dash-month-display.ss-red{color:#f06b78!important}
+#trading-dashboard #dash-month-display.ss-neutral{color:#aab4bf!important}
 #trading-dashboard .pnl-chart-card,#trading-dashboard .add-trade-card,#trading-dashboard .dash-table-wrap{
   background:linear-gradient(145deg,#131d27,#101720);border:1px solid #283542;
   border-radius:13px;padding:20px;margin:18px 0;box-shadow:0 10px 30px #0003
@@ -1427,9 +1431,16 @@ if (worstMoodElement) {
   document.getElementById('dash-today').textContent = money(todayPnl);
   document.getElementById('dash-month').textContent = money(monthPnl);
   const monthDisplay = document.getElementById('dash-month-display');
-  if (monthDisplay) monthDisplay.textContent = money(monthPnl);
+  if (monthDisplay) {
+    monthDisplay.textContent = money(monthPnl);
+    monthDisplay.classList.toggle('ss-green', monthPnl > 0);
+    monthDisplay.classList.toggle('ss-red', monthPnl < 0);
+    monthDisplay.classList.toggle('ss-neutral', monthPnl === 0);
+  }
   document.getElementById('dash-count').textContent = trades.length;
   document.getElementById('dash-winrate').textContent = winRate.toFixed(1) + '%';
+  const winRateBar = document.querySelector('#trading-dashboard .ss-win-track i');
+  if (winRateBar) winRateBar.style.width = Math.max(0, Math.min(100, winRate)) + '%';
 
   const dailyPnl = {};
   trades.forEach(t => {
