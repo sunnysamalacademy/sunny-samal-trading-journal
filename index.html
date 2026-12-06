@@ -467,6 +467,7 @@ body{background:#090a0c}
       <a class="ss-nav" href="#ss-add-trade"><span>＋</span> Add New Trade</a>
       <div class="ss-nav-label">PERFORMANCE</div>
       <a class="ss-nav" href="#ss-reports"><span>▥</span> Performance Reports</a>
+      <a class="ss-nav" href="#ss-psychology"><span>🧠</span> Psychology Analytics</a>
       <a class="ss-nav" href="#ss-chart"><span>⌁</span> Reports &amp; Charts</a>
       <button class="ss-nav" id="ss-calendar-toggle" type="button" style="width:100%;text-align:left;background:transparent;border:0;cursor:pointer;">
   <span>📅</span> Trading Calendar
@@ -575,7 +576,59 @@ body{background:#090a0c}
         </div>
         <div id="report-insight" class="ss-report-insight">Add trades to see your performance insights here.</div>
       </section>
+<section id="ss-psychology" class="ss-chart-panel" style="display:none">
+  <div class="ss-section-title">
+    <div>
+      <div class="ss-eyebrow">TRADING MINDSET</div>
+      <h2>🧠 Psychology Analytics</h2>
+      <p>Understand your trading emotions and discipline.</p>
+    </div>
+  </div>
 
+  <div class="ss-report-grid">
+    <article class="ss-report-card">
+      <small>Trades With Mistakes</small>
+      <strong id="psy-mistake-count">0</strong>
+    </article>
+    <article class="ss-report-card">
+      <small>Plan Followed</small>
+      <strong id="psy-plan-count">0</strong>
+    </article>
+    <article class="ss-report-card">
+      <small>Plan Not Followed</small>
+      <strong id="psy-plan-missed">0</strong>
+    </article>
+    <article class="ss-report-card">
+      <small>Most Common Mistake</small>
+      <strong id="psy-top-mistake">—</strong>
+    </article>
+  </div>
+
+  <div class="ss-report-grid">
+    <article class="ss-report-card">
+      <small>P&amp;L With Plan Followed</small>
+      <strong id="psy-plan-pnl">₹0</strong>
+    </article>
+    <article class="ss-report-card">
+      <small>P&amp;L Without Plan</small>
+      <strong id="psy-no-plan-pnl">₹0</strong>
+    </article>
+  </div>
+
+  <div class="ss-report-card" style="margin-top:15px">
+    <h3>Mood-wise Performance</h3>
+    <div id="psy-mood-breakdown">No psychology data available yet.</div>
+  </div>
+
+  <div class="ss-report-card" style="margin-top:15px">
+    <h3>Mistake Analysis</h3>
+    <div id="psy-mistake-breakdown">No mistakes recorded yet.</div>
+  </div>
+
+  <div id="psy-insight" class="ss-report-insight">
+    Add psychology details to your trades to see insights here.
+  </div>
+</section>
       <section id="ss-chart" class="ss-chart-panel"><div class="ss-section-title"><div><div class="ss-eyebrow">PERFORMANCE</div><h2>Profit &amp; Loss Analytics</h2></div></div><div class="ss-chart-wrap"><canvas id="pnl-chart"></canvas></div></section>
       <div class="ss-footer-note">SUNNY SAMAL TRADING JOURNAL <span>Trading involves risk. Use this journal to review your own records.</span></div>
     </main>
