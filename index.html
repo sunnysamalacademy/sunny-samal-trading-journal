@@ -631,19 +631,19 @@ body{background:#090a0c}
   </div>
 </section>
       <section id="ss-ai-coach" class="ss-chart-panel">
-        <div class="ss-section-title"><div><div class="ss-eyebrow">AI PERFORMANCE REVIEW</div><h2>✨ AI Trade Coach</h2><p>Get an educational review based on your saved trading journal.</p></div></div>
+        <div class="ss-section-title"><div><div class="ss-eyebrow">FREE JOURNAL ANALYSIS</div><h2>✨ Trade Insights</h2><p>Review your saved trades with automatic performance calculations — no API key required.</p></div></div>
         <div class="ss-report-card" style="margin-top:15px">
-          <p style="margin-top:0">AI Coach reviews up to your latest 100 trades and highlights performance patterns, risk habits and discipline. It does not predict markets or recommend trades.</p>
+          <p style="margin-top:0">This free rules-based review checks up to your latest 100 trades for P&L patterns, strategy results, weekdays, recorded mistakes and plan discipline. It does not use AI, predict markets or recommend trades.</p>
           <label for="ss-ai-language" style="display:block;margin:12px 0 6px;font-weight:700">Review language</label>
           <select id="ss-ai-language" style="max-width:240px;padding:10px;border-radius:8px"><option value="English">English</option><option value="Hindi">हिन्दी</option><option value="Gujarati">ગુજરાતી</option></select>
           <button id="ss-ai-generate" class="ss-primary" type="button" style="margin-top:14px">✨ Analyse My Trades</button>
           <p id="ss-ai-status" role="status" style="margin:12px 0 0"></p>
         </div>
         <article class="ss-report-card" style="margin-top:15px">
-          <h3>Your AI Trading Review</h3>
-          <div id="ss-ai-result" style="white-space:pre-wrap;line-height:1.75">Choose a language and click “Analyse My Trades” to generate your first review.</div>
+          <h3>Your Trading Insights</h3>
+          <div id="ss-ai-result" style="white-space:pre-wrap;line-height:1.75">Choose a language and click “Generate Free Trade Insights” to review your saved trades.</div>
         </article>
-        <p style="font-size:12px;opacity:.75;margin-top:12px">Educational analysis only. Trading involves risk. AI can make mistakes; verify all figures against your journal.</p>
+        <p style="font-size:12px;opacity:.75;margin-top:12px">Educational analysis only. Trading involves risk. These automatic calculations depend on the trade details you entered. Verify all figures against your journal.</p>
       </section>
       <section id="ss-chart" class="ss-chart-panel"><div class="ss-section-title"><div><div class="ss-eyebrow">PERFORMANCE</div><h2>Profit &amp; Loss Analytics</h2></div></div><div class="ss-chart-wrap"><canvas id="pnl-chart"></canvas></div></section>
       <div class="ss-footer-note">SUNNY SAMAL TRADING JOURNAL <span>Trading involves risk. Use this journal to review your own records.</span></div>
@@ -732,7 +732,85 @@ async function loadDashboard(session) {
   }
 
   const allTrades = data || [];
-    // 
+
+  // Free, rules-based Trade Insights: no external AI service or API key required.
+  const coachButton = document.getElementById('ss-ai-generate');
+  const coachStatus = document.getElementById('ss-ai-status');
+  const coachResult = document.getElementById('ss-ai-result');
+  if (coachButton && coachStatus && coachResult) {
+    coachButton.textContent = '✨ Generate Free Trade Insights';
+    coachButton.onclick = () => {
+      const tradesForReview = allTrades.slice(0, 100);
+      if (!tradesForReview.length) {
+        coachStatus.textContent = 'Add some trades first to generate your insights.';
+        coachResult.textContent = 'No saved trades found yet.';
+        return;
+      }
+      coachStatus.textContent = 'Analysis completed from your latest ' + tradesForReview.length + ' saved trades.';
+      const sumPnl = list => list.reduce((sum, trade) => sum + Number(trade.pnl || 0), 0);
+      const wins = tradesForReview.filter(t => Number(t.pnl || 0) > 0);
+      const losses = tradesForReview.filter(t => Number(t.pnl || 0) < 0);
+      const best = [...tradesForReview].sort((a,b) => Number(b.pnl || 0) - Number(a.pnl || 0))[0];
+      const worst = [...tradesForReview].sort((a,b) => Number(a.pnl || 0) - Number(b.pnl || 0))[0];
+      const groupBy = (list, keyFn) => {
+        const groups = {};
+        list.forEach(t => {
+          const key = keyFn(t);
+          if (key && key !== '—') {
+            if (!groups[key]) groups[key] = { count: 0, pnl: 0 };
+            groups[key].count += 1;
+            groups[key].pnl += Number(t.pnl || 0);
+          }
+        });
+        return Object.entries(groups).sort((a,b) => b[1].pnl - a[1].pnl);
+      };
+      const strategies = groupBy(tradesForReview, t => String(t.strategy || '').trim());
+      const weekdays = groupBy(tradesForReview, t => {
+        if (!t.trade_date) return '';
+        const d = new Date(t.trade_date + 'T12:00:00');
+        return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-IN', { weekday: 'long' });
+      });
+      const mistakesList = groupBy(tradesForReview.filter(t => t.mistake_type), t => String(t.mistake_type).trim())
+        .sort((a,b) => b[1].count - a[1].count);
+      const followed = tradesForReview.filter(t => t.followed_plan === true || ['true','yes'].includes(String(t.followed_plan).toLowerCase()));
+      const notFollowed = tradesForReview.filter(t => t.followed_plan === false || ['false','no'].includes(String(t.followed_plan).toLowerCase()));
+      const moneyCoach = value => '₹' + Number(value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const language = document.getElementById('ss-ai-language')?.value || 'English';
+      const lines = [
+        'FREE TRADE INSIGHTS — ' + language,
+        'Based on your latest ' + tradesForReview.length + ' saved trades (not AI-generated).',
+        '',
+        'OVERALL PERFORMANCE',
+        'Net P&L: ' + moneyCoach(sumPnl(tradesForReview)),
+        'Winning trades: ' + wins.length + ' | Losing trades: ' + losses.length,
+        'Win rate: ' + (tradesForReview.length ? (wins.length / tradesForReview.length * 100).toFixed(1) : '0.0') + '%',
+        'Best trade: ' + moneyCoach(best.pnl) + ' (' + (best.symbol || 'Unknown') + ')',
+        'Worst trade: ' + moneyCoach(worst.pnl) + ' (' + (worst.symbol || 'Unknown') + ')',
+        '',
+        'STRATEGY PERFORMANCE',
+        ...(strategies.length ? strategies.map(([name, v]) => name + ': ' + moneyCoach(v.pnl) + ' across ' + v.count + ' trades') : ['No strategy details recorded yet.']),
+        '',
+        'WEEKDAY PERFORMANCE',
+        ...(weekdays.length ? weekdays.map(([name, v]) => name + ': ' + moneyCoach(v.pnl) + ' across ' + v.count + ' trades') : ['No valid trade dates recorded.']),
+        '',
+        'MOST RECORDED MISTAKES',
+        ...(mistakesList.length ? mistakesList.slice(0,5).map(([name, v]) => name + ': ' + v.count + ' trades, net ' + moneyCoach(v.pnl)) : ['No mistake categories recorded yet.']),
+        '',
+        'TRADING PLAN DISCIPLINE',
+        'Plan followed: ' + followed.length + ' trades | P&L ' + moneyCoach(sumPnl(followed)),
+        'Plan not followed: ' + notFollowed.length + ' trades | P&L ' + moneyCoach(sumPnl(notFollowed)),
+        '',
+        'NEXT REVIEW ACTIONS',
+        mistakesList.length ? 'Review your most frequent mistake: ' + mistakesList[0][0] + '.' : 'Record mistake details consistently to identify repeated habits.',
+        strategies.length ? 'Review the rules and sample size behind your strongest recorded strategy: ' + strategies[0][0] + '.' : 'Record a strategy for each trade to compare setups.',
+        'Compare plan-followed and plan-not-followed results before changing your process.',
+        '',
+        'This is a rules-based summary of your journal data, not financial advice or a prediction.'
+      ];
+      coachResult.textContent = lines.join('\\n');
+    };
+  }
+
   const psyTrades = allTrades;
   const moneyPsy = value => '₹' + Number(value || 0).toLocaleString('en-IN', {
     minimumFractionDigits: 2,
