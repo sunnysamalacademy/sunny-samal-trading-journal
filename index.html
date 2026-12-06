@@ -468,6 +468,7 @@ body{background:#090a0c}
       <div class="ss-nav-label">PERFORMANCE</div>
       <a class="ss-nav" href="#ss-reports"><span>▥</span> Performance Reports</a>
       <a class="ss-nav" href="#ss-psychology"><span>🧠</span> Psychology Analytics</a>
+      <a class="ss-nav" href="#ss-ai-coach"><span>✨</span> AI Trade Coach</a>
       <a class="ss-nav" href="#ss-chart"><span>⌁</span> Reports &amp; Charts</a>
       <button class="ss-nav" id="ss-calendar-toggle" type="button" style="width:100%;text-align:left;background:transparent;border:0;cursor:pointer;">
   <span>📅</span> Trading Calendar
@@ -629,6 +630,21 @@ body{background:#090a0c}
     Add psychology details to your trades to see insights here.
   </div>
 </section>
+      <section id="ss-ai-coach" class="ss-chart-panel">
+        <div class="ss-section-title"><div><div class="ss-eyebrow">AI PERFORMANCE REVIEW</div><h2>✨ AI Trade Coach</h2><p>Get an educational review based on your saved trading journal.</p></div></div>
+        <div class="ss-report-card" style="margin-top:15px">
+          <p style="margin-top:0">AI Coach reviews up to your latest 100 trades and highlights performance patterns, risk habits and discipline. It does not predict markets or recommend trades.</p>
+          <label for="ss-ai-language" style="display:block;margin:12px 0 6px;font-weight:700">Review language</label>
+          <select id="ss-ai-language" style="max-width:240px;padding:10px;border-radius:8px"><option value="English">English</option><option value="Hindi">हिन्दी</option><option value="Gujarati">ગુજરાતી</option></select>
+          <button id="ss-ai-generate" class="ss-primary" type="button" style="margin-top:14px">✨ Analyse My Trades</button>
+          <p id="ss-ai-status" role="status" style="margin:12px 0 0"></p>
+        </div>
+        <article class="ss-report-card" style="margin-top:15px">
+          <h3>Your AI Trading Review</h3>
+          <div id="ss-ai-result" style="white-space:pre-wrap;line-height:1.75">Choose a language and click “Analyse My Trades” to generate your first review.</div>
+        </article>
+        <p style="font-size:12px;opacity:.75;margin-top:12px">Educational analysis only. Trading involves risk. AI can make mistakes; verify all figures against your journal.</p>
+      </section>
       <section id="ss-chart" class="ss-chart-panel"><div class="ss-section-title"><div><div class="ss-eyebrow">PERFORMANCE</div><h2>Profit &amp; Loss Analytics</h2></div></div><div class="ss-chart-wrap"><canvas id="pnl-chart"></canvas></div></section>
       <div class="ss-footer-note">SUNNY SAMAL TRADING JOURNAL <span>Trading involves risk. Use this journal to review your own records.</span></div>
     </main>
@@ -1092,6 +1108,42 @@ document.getElementById('logout-btn').addEventListener('click', async () => {
   }
 });
 
+const aiCoachButton = document.getElementById('ss-ai-generate');
+if (aiCoachButton) {
+  aiCoachButton.addEventListener('click', async () => {
+    const status = document.getElementById('ss-ai-status');
+    const resultBox = document.getElementById('ss-ai-result');
+    aiCoachButton.disabled = true;
+    status.textContent = 'Reviewing your saved trades… Please wait.';
+    resultBox.textContent = '';
+    try {
+      const { data: { session: activeSession } } = await db.auth.getSession();
+      if (!activeSession) throw new Error('Please log in again to use AI Trade Coach.');
+      const { data, error } = await db.functions.invoke('ai-trade-coach', {
+        body: { language: document.getElementById('ss-ai-language').value }
+      });
+      if (error) {
+        let detail = error.message || 'AI review request failed.';
+        try {
+          const response = error.context;
+          if (response && typeof response.json === 'function') {
+            const payload = await response.json();
+            if (payload.error) detail = payload.error;
+          }
+        } catch (_) {}
+        throw new Error(detail);
+      }
+      if (!data || !data.review) throw new Error(data?.error || 'No review was returned. Please try again.');
+      resultBox.textContent = data.review;
+      status.textContent = 'Review complete · ' + data.tradesAnalysed + ' trades analysed.';
+    } catch (err) {
+      status.textContent = err.message || 'Could not generate the review. Please try again.';
+    } finally {
+      aiCoachButton.disabled = false;
+    }
+  });
+}
+
 const tradeForm = document.getElementById('add-trade-form');
 tradeForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -1502,7 +1554,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
 
   if (!content || !overview || !history || !addTrade || !psychology) return;
 
-  const sections = [toolbar, stats, history, addTrade, reports, psychology, charts, calendar];
+  const sections = [toolbar, stats, history, addTrade, reports, psychology, dashboard.querySelector("#ss-ai-coach"), charts, calendar];
 
   const pageContent = {
     dashboard: [toolbar, stats, history],
@@ -1510,6 +1562,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     add: [addTrade],
     reports: [reports],
     psychology: [psychology],
+    aiCoach: [dashboard.querySelector("#ss-ai-coach")],
     charts: [charts],
     calendar: [calendar]
   };
@@ -1520,6 +1573,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     add: ['Add New Trade', 'Record a trade with execution and psychology details.'],
     reports: ['Performance Reports', 'Review your trading statistics and performance insights.'],
     psychology: ['Psychology Analytics', 'Understand your trading emotions and discipline.'],
+    aiCoach: ['AI Trade Coach', 'Get an educational review of your saved trading records.'],
     charts: ['Reports & Charts', 'Visualise your daily profit and loss performance.'],
     calendar: ['Trading Calendar', 'Review daily results and monthly trading activity.']
   };
@@ -1551,6 +1605,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       add: '#ss-add-trade',
       reports: '#ss-reports',
       psychology: '#ss-psychology',
+      aiCoach: '#ss-ai-coach',
       charts: '#ss-chart'
     };
 
@@ -1589,6 +1644,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         '#ss-add-trade': 'add',
         '#ss-reports': 'reports',
         '#ss-psychology': 'psychology',
+        '#ss-ai-coach': 'aiCoach',
         '#ss-chart': 'charts'
       };
 
