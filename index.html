@@ -307,6 +307,9 @@ body{background:#090a0c}
 #trading-dashboard .ss-tool-btn{cursor:pointer}
 .ss-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:17px}
 .ss-stat{background:#15171b;border:1px solid #292c32;border-radius:8px;padding:15px 16px;min-width:0;min-height:103px}
+#trading-dashboard .ss-stats .ss-stat{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;outline:none}
+#trading-dashboard .ss-stats .ss-stat:hover,#trading-dashboard .ss-stats .ss-stat:focus-visible{transform:translateY(-3px);border-color:#3978f6;box-shadow:0 8px 22px #0005}
+#trading-dashboard .ss-stats .ss-stat:focus-visible{outline:2px solid #3978f6;outline-offset:3px}
 .ss-stat-label{font-size:9px;letter-spacing:.8px;color:#858d98;font-weight:800;margin-bottom:9px}
 .ss-stat strong{font-size:21px;display:block;line-height:1.2;color:#e9edf2;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ss-stat strong.ss-green{color:#24c98d}
@@ -2703,6 +2706,40 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     link.addEventListener('click', function (event) {
       event.preventDefault();
       showPage(this.getAttribute('href') === '#ss-chart' ? 'charts' : 'trades');
+    });
+  });
+
+  // Make the five overview metric cards open their matching detail views.
+  dashboard.querySelectorAll('.ss-stats .ss-stat').forEach((card, index) => {
+    card.style.cursor = 'pointer';
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.title = 'Click to view details';
+    card.setAttribute('aria-label', [
+      'Open all recorded trades and total net P&L',
+      'Open today trades and today P&L',
+      'Open current month trades and monthly P&L',
+      'Open all recorded trades',
+      'Open win rate and winning versus losing trade report'
+    ][index] || 'Open metric details');
+    const openMetric = async () => {
+      const fromInput = dashboard.querySelector('#filter-from');
+      const toInput = dashboard.querySelector('#filter-to');
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      if (fromInput) fromInput.value = index === 1 ? today : index === 2 ? today.slice(0, 7) + '-01' : '';
+      if (toInput) toInput.value = index === 1 || index === 2 ? today : '';
+      showPage(index === 4 ? 'reports' : 'trades');
+      const { data: { session } } = await db.auth.getSession();
+      await loadDashboard(session);
+      if (index === 4) showPage('reports');
+    };
+    card.addEventListener('click', openMetric);
+    card.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openMetric();
+      }
     });
   });
 
