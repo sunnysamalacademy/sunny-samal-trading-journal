@@ -1484,6 +1484,8 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
 </script>
 
 <script>
+
+<script>
 /* ===== SUNNY SAMAL APP PAGE NAVIGATION ===== */
 (function () {
   const dashboard = document.getElementById('trading-dashboard');
@@ -1496,19 +1498,22 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   const history = dashboard.querySelector('#ss-history');
   const addTrade = dashboard.querySelector('#ss-add-trade');
   const reports = dashboard.querySelector('#ss-reports');
+  const psychology = dashboard.querySelector('#ss-psychology');
   const charts = dashboard.querySelector('#ss-chart');
   const calendar = dashboard.querySelector('#ss-trading-calendar');
   const calendarButton = dashboard.querySelector('#ss-calendar-toggle');
 
-  if (!content || !overview || !history || !addTrade) return;
+  if (!content || !overview || !history || !addTrade || !psychology) return;
+
+  const sections = [toolbar, stats, history, addTrade, reports, psychology, charts, calendar];
 
   const pageContent = {
     dashboard: [toolbar, stats, history],
     trades: [history],
     add: [addTrade],
     reports: [reports],
+    psychology: [psychology],
     charts: [charts],
-    psychology: [document.getElementById('ss-psychology')],
     calendar: [calendar]
   };
 
@@ -1517,29 +1522,28 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     trades: ['Trade History', 'Review, search, edit and export your recorded trades.'],
     add: ['Add New Trade', 'Record a trade with execution and psychology details.'],
     reports: ['Performance Reports', 'Review your trading statistics and performance insights.'],
+    psychology: ['Psychology Analytics', 'Understand your trading emotions and discipline.'],
     charts: ['Reports & Charts', 'Visualise your daily profit and loss performance.'],
-    psychology: ['', 'Understand your trading emotions and discipline.'],
     calendar: ['Trading Calendar', 'Review daily results and monthly trading activity.']
   };
 
   function showPage(page) {
     if (!pageContent[page]) page = 'dashboard';
 
-  [toolbar, stats, history, addTrade, reports, charts, calendar, document.getElementById('ss-psychology')].forEach(section => {
+    sections.forEach(section => {
       if (section) section.classList.add('ss-page-view-hidden');
     });
 
-    (pageContent[page] || []).forEach(section => {
+    pageContent[page].forEach(section => {
       if (section) section.classList.remove('ss-page-view-hidden');
     });
 
-    // Keep the page heading visible and update its title and description.
     const title = overview.querySelector('h1');
     const description = overview.querySelector('p');
+
     if (title) title.textContent = pageDetails[page][0];
     if (description) description.textContent = pageDetails[page][1];
 
-    // Update the selected state in the sidebar.
     dashboard.querySelectorAll('.ss-sidebar .ss-nav').forEach(item => {
       item.classList.remove('active');
     });
@@ -1549,45 +1553,52 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       trades: '#ss-history',
       add: '#ss-add-trade',
       reports: '#ss-reports',
+      psychology: '#ss-psychology',
       charts: '#ss-chart'
-      psychology: '#ss-psychology'
     };
+
     if (targetMap[page]) {
-      const activeLink = dashboard.querySelector('.ss-sidebar .ss-nav[href="' + targetMap[page] + '"]');
+      const activeLink = dashboard.querySelector(
+        '.ss-sidebar .ss-nav[href="' + targetMap[page] + '"]'
+      );
       if (activeLink) activeLink.classList.add('active');
     }
-    if (page === 'calendar' && calendarButton) calendarButton.classList.add('active');
-  if (page === 'psychology') {
-  const psychologyLink = dashboard.querySelector('.ss-sidebar .ss-nav[href="#ss-psychology"]');
-  if (psychologyLink) psychologyLink.classList.add('active');
-}
 
-    // Ensure the calendar is visible only on its own page.
-    if (calendar) calendar.style.display = page === 'calendar' ? 'block' : 'none';
+    if (page === 'calendar' && calendarButton) {
+      calendarButton.classList.add('active');
+    }
+
+    if (calendar) {
+      calendar.style.display = page === 'calendar' ? 'block' : 'none';
+    }
 
     dashboard.dataset.currentPage = page;
-    if (page === 'charts' && window.dispatchEvent) {
+
+    if (page === 'charts') {
       window.dispatchEvent(new Event('resize'));
     }
+
     content.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   dashboard.querySelectorAll('.ss-sidebar a.ss-nav[href^="#ss-"]').forEach(link => {
     link.addEventListener('click', function (event) {
       event.preventDefault();
+
       const href = this.getAttribute('href');
-      const page = href === '#ss-overview' ? 'dashboard'
-        : href === '#ss-add-trade' ? 'add'
-        : href === '#ss-reports' ? 'reports'
-        : href === '#ss-chart' ? 'charts'
-        : href === '#ss-history' ? 'trades'
-        : 'dashboard';
-      showPage(page);
+      const pageMap = {
+        '#ss-overview': 'dashboard',
+        '#ss-history': 'trades',
+        '#ss-add-trade': 'add',
+        '#ss-reports': 'reports',
+        '#ss-psychology': 'psychology',
+        '#ss-chart': 'charts'
+      };
+
+      showPage(pageMap[href] || 'dashboard');
     });
   });
 
-  // The existing calendar button also had a show/hide handler; this handler
-  // switches it into its own full app page.
   if (calendarButton) {
     calendarButton.addEventListener('click', function (event) {
       event.preventDefault();
@@ -1595,7 +1606,6 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     });
   }
 
-  // The top-right Add Trade button should use the same page navigation.
   const newTradeButton = overview.querySelector('button.ss-primary');
   if (newTradeButton) {
     newTradeButton.addEventListener('click', function (event) {
@@ -1604,7 +1614,6 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     });
   }
 
-  // The compact List / Charts tabs use the same page system.
   dashboard.querySelectorAll('.ss-view-tabs a[href^="#ss-"]').forEach(link => {
     link.addEventListener('click', function (event) {
       event.preventDefault();
@@ -1615,6 +1624,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   showPage('dashboard');
 })();
 </script>
+
 
 </body>
 </html>
