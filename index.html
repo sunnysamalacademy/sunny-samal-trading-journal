@@ -775,7 +775,13 @@ async function loadDashboard(session) {
       const rrTd = document.createElement('td');
       rrTd.textContent = '—';
       tr.appendChild(rrTd);
+const moodBeforeTd = document.createElement('td');
+moodBeforeTd.textContent = t.mood_before || '—';
+tr.appendChild(moodBeforeTd);
 
+const moodAfterTd = document.createElement('td');
+moodAfterTd.textContent = t.mood_after || '—';
+tr.appendChild(moodAfterTd);
       const strategyTd = document.createElement('td');
       strategyTd.textContent = t.strategy || '—';
       tr.appendChild(strategyTd);
