@@ -928,6 +928,7 @@ footer .foot b{color:#dce7d9!important}
       <a class="ss-nav" href="#ss-history"><span>▤</span> Trade History</a>
       <a class="ss-nav" href="#ss-add-trade"><span>＋</span> Add New Trade</a>
       <a class="ss-nav" href="#ss-dhan-import"><span>⇩</span> Import Dhan Trades</a>
+      <a class="ss-nav" href="#ss-backtesting"><span>⌁</span> NIFTY Backtesting</a>
       <div class="ss-nav-label">PERFORMANCE</div>
       <a class="ss-nav" href="#ss-reports"><span>▥</span> Performance Reports</a>
       <a class="ss-nav" href="#ss-psychology"><span>🧠</span> Psychology Analytics</a>
@@ -1049,6 +1050,29 @@ footer .foot b{color:#dce7d9!important}
         <div id="ss-dhan-preview-results" style="margin-top:18px"></div>
         <p class="ss-status">Your credentials are sent securely to the backend for this request only. They are not saved in this browser or journal database.</p>
       </section>
+      <section id="ss-backtesting" class="ss-chart-panel ss-backtest-panel">
+        <div class="ss-section-title"><div><div class="ss-eyebrow">STRATEGY TESTER</div><h2>NIFTY Backtesting</h2><p>Test NIFTY Index or a specific NIFTY option contract using your own historical candle CSV.</p></div><span class="ss-panel-tag">CSV • LOCAL TEST</span></div>
+        <div class="ss-backtest-warning"><b>Historical data required.</b> Upload a genuine OHLC candle CSV from a data source you are permitted to use. No live prices or sample results are generated. For options, upload the historical candles for the exact CE or PE contract you want to test.</div>
+        <div class="ss-backtest-grid">
+          <div><label for="ss-bt-instrument">Instrument type</label><select id="ss-bt-instrument"><option value="INDEX">NIFTY Index</option><option value="OPTION">NIFTY Option (specific contract)</option></select></div>
+          <div id="ss-bt-option-wrap" style="display:none"><label for="ss-bt-option-type">Option type in uploaded file</label><select id="ss-bt-option-type"><option value="CE">CALL (CE)</option><option value="PE">PUT (PE)</option></select></div>
+          <div><label for="ss-bt-timeframe">Backtest timeframe</label><select id="ss-bt-timeframe"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option></select></div>
+          <div><label for="ss-bt-strategy">Strategy</label><select id="ss-bt-strategy"><option value="sma">SMA Crossover</option><option value="ema">EMA Crossover</option></select></div>
+          <div><label for="ss-bt-fast">Fast average period</label><input id="ss-bt-fast" type="number" min="2" max="100" value="9"></div>
+          <div><label for="ss-bt-slow">Slow average period</label><input id="ss-bt-slow" type="number" min="3" max="300" value="21"></div>
+          <div><label for="ss-bt-stop">Stop loss (%)</label><input id="ss-bt-stop" type="number" min="0.1" max="50" step="0.1" value="1"></div>
+          <div><label for="ss-bt-target">Target (%)</label><input id="ss-bt-target" type="number" min="0.1" max="100" step="0.1" value="2"></div>
+          <div><label for="ss-bt-quantity">Quantity (units)</label><input id="ss-bt-quantity" type="number" min="1" step="1" value="1"></div>
+          <div><label for="ss-bt-side">Trade direction</label><select id="ss-bt-side"><option value="BOTH">Long + Short</option><option value="LONG">Long only (BUY)</option><option value="SHORT">Short only (SELL)</option></select></div>
+          <div><label for="ss-bt-charges">Estimated charges per completed trade (₹)</label><input id="ss-bt-charges" type="number" min="0" step="0.01" value="0"></div>
+          <div><label for="ss-bt-file">Historical candle CSV</label><input id="ss-bt-file" type="file" accept=".csv,text/csv"></div>
+        </div>
+        <p class="ss-backtest-help">Required CSV columns: timestamp (or date + time), open, high, low, close. Optional columns: volume, symbol, option_type, strike, expiry. Use a consistent single instrument/contract file. 1-minute data can be grouped into 5- or 15-minute candles; if the uploaded file is already 5/15-minute, select that same timeframe.</p>
+        <div class="ss-backtest-actions"><button id="ss-bt-run" class="ss-primary" type="button" disabled>Run Backtest</button><button id="ss-bt-download" class="ss-tool-btn" type="button" disabled>Download Results CSV</button><span id="ss-bt-file-status" role="status">Choose a CSV file to begin.</span></div>
+        <div id="ss-bt-preview" class="ss-backtest-preview"></div>
+        <div id="ss-bt-results" class="ss-backtest-results" aria-live="polite"><p>Backtest results will appear here after a valid CSV is uploaded and tested.</p></div>
+      </section>
+
       <section id="ss-reports" class="ss-chart-panel">
         <div class="ss-report-export-row" style="display:flex;justify-content:flex-end;margin:0 0 14px">
           <button id="ss-download-report-pdf" class="ss-primary" type="button" onclick="window.print()">⬇ Download PDF</button>
@@ -2878,6 +2902,31 @@ body{background:var(--pub-bg);color:var(--pub-text)}
 .ss-legal-disclaimer{padding:13px 15px;border-left:3px solid #c7f36b;background:#18221c;color:#b8c5ba;font-size:11px;line-height:1.7;margin:15px 0}
 @media(max-width:600px){.ss-legal-area{padding:45px 0}.ss-legal-card{padding:19px}.ss-legal-card h2{font-size:21px}}
 
+
+/* NIFTY CSV backtesting workspace */
+.ss-backtest-panel{background:#111318;border:1px solid #292d35;border-radius:12px;padding:22px;margin-bottom:22px;color:#e7eaf0}
+.ss-backtest-panel .ss-section-title h2{color:#f5f7fa;font-size:23px;margin:0 0 6px}
+.ss-backtest-panel label{display:block;color:#aeb7c4;font-size:11px;margin:0 0 7px}
+.ss-backtest-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:20px 0}
+.ss-backtest-grid input,.ss-backtest-grid select{width:100%;min-width:0;padding:11px;background:#0b0e13;border:1px solid #343b47;border-radius:7px;color:#f3f5f8;font-size:12px}
+.ss-backtest-warning{padding:13px 15px;border:1px solid #665126;background:#211b10;color:#e7d6aa;border-radius:8px;font-size:12px;line-height:1.65;margin:18px 0}
+.ss-backtest-help{font-size:11px;color:#8e9aa9;line-height:1.7}
+.ss-backtest-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:17px 0}
+#ss-bt-file-status{font-size:11px;color:#aab4c2}
+.ss-backtest-preview,.ss-backtest-results{margin-top:16px}
+.ss-bt-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.ss-bt-metric{padding:14px;background:#0b0e13;border:1px solid #292f39;border-radius:8px;min-width:0}
+.ss-bt-metric small{display:block;color:#8e9aa9;font-size:10px;margin-bottom:8px}
+.ss-bt-metric strong{font-size:18px;color:#edf2f7;overflow-wrap:anywhere}
+.ss-bt-positive{color:#35d69a!important}.ss-bt-negative{color:#ff737d!important}
+.ss-bt-table-wrap{overflow:auto;border:1px solid #292f39;border-radius:8px;margin-top:14px}
+.ss-bt-table{width:100%;border-collapse:collapse;min-width:720px;font-size:11px}
+.ss-bt-table th,.ss-bt-table td{padding:10px;text-align:right;border-bottom:1px solid #242a33;white-space:nowrap}
+.ss-bt-table th:first-child,.ss-bt-table td:first-child{text-align:left}
+.ss-bt-table th{color:#aab5c2;background:#171b22}
+.ss-bt-empty{color:#aab4c2;font-size:12px;padding:12px 0}
+@media(max-width:850px){.ss-backtest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-bt-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.ss-backtest-grid{grid-template-columns:1fr}.ss-backtest-panel{padding:15px}.ss-bt-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
 <script>
@@ -3054,6 +3103,127 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
 
 <script>
 /* ===== SUNNY SAMAL APP PAGE NAVIGATION ===== */
+
+// ===== NIFTY CSV BACKTEST ENGINE (runs locally in the browser) =====
+(() => {
+  const fileInput=document.getElementById('ss-bt-file');
+  const runButton=document.getElementById('ss-bt-run');
+  const downloadButton=document.getElementById('ss-bt-download');
+  const status=document.getElementById('ss-bt-file-status');
+  const preview=document.getElementById('ss-bt-preview');
+  const results=document.getElementById('ss-bt-results');
+  const instrument=document.getElementById('ss-bt-instrument');
+  const optionWrap=document.getElementById('ss-bt-option-wrap');
+  if(!fileInput||!runButton||!results)return;
+  let candles=[],completedTrades=[],sourceName='';
+  const num=v=>{const n=Number(String(v??'').replace(/,/g,'').trim());return Number.isFinite(n)?n:NaN};
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function parseCSV(text){
+    const rows=[];let row=[],cell='',quoted=false;
+    for(let i=0;i<text.length;i++){const c=text[i],next=text[i+1];if(c==='"'&&quoted&&next==='"'){cell+='"';i++;}else if(c==='"'){quoted=!quoted;}else if(c===','&&!quoted){row.push(cell.trim());cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&next==='\n')i++;row.push(cell.trim());if(row.some(x=>x!==''))rows.push(row);row=[];cell='';}else cell+=c;}
+    row.push(cell.trim());if(row.some(x=>x!==''))rows.push(row);if(rows.length<2)throw new Error('CSV must contain a header row and at least one candle.');
+    const headers=rows.shift().map(h=>h.toLowerCase().replace(/^\ufeff/,'').replace(/[\s_\-()./]/g,''));
+    const idx=(...names)=>headers.findIndex(h=>names.includes(h));
+    const dateI=idx('timestamp','datetime','dateandtime','time','date');
+    const dateOnlyI=idx('date'),timeI=idx('time');
+    const oi=idx('open','o'),hi=idx('high','h'),li=idx('low','l'),ci=idx('close','ltp','c');
+    if([oi,hi,li,ci].some(i=>i<0)||dateI<0)throw new Error('Required headers not found. Need timestamp (or date + time), open, high, low, close.');
+    const parsed=[];
+    rows.forEach((r,n)=>{
+      const stamp=(dateOnlyI>=0&&timeI>=0)?(r[dateOnlyI]+' '+r[timeI]):r[dateI];
+      const d=new Date(stamp);
+      const o=num(r[oi]),h=num(r[hi]),l=num(r[li]),c=num(r[ci]);
+      if(!Number.isFinite(d.getTime())||![o,h,l,c].every(Number.isFinite)||o<=0||h<=0||l<=0||c<=0||h<Math.max(o,c,l)||l>Math.min(o,c,h))return;
+      parsed.push({time:d,open:o,high:h,low:l,close:c,volume:num(r[idx('volume','vol')])||0});
+    });
+    parsed.sort((a,b)=>a.time-b.time);
+    if(parsed.length<30)throw new Error('At least 30 valid OHLC candles are required. Found '+parsed.length+'. Check date/time format and column names.');
+    return parsed;
+  }
+  function resample(data,minutes){
+    if(minutes===1)return data;
+    const groups=new Map();
+    data.forEach(c=>{
+      const d=c.time,mins=d.getHours()*60+d.getMinutes(),bucket=Math.floor(mins/minutes)*minutes;
+      const key=d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()+'-'+bucket;
+      if(!groups.has(key))groups.set(key,{time:new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(bucket/60),bucket%60),open:c.open,high:c.high,low:c.low,close:c.close,volume:c.volume});
+      else{const g=groups.get(key);g.high=Math.max(g.high,c.high);g.low=Math.min(g.low,c.low);g.close=c.close;g.volume+=c.volume;}
+    });
+    return [...groups.values()].sort((a,b)=>a.time-b.time);
+  }
+  function average(values,period,ema){
+    const out=Array(values.length).fill(null);if(values.length<period)return out;
+    if(!ema){let sum=0;for(let i=0;i<values.length;i++){sum+=values[i];if(i>=period)sum-=values[i-period];if(i>=period-1)out[i]=sum/period;}return out;}
+    let seed=values.slice(0,period).reduce((a,b)=>a+b,0)/period;out[period-1]=seed;const k=2/(period+1);
+    for(let i=period;i<values.length;i++){seed=values[i]*k+seed*(1-k);out[i]=seed;}return out;
+  }
+  const money=v=>'₹'+Number(v||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+  function runBacktest(data){
+    const fastP=Number(document.getElementById('ss-bt-fast').value),slowP=Number(document.getElementById('ss-bt-slow').value);
+    const sl=Number(document.getElementById('ss-bt-stop').value)/100,tp=Number(document.getElementById('ss-bt-target').value)/100;
+    const qty=Number(document.getElementById('ss-bt-quantity').value),charges=Number(document.getElementById('ss-bt-charges').value)||0;
+    const direction=document.getElementById('ss-bt-side').value,ema=document.getElementById('ss-bt-strategy').value==='ema';
+    if(!Number.isInteger(fastP)||!Number.isInteger(slowP)||fastP<2||slowP<=fastP)throw new Error('Slow average period must be greater than fast period. Check both periods.');
+    if(!(sl>0&&tp>0&&sl<1&&tp<2&&qty>0&&Number.isInteger(qty)))throw new Error('Enter valid stop loss, target and whole-number quantity.');
+    if(data.length<=slowP+2)throw new Error('Not enough candles for the selected slow average period.');
+    const closes=data.map(c=>c.close),fast=average(closes,fastP,ema),slow=average(closes,slowP,ema);
+    const trades=[];let position=null;
+    const finish=(index,price,reason)=>{
+      const gross=(price-position.entry)*qty*(position.side==='LONG'?1:-1),net=gross-charges;
+      trades.push({entryTime:position.time,exitTime:data[index].time,side:position.side,entry:position.entry,exit:price,qty,gross,charges,net,reason});
+      position=null;
+    };
+    for(let i=1;i<data.length;i++){
+      const c=data[i],prev=i-1;
+      if(position){
+        const stop=position.side==='LONG'?position.entry*(1-sl):position.entry*(1+sl);
+        const target=position.side==='LONG'?position.entry*(1+tp):position.entry*(1-tp);
+        let exit=null,reason='';
+        if(position.side==='LONG'){if(c.open<=stop){exit=c.open;reason='Gap Stop Loss';}else if(c.open>=target){exit=c.open;reason='Gap Target';}else if(c.low<=stop){exit=stop;reason='Stop Loss';}else if(c.high>=target){exit=target;reason='Target';}}
+        else{if(c.open>=stop){exit=c.open;reason='Gap Stop Loss';}else if(c.open<=target){exit=c.open;reason='Gap Target';}else if(c.high>=stop){exit=stop;reason='Stop Loss';}else if(c.low<=target){exit=target;reason='Target';}}
+        if(exit!==null){finish(i,exit,reason);continue;}
+        const crossDown=fast[prev]!=null&&slow[prev]!=null&&fast[i]!=null&&slow[i]!=null&&fast[prev]>=slow[prev]&&fast[i]<slow[i];
+        const crossUp=fast[prev]!=null&&slow[prev]!=null&&fast[i]!=null&&slow[i]!=null&&fast[prev]<=slow[prev]&&fast[i]>slow[i];
+        if((position.side==='LONG'&&crossDown)||(position.side==='SHORT'&&crossUp))finish(i,c.open,'Opposite Signal');
+      }
+      if(!position&&fast[prev]!=null&&slow[prev]!=null&&fast[i]!=null&&slow[i]!=null){
+        const crossUp=fast[prev]<=slow[prev]&&fast[i]>slow[i],crossDown=fast[prev]>=slow[prev]&&fast[i]<slow[i];
+        if(crossUp&&(direction==='BOTH'||direction==='LONG'))position={side:'LONG',entry:c.open,time:c.time};
+        else if(crossDown&&(direction==='BOTH'||direction==='SHORT'))position={side:'SHORT',entry:c.open,time:c.time};
+      }
+    }
+    if(position)finish(data.length-1,data[data.length-1].close,'End of data');
+    return trades;
+  }
+  function renderResults(data,trades){
+    const net=trades.reduce((a,t)=>a+t.net,0),grossWin=trades.filter(t=>t.net>0).reduce((a,t)=>a+t.net,0),grossLoss=Math.abs(trades.filter(t=>t.net<0).reduce((a,t)=>a+t.net,0));
+    const wins=trades.filter(t=>t.net>0).length,losses=trades.filter(t=>t.net<0).length,winRate=trades.length?wins/trades.length*100:0;
+    let equity=0,peak=0,maxDD=0;trades.forEach(t=>{equity+=t.net;peak=Math.max(peak,equity);maxDD=Math.max(maxDD,peak-equity);});
+    const pf=grossLoss?grossWin/grossLoss:(grossWin?'∞':'—');
+    const metric=(label,value,cls='')=>'<div class="ss-bt-metric"><small>'+label+'</small><strong class="'+cls+'">'+value+'</strong></div>';
+    const rows=trades.slice().reverse().map((t,i)=>'<tr><td>'+(trades.length-i)+'</td><td>'+esc(t.entryTime.toLocaleString('en-IN'))+'</td><td>'+esc(t.exitTime.toLocaleString('en-IN'))+'</td><td>'+t.side+'</td><td>'+t.entry.toFixed(2)+'</td><td>'+t.exit.toFixed(2)+'</td><td>'+t.qty+'</td><td class="'+(t.net>=0?'ss-bt-positive':'ss-bt-negative')+'">'+money(t.net)+'</td><td>'+esc(t.reason)+'</td></tr>').join('');
+    results.innerHTML='<h3>Backtest Results</h3><p class="ss-backtest-help">'+data.length+' candles tested • '+esc(data[0].time.toLocaleDateString('en-IN'))+' to '+esc(data[data.length-1].time.toLocaleDateString('en-IN'))+' • '+trades.length+' completed trades. Results are simulated from uploaded OHLC data and selected rules.</p><div class="ss-bt-metrics">'+metric('Net P&L',money(net),net>=0?'ss-bt-positive':'ss-bt-negative')+metric('Total Trades',trades.length)+metric('Win Rate',winRate.toFixed(1)+'%')+metric('Profit Factor',pf)+metric('Max Drawdown',money(maxDD),'ss-bt-negative')+metric('Gross Profit',money(grossWin),'ss-bt-positive')+metric('Gross Loss',money(grossLoss),'ss-bt-negative')+metric('Wins / Losses',wins+' / '+losses)+'</div><div class="ss-bt-table-wrap"><table class="ss-bt-table"><thead><tr><th>#</th><th>Entry Time</th><th>Exit Time</th><th>Side</th><th>Entry</th><th>Exit</th><th>Qty</th><th>Net P&amp;L</th><th>Exit Reason</th></tr></thead><tbody>'+(rows||'<tr><td colspan="9">No trades generated for these settings.</td></tr>')+'</tbody></table></div>';
+  }
+  instrument.addEventListener('change',()=>{optionWrap.style.display=instrument.value==='OPTION'?'block':'none';});
+  fileInput.addEventListener('change',async()=>{
+    candles=[];completedTrades=[];downloadButton.disabled=true;runButton.disabled=true;preview.textContent='';results.innerHTML='<p class="ss-bt-empty">Reading CSV file...</p>';
+    const file=fileInput.files&&fileInput.files[0];if(!file)return;sourceName=file.name;
+    try{const text=await file.text();candles=parseCSV(text);status.textContent=file.name+' • '+candles.length+' valid candles loaded';status.style.color='#35d69a';preview.innerHTML='<p class="ss-backtest-help">File preview: '+candles.length+' candles • First: '+esc(candles[0].time.toLocaleString('en-IN'))+' • Last: '+esc(candles[candles.length-1].time.toLocaleString('en-IN'))+' • Price range: '+Math.min(...candles.map(c=>c.low)).toFixed(2)+' – '+Math.max(...candles.map(c=>c.high)).toFixed(2)+'</p>';runButton.disabled=false;results.innerHTML='<p class="ss-bt-empty">CSV loaded. Set your strategy rules, then click Run Backtest.</p>';}
+    catch(e){status.textContent='CSV error: '+e.message;status.style.color='#ff737d';results.innerHTML='<p class="ss-bt-empty">'+esc(e.message)+'</p>';}
+  });
+  runButton.addEventListener('click',()=>{
+    if(!candles.length){status.textContent='Upload a valid CSV first.';return;}
+    try{const timeframe=Number(document.getElementById('ss-bt-timeframe').value);const data=resample(candles,timeframe);if(data.length<30)throw new Error('Not enough candles after timeframe grouping. Upload more historical data or select a smaller timeframe.');completedTrades=runBacktest(data);renderResults(data,completedTrades);downloadButton.disabled=!completedTrades.length;status.textContent='Backtest completed using '+data.length+' candles from '+sourceName;status.style.color='#35d69a';}
+    catch(e){results.innerHTML='<p class="ss-bt-empty">'+esc(e.message)+'</p>';status.textContent='Backtest could not run.';status.style.color='#ff737d';}
+  });
+  downloadButton.addEventListener('click',()=>{
+    if(!completedTrades.length)return;
+    const header=['Entry Time','Exit Time','Side','Entry Price','Exit Price','Quantity','Gross P&L','Charges','Net P&L','Exit Reason'];
+    const lines=[header,...completedTrades.map(t=>[t.entryTime.toISOString(),t.exitTime.toISOString(),t.side,t.entry,t.exit,t.qty,t.gross,t.charges,t.net,t.reason])].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
+    const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='nifty-backtest-results.csv';a.click();URL.revokeObjectURL(url);
+  });
+})();
+
 (function () {
   const dashboard = document.getElementById('trading-dashboard');
   if (!dashboard) return;
@@ -3065,6 +3235,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   const history = dashboard.querySelector('#ss-history');
   const addTrade = dashboard.querySelector('#ss-add-trade');
   const dhanImport = dashboard.querySelector('#ss-dhan-import');
+  const backtesting = dashboard.querySelector('#ss-backtesting');
   const reports = dashboard.querySelector('#ss-reports');
   const psychology = dashboard.querySelector('#ss-psychology');
   const charts = dashboard.querySelector('#ss-chart');
@@ -3076,13 +3247,14 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
 
   const homeAnalytics = dashboard.querySelector('#ss-home-analytics');
   const homePerformance = dashboard.querySelector('#ss-home-performance');
-  const sections = [toolbar, stats, homeAnalytics, homePerformance, history, addTrade, dhanImport, reports, psychology, dashboard.querySelector("#ss-ai-coach"), charts, equityCurve, calendar];
+  const sections = [toolbar, stats, homeAnalytics, homePerformance, history, addTrade, dhanImport, backtesting, reports, psychology, dashboard.querySelector("#ss-ai-coach"), charts, equityCurve, calendar];
 
   const pageContent = {
     dashboard: [toolbar, stats, homeAnalytics, homePerformance, history],
     trades: [history],
     add: [addTrade],
     dhanImport: [dhanImport],
+    backtesting: [backtesting],
     reports: [reports],
     psychology: [psychology],
     aiCoach: [dashboard.querySelector("#ss-ai-coach")],
@@ -3096,6 +3268,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     trades: ['Trade History', 'Review, search, edit and export your recorded trades.'],
     add: ['Add New Trade', 'Record a trade with execution and psychology details.'],
     dhanImport: ['Import Dhan Trades', 'Connect your Dhan account and preview executed trades before import.'],
+    backtesting: ['NIFTY Backtesting', 'Test NIFTY index or a selected CE/PE contract with historical candle CSV data.'],
     reports: ['Performance Reports', 'Review your trading statistics and performance insights.'],
     psychology: ['Psychology Analytics', 'Understand your trading emotions and discipline.'],
     aiCoach: ['AI Trade Coach', 'Get an educational review of your saved trading records.'],
@@ -3130,6 +3303,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       trades: '#ss-history',
       add: '#ss-add-trade',
       dhanImport: '#ss-dhan-import',
+      backtesting: '#ss-backtesting',
       reports: '#ss-reports',
       psychology: '#ss-psychology',
       aiCoach: '#ss-ai-coach',
@@ -3171,6 +3345,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         '#ss-history': 'trades',
         '#ss-add-trade': 'add',
         '#ss-dhan-import': 'dhanImport',
+        '#ss-backtesting': 'backtesting',
         '#ss-reports': 'reports',
         '#ss-psychology': 'psychology',
         '#ss-ai-coach': 'aiCoach',
