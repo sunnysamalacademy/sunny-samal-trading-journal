@@ -571,6 +571,19 @@ body{background:#090a0c}
 #trading-dashboard .ss-home-win-content{gap:14px}
 }
 @media(max-width:420px){#trading-dashboard .ss-stats{grid-template-columns:1fr 1fr}#trading-dashboard .ss-home-win-content{flex-wrap:wrap}}
+
+/* Premium compact dashboard metric cards */
+#trading-dashboard .ss-stats{gap:10px;margin:13px 0 14px}
+#trading-dashboard .ss-stat{min-height:112px;padding:13px 14px;border-radius:11px;box-shadow:0 7px 18px #0002}
+#trading-dashboard .ss-stat-label{font-size:9px;letter-spacing:.7px;margin-bottom:5px}
+#trading-dashboard .ss-stat strong{font-size:clamp(15px,1.35vw,21px);line-height:1.15;margin:7px 0;font-weight:780}
+#trading-dashboard .ss-stat-foot{font-size:9px;margin-top:7px;gap:5px}
+#trading-dashboard .ss-stat-foot canvas{width:72px!important;height:23px!important}
+#trading-dashboard .ss-win-track{height:4px;margin:7px 0}
+#trading-dashboard .ss-stat-icon{font-size:13px}
+@media(max-width:1250px){#trading-dashboard .ss-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){#trading-dashboard .ss-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#trading-dashboard .ss-stat{min-height:100px;padding:11px 12px}#trading-dashboard .ss-stat strong{font-size:17px}}
+@media(max-width:420px){#trading-dashboard .ss-stat{min-height:94px;padding:10px}#trading-dashboard .ss-stat strong{font-size:15px}#trading-dashboard .ss-stat-foot{font-size:8px}}
 </style></head>
 <body>
 <header><div class="wrap nav"><a class="logo" href="#">SUNNY <b>SAMAL</b></a><nav class="links"><a href="#features">Features</a><a href="#workflow">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav><a class="btn" href="#access">Login / Sign up</a></div></header>
