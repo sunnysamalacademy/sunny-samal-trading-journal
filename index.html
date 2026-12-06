@@ -929,7 +929,6 @@ footer .foot b{color:#dce7d9!important}
       <a class="ss-nav" href="#ss-add-trade"><span>＋</span> Add New Trade</a>
       <a class="ss-nav" href="#ss-dhan-import"><span>⇩</span> Import Dhan Trades</a>
       <a class="ss-nav" href="#ss-backtesting"><span>⌁</span> NIFTY Backtesting</a>
-      <a class="ss-nav" href="#ss-policies-support"><span>ⓘ</span> Policies &amp; Support</a>
       <div class="ss-nav-label">PERFORMANCE</div>
       <a class="ss-nav" href="#ss-reports"><span>▥</span> Performance Reports</a>
       <a class="ss-nav" href="#ss-psychology"><span>🧠</span> Psychology Analytics</a>
@@ -1411,10 +1410,12 @@ function money(value) {
 }
 
 function showDashboardPage(loggedIn) {
+  const legalArea = document.getElementById('legal-support');
   dashboard.style.display = loggedIn ? 'block' : 'none';
   publicSite.style.display = loggedIn ? 'none' : 'block';
   header.style.display = loggedIn ? 'none' : 'block';
   footer.style.display = loggedIn ? 'none' : 'block';
+  if (legalArea) legalArea.style.display = loggedIn ? 'none' : 'block';
 }
 
 document.getElementById('show-login').addEventListener('click', () => {
@@ -3360,7 +3361,6 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         '#ss-add-trade': 'add',
         '#ss-dhan-import': 'dhanImport',
         '#ss-backtesting': 'backtesting',
-        '#ss-policies-support': 'policiesSupport',
         '#ss-reports': 'reports',
         '#ss-psychology': 'psychology',
         '#ss-ai-coach': 'aiCoach',
