@@ -692,7 +692,13 @@ body{background:#090a0c}
         </article>
         <p style="font-size:12px;opacity:.75;margin-top:12px">Educational analysis only. Trading involves risk. These automatic calculations depend on the trade details you entered. Verify all figures against your journal.</p>
       </section>
-      <section id="ss-chart" class="ss-chart-panel"><div class="ss-section-title"><div><div class="ss-eyebrow">PERFORMANCE</div><h2>Profit &amp; Loss Analytics</h2></div></div><div class="ss-chart-wrap"><canvas id="pnl-chart"></canvas></div></section>
+      <section id="ss-chart" class="ss-chart-panel">
+  <div class="ss-section-title"><div><div class="ss-eyebrow">PERFORMANCE</div><h2>Profit &amp; Loss Analytics</h2></div></div>
+  <div class="ss-chart-wrap"><canvas id="pnl-chart"></canvas></div>
+  <div class="ss-section-title" style="margin-top:26px"><div><div class="ss-eyebrow">MONTH-BY-MONTH REVIEW</div><h2>Monthly Performance Comparison</h2><p>Compare monthly net P&amp;L, trade count and win rate using the selected date filter.</p></div></div>
+  <div class="ss-chart-wrap" style="margin-top:14px"><canvas id="ss-monthly-pnl-chart"></canvas></div>
+  <div class="ss-table-scroll" style="margin-top:18px"><table class="dash-table"><thead><tr><th>MONTH</th><th>NET P&amp;L</th><th>TRADES</th><th>WIN RATE</th></tr></thead><tbody id="ss-monthly-summary"><tr><td colspan="4">Monthly results will appear here.</td></tr></tbody></table></div>
+</section>
       <div class="ss-footer-note">SUNNY SAMAL TRADING JOURNAL <span>Trading involves risk. Use this journal to review your own records.</span></div>
     </main>
   </div>
@@ -713,6 +719,7 @@ const header = document.querySelector('header');
 const footer = document.querySelector('footer');
 const authMessage = document.getElementById('auth-message');
 let pnlChart = null;
+let monthlyPnlChart = null;
 let latestTradesForExport = [];
 
 function money(value) {
@@ -1099,6 +1106,57 @@ if (worstMoodElement) {
     });
   }
 
+  // Monthly performance comparison, respecting the selected date filter.
+  {
+    const monthly = {};
+    trades.forEach(t => {
+      const key = String(t.trade_date || '').slice(0, 7);
+      if (!/^\\d{4}-\\d{2}$/.test(key)) return;
+      if (!monthly[key]) monthly[key] = { pnl: 0, count: 0, wins: 0 };
+      monthly[key].pnl += Number(t.pnl || 0);
+      monthly[key].count += 1;
+      if (Number(t.pnl || 0) > 0) monthly[key].wins += 1;
+    });
+    const keys = Object.keys(monthly).sort();
+    const labels = keys.map(key => {
+      const parts = key.split('-').map(Number);
+      return new Date(parts[0], parts[1] - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+    });
+    const summary = document.getElementById('ss-monthly-summary');
+    if (summary) {
+      summary.replaceChildren();
+      if (!keys.length) {
+        const row = document.createElement('tr'); const cell = document.createElement('td');
+        cell.colSpan = 4; cell.textContent = 'No monthly data for this date range.'; row.appendChild(cell); summary.appendChild(row);
+      } else {
+        keys.slice().reverse().forEach(key => {
+          const item = monthly[key]; const row = document.createElement('tr');
+          [labels[keys.indexOf(key)], money(item.pnl), String(item.count), (item.wins / item.count * 100).toFixed(1) + '%'].forEach(value => {
+            const cell = document.createElement('td'); cell.textContent = value; row.appendChild(cell);
+          });
+          summary.appendChild(row);
+        });
+      }
+    }
+    const monthlyCanvas = document.getElementById('ss-monthly-pnl-chart');
+    if (monthlyCanvas && window.Chart) {
+      if (monthlyPnlChart) monthlyPnlChart.destroy();
+      monthlyPnlChart = new window.Chart(monthlyCanvas, {
+        data: { labels, datasets: [
+          { type: 'bar', label: 'Monthly Net P&L (₹)', data: keys.map(k => Number(monthly[k].pnl.toFixed(2))), backgroundColor: keys.map(k => monthly[k].pnl >= 0 ? '#39d6a0' : '#ef6262'), borderRadius: 6, yAxisID: 'y' },
+          { type: 'line', label: 'Trades', data: keys.map(k => monthly[k].count), borderColor: '#65a7ff', backgroundColor: '#65a7ff', tension: 0.25, yAxisID: 'y1' }
+        ]},
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { labels: { color: '#ffffff' } } },
+          scales: {
+            x: { ticks: { color: '#9aafb5' }, grid: { display: false } },
+            y: { position: 'left', ticks: { color: '#9aafb5' }, grid: { color: '#304448' }, title: { display: true, text: 'Net P&L (₹)', color: '#9aafb5' } },
+            y1: { position: 'right', ticks: { color: '#9aafb5', precision: 0 }, grid: { drawOnChartArea: false }, title: { display: true, text: 'Number of trades', color: '#9aafb5' } }
+          }
+        }
+      });
+    }
+  }
   const tbody = document.getElementById('dash-trades');
   tbody.replaceChildren();
 
