@@ -1068,7 +1068,7 @@ footer .foot b{color:#dce7d9!important}
           <div><label for="ss-bt-file">Historical candle CSV</label><input id="ss-bt-file" type="file" accept=".csv,text/csv"></div>
         </div>
         <p class="ss-backtest-help">Required CSV columns: timestamp (or date + time), open, high, low, close. Optional columns: volume, symbol, option_type, strike, expiry. Use a consistent single instrument/contract file. 1-minute data can be grouped into 5- or 15-minute candles; if the uploaded file is already 5/15-minute, select that same timeframe.</p>
-        <div class="ss-backtest-actions"><button id="ss-bt-run" class="ss-primary" type="button" disabled>Run Backtest</button><button id="ss-bt-download" class="ss-tool-btn" type="button" disabled>Download Results CSV</button><span id="ss-bt-file-status" role="status">Choose a CSV file to begin.</span></div>
+        <div class="ss-backtest-actions"><button id="ss-bt-run" class="ss-primary" type="button" disabled>Run Backtest</button><button id="ss-bt-download" class="ss-tool-btn" type="button" disabled>Download Results CSV</button><button id="ss-bt-template" class="ss-tool-btn" type="button">Download CSV Template</button><span id="ss-bt-file-status" role="status">Choose a CSV file to begin.</span></div>
         <div id="ss-bt-preview" class="ss-backtest-preview"></div>
         <div id="ss-bt-results" class="ss-backtest-results" aria-live="polite"><p>Backtest results will appear here after a valid CSV is uploaded and tested.</p></div>
       </section>
@@ -3129,8 +3129,10 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   const results=document.getElementById('ss-bt-results');
   const instrument=document.getElementById('ss-bt-instrument');
   const optionWrap=document.getElementById('ss-bt-option-wrap');
+  const templateButton=document.getElementById('ss-bt-template');
   if(!fileInput||!runButton||!results)return;
   let candles=[],completedTrades=[],sourceName='';
+  if(templateButton)templateButton.addEventListener('click',()=>{const csv='timestamp,open,high,low,close,volume\\r\\n';const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='nifty-backtest-template.csv';a.click();URL.revokeObjectURL(url);});
   const num=v=>{const n=Number(String(v??'').replace(/,/g,'').trim());return Number.isFinite(n)?n:NaN};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function parseCSV(text){
