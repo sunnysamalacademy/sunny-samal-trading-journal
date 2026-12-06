@@ -2576,10 +2576,12 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
 
   if (!content || !overview || !history || !addTrade || !psychology) return;
 
-  const sections = [toolbar, stats, history, addTrade, dhanImport, reports, psychology, dashboard.querySelector("#ss-ai-coach"), charts, equityCurve, calendar];
+  const homeAnalytics = dashboard.querySelector('#ss-home-analytics');
+  const homePerformance = dashboard.querySelector('#ss-home-performance');
+  const sections = [toolbar, stats, homeAnalytics, homePerformance, history, addTrade, dhanImport, reports, psychology, dashboard.querySelector("#ss-ai-coach"), charts, equityCurve, calendar];
 
   const pageContent = {
-    dashboard: [toolbar, stats, dashboard.querySelector('#ss-home-analytics'), dashboard.querySelector('#ss-home-performance'), history],
+    dashboard: [toolbar, stats, homeAnalytics, homePerformance, history],
     trades: [history],
     add: [addTrade],
     dhanImport: [dhanImport],
