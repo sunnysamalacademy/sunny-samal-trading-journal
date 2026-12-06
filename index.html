@@ -663,6 +663,8 @@ async function loadDashboard(session) {
   }
 
   const allTrades = data || [];
+  // Calendar uses every saved trade, not only the 10 rows displayed in the table.
+  window.ssCalendarTrades = allTrades;
   const fromDate = document.getElementById('filter-from').value;
   const toDate = document.getElementById('filter-to').value;
   const trades = allTrades.filter(t => {
@@ -672,7 +674,8 @@ async function loadDashboard(session) {
   });
   latestTradesForExport = trades;
 
-  const today = new Date().toLocaleDateString('en-CA');
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const month = today.slice(0, 7);
   const total = trades.reduce((sum, t) => sum + Number(t.pnl || 0), 0);
   const todayPnl = trades.filter(t => t.trade_date === today).reduce((sum, t) => sum + Number(t.pnl || 0), 0);
@@ -687,8 +690,15 @@ async function loadDashboard(session) {
   const avgWin = winners.length ? grossProfit / winners.length : 0;
   const avgLoss = losers.length ? grossLoss / losers.length : 0;
   const profitFactor = grossLoss > 0 ? grossProfit / grossLoss : (grossProfit > 0 ? Infinity : 0);
-  const bestTrade = trades.length ? trades.reduce((best, t) => Number(t.pnl || 0) > Number(best.pnl || 0) ? t : best) : null;
-  const worstTrade = trades.length ? trades.reduce((worst, t) => Number(t.pnl || 0) < Number(worst.pnl || 0) ? t : worst) : null;
+  // Best Trade must be selected only from profitable trades.
+  const bestTrade = winners.length
+    ? winners.reduce((best, t) => Number(t.pnl || 0) > Number(best.pnl || 0) ? t : best)
+    : null;
+
+  // Worst Trade must be selected only from losing trades.
+  const worstTrade = losers.length
+    ? losers.reduce((worst, t) => Number(t.pnl || 0) < Number(worst.pnl || 0) ? t : worst)
+    : null;
   const symbolTotals = {};
   trades.forEach(t => { symbolTotals[t.symbol] = (symbolTotals[t.symbol] || 0) + Number(t.pnl || 0); });
   const bestSymbol = Object.entries(symbolTotals).sort((a, b) => b[1] - a[1])[0];
@@ -700,10 +710,10 @@ async function loadDashboard(session) {
   setReport('report-avg-win', money(avgWin));
   setReport('report-avg-loss', money(avgLoss));
   setReport('report-profit-factor', profitFactor === Infinity ? '∞' : profitFactor.toFixed(2));
-  setReport('report-best', bestTrade ? money(bestTrade.pnl) : '₹0.00');
-  setReport('report-best-sub', bestTrade ? `${bestTrade.symbol} · ${bestTrade.trade_date}` : 'No trades yet');
-  setReport('report-worst', worstTrade ? money(worstTrade.pnl) : '₹0.00');
-  setReport('report-worst-sub', worstTrade ? `${worstTrade.symbol} · ${worstTrade.trade_date}` : 'No trades yet');
+  setReport('report-best', bestTrade ? money(bestTrade.pnl) : 'No Winning Trades');
+  setReport('report-best-sub', bestTrade ? `${bestTrade.symbol} · ${bestTrade.trade_date}` : 'No profitable trades in this period');
+  setReport('report-worst', worstTrade ? money(worstTrade.pnl) : 'No Losing Trades');
+  setReport('report-worst-sub', worstTrade ? `${worstTrade.symbol} · ${worstTrade.trade_date}` : 'No losing trades in this period');
   setReport('report-symbol', bestSymbol ? bestSymbol[0] : '—');
   setReport('report-symbol-sub', bestSymbol ? `${money(bestSymbol[1])} net P&L` : 'Based on net P&L');
   const reportInsight = document.getElementById('report-insight');
@@ -1194,26 +1204,18 @@ if (calendarButton) {
 
   function readTrades() {
     const totals = {};
-    Array.from(tradeBody.querySelectorAll('tr')).forEach(row => {
-      const cells = row.querySelectorAll('td');
-      if (cells.length < 3) return;
+    const savedTrades = Array.isArray(window.ssCalendarTrades) ? window.ssCalendarTrades : [];
 
-      const rawDate = cells[0].innerText.trim();
-      const date = new Date(rawDate);
-      if (isNaN(date.getTime())) return;
+    savedTrades.forEach(trade => {
+      const key = String(trade.trade_date || '').slice(0, 10);
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(key)) return;
 
-      const key = [
-        date.getFullYear(),
-        String(date.getMonth() + 1).padStart(2, '0'),
-        String(date.getDate()).padStart(2, '0')
-      ].join('-');
+      const pnl = Number(trade.pnl);
+      if (!Number.isFinite(pnl)) return;
 
-      const pnlText = cells[2].innerText.replace(/,/g, '');
-      const match = pnlText.match(/-?\d+(?:\.\d+)?/);
-      if (!match) return;
-
-      totals[key] = (totals[key] || 0) + Number(match[0]);
+      totals[key] = (totals[key] || 0) + pnl;
     });
+
     return totals;
   }
 
