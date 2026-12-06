@@ -504,6 +504,7 @@ body{background:#090a0c}
       <a class="ss-nav" href="#ss-psychology"><span>🧠</span> Psychology Analytics</a>
       <a class="ss-nav" href="#ss-ai-coach"><span>✨</span> AI Trade Coach</a>
       <a class="ss-nav" href="#ss-chart"><span>⌁</span> Reports &amp; Charts</a>
+      <a class="ss-nav" href="#ss-equity-curve"><span>↗</span> Equity Curve</a>
       <button class="ss-nav" id="ss-calendar-toggle" type="button" style="width:100%;text-align:left;background:transparent;border:0;cursor:pointer;">
   <span>📅</span> Trading Calendar
 </button>
@@ -699,6 +700,11 @@ body{background:#090a0c}
   <div class="ss-chart-wrap" style="margin-top:14px"><canvas id="ss-monthly-pnl-chart"></canvas></div>
   <div class="ss-table-scroll" style="margin-top:18px"><table class="dash-table"><thead><tr><th>MONTH</th><th>NET P&amp;L</th><th>TRADES</th><th>WIN RATE</th></tr></thead><tbody id="ss-monthly-summary"><tr><td colspan="4">Monthly results will appear here.</td></tr></tbody></table></div>
 </section>
+      <section id="ss-equity-curve" class="ss-chart-panel">
+        <div class="ss-section-title"><div><div class="ss-eyebrow">CUMULATIVE PERFORMANCE</div><h2>Equity Curve</h2><p>Your running net P&amp;L based on saved trades, in date order.</p></div></div>
+        <div class="ss-chart-wrap"><canvas id="ss-equity-curve-chart"></canvas></div>
+        <p style="color:#9aafb5;font-size:12px;margin-top:12px">This chart reflects your recorded trades and is not a live market-price feed.</p>
+      </section>
       <div class="ss-footer-note">SUNNY SAMAL TRADING JOURNAL <span>Trading involves risk. Use this journal to review your own records.</span></div>
     </main>
   </div>
@@ -1096,6 +1102,17 @@ if (worstMoodElement) {
         scales: { x: { display: false }, y: { display: false, grace: '15%' } },
         layout: { padding: { left: 2, right: 2, top: 3, bottom: 3 } }
       }
+    });
+  }
+  const equityCanvas = document.getElementById('ss-equity-curve-chart');
+  if (equityCanvas && window.Chart) {
+    if (window.ssEquityCurveChart) window.ssEquityCurveChart.destroy();
+    let equityTotal = 0;
+    const equityValues = chartValues.map(value => { equityTotal += Number(value || 0); return Number(equityTotal.toFixed(2)); });
+    window.ssEquityCurveChart = new window.Chart(equityCanvas, {
+      type: 'line',
+      data: { labels: chartDates, datasets: [{ label: 'Cumulative Net P&L (₹)', data: equityValues, borderColor: equityTotal >= 0 ? '#39d6a0' : '#ef6262', backgroundColor: equityTotal >= 0 ? 'rgba(57,214,160,.12)' : 'rgba(239,98,98,.12)', borderWidth: 3, pointRadius: 3, pointHoverRadius: 5, tension: .3, fill: true }] },
+      options: { responsive: true, maintainAspectRatio: false, animation: { duration: 1800, easing: 'easeOutQuart' }, plugins: { legend: { labels: { color: '#ffffff' } }, tooltip: { callbacks: { label: context => 'Net P&L: ₹' + Number(context.parsed.y || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) } } }, scales: { x: { ticks: { color: '#9aafb5' }, grid: { display: false } }, y: { ticks: { color: '#9aafb5', callback: value => '₹' + Number(value).toLocaleString('en-IN') }, grid: { color: '#304448' } } } }
     });
   }
   const chartCanvas = document.getElementById('pnl-chart');
@@ -1757,12 +1774,13 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   const reports = dashboard.querySelector('#ss-reports');
   const psychology = dashboard.querySelector('#ss-psychology');
   const charts = dashboard.querySelector('#ss-chart');
+  const equityCurve = dashboard.querySelector('#ss-equity-curve');
   const calendar = dashboard.querySelector('#ss-trading-calendar');
   const calendarButton = dashboard.querySelector('#ss-calendar-toggle');
 
   if (!content || !overview || !history || !addTrade || !psychology) return;
 
-  const sections = [toolbar, stats, history, addTrade, reports, psychology, dashboard.querySelector("#ss-ai-coach"), charts, calendar];
+  const sections = [toolbar, stats, history, addTrade, reports, psychology, dashboard.querySelector("#ss-ai-coach"), charts, equityCurve, calendar];
 
   const pageContent = {
     dashboard: [toolbar, stats, history],
@@ -1772,6 +1790,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     psychology: [psychology],
     aiCoach: [dashboard.querySelector("#ss-ai-coach")],
     charts: [reports, charts],
+    equityCurve: [equityCurve],
     calendar: [calendar]
   };
 
@@ -1783,6 +1802,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     psychology: ['Psychology Analytics', 'Understand your trading emotions and discipline.'],
     aiCoach: ['AI Trade Coach', 'Get an educational review of your saved trading records.'],
     charts: ['Reports & Charts', 'Review risk and performance statistics alongside your profit and loss charts.'],
+    equityCurve: ['Equity Curve', 'Track your cumulative net P&L across all recorded trades.'],
     calendar: ['Trading Calendar', 'Review daily results and monthly trading activity.']
   };
 
@@ -1814,7 +1834,8 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       reports: '#ss-reports',
       psychology: '#ss-psychology',
       aiCoach: '#ss-ai-coach',
-      charts: '#ss-chart'
+      charts: '#ss-chart',
+      equityCurve: '#ss-equity-curve'
     };
 
     if (targetMap[page]) {
@@ -1853,7 +1874,8 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         '#ss-reports': 'reports',
         '#ss-psychology': 'psychology',
         '#ss-ai-coach': 'aiCoach',
-        '#ss-chart': 'charts'
+        '#ss-chart': 'charts',
+        '#ss-equity-curve': 'equityCurve'
       };
 
       showPage(pageMap[href] || 'dashboard');
