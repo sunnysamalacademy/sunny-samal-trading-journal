@@ -1404,6 +1404,77 @@ document.getElementById('apply-date-filter').addEventListener('click', async () 
   await loadDashboard(session);
 });
 
+function buildDhanMatchedTrades(executions) {
+  const clean = (executions || []).map((t, index) => {
+    const stamp = t.exchangeTime || t.createTime || t.updateTime || '';
+    const symbol = String(t.customSymbol || t.tradingSymbol || t.securityId || '').trim().toUpperCase();
+    const side = String(t.transactionType || '').trim().toUpperCase();
+    const quantity = Number(t.tradedQuantity);
+    const price = Number(t.tradedPrice);
+    const date = String(stamp).slice(0, 10);
+    return { stamp: String(stamp), date, symbol, side, quantity, price, index };
+  }).filter(t => t.date && t.symbol && ['BUY','SELL'].includes(t.side) &&
+    Number.isFinite(t.quantity) && t.quantity > 0 && Number.isFinite(t.price) && t.price > 0)
+    .sort((a,b) => a.stamp.localeCompare(b.stamp) || a.index-b.index);
+
+  const books = new Map();
+  const matched = [];
+  const unmatched = [];
+  const fingerprint = t => [t.stamp,t.symbol,t.side,t.quantity,t.price].join('|');
+
+  clean.forEach(fill => {
+    const bookKey = fill.date + '|' + fill.symbol;
+    if (!books.has(bookKey)) books.set(bookKey, []);
+    const book = books.get(bookKey);
+    let remaining = fill.quantity;
+    for (let i = 0; i < book.length && remaining > 0; ) {
+      const open = book[i];
+      if (open.side === fill.side || open.remaining <= 0) { i++; continue; }
+      const qty = Math.min(open.remaining, remaining);
+      const entry = open.price;
+      const exit = fill.price;
+      const gross = open.side === 'BUY' ? (exit-entry)*qty : (entry-exit)*qty;
+      const pairKey = 'DHAN|' + encodeURIComponent(fill.date+'|'+fill.symbol+'|'+fingerprint(open)+'|'+fingerprint(fill)+'|'+qty);
+      const root = fill.symbol;
+      const optionType = /(?:\bPE\b|PUT$)/.test(root) ? 'PE' :
+        (/(?:\bCE\b|CALL$)/.test(root) ? 'CE' : 'EQUITY');
+      const base = root.startsWith('BANKNIFTY') ? 'BANKNIFTY' :
+        root.startsWith('FINNIFTY') ? 'FINNIFTY' :
+        root.startsWith('SENSEX') ? 'SENSEX' :
+        root.startsWith('NIFTY') ? 'NIFTY' : 'OTHER';
+      matched.push({
+        trade_date: fill.date,
+        symbol: base,
+        option_type: optionType,
+        trade_side: open.side,
+        entry_price: entry,
+        exit_price: exit,
+        quantity: qty,
+        charges: 0,
+        pnl: gross,
+        strategy: 'Dhan Import',
+        notes: root + ' | Entry ' + open.stamp + ' | Exit ' + fill.stamp,
+        mood_before: null,
+        mood_after: null,
+        mistake_type: null,
+        followed_plan: true,
+        broker_trade_key: pairKey,
+        display: { date: fill.date, symbol: root, side: open.side, qty, entry, exit, pnl: gross }
+      });
+      open.remaining -= qty;
+      remaining -= qty;
+      if (open.remaining <= 0) book.splice(i, 1);
+      else i++;
+    }
+    if (remaining > 0) book.push({ ...fill, remaining });
+  });
+
+  books.forEach(lots => lots.forEach(lot => unmatched.push({
+    date: lot.date, symbol: lot.symbol, side: lot.side, quantity: lot.remaining, price: lot.price, stamp: lot.stamp
+  })));
+  return { matched, unmatched };
+}
+
 const dhanPreviewForm = document.getElementById('ss-dhan-preview-form');
 if (dhanPreviewForm) {
   const today = new Date().toLocaleDateString('en-CA');
@@ -1450,25 +1521,35 @@ if (dhanPreviewForm) {
       if (error) throw new Error(error.message || 'Could not contact the Dhan preview function.');
       if (!data || !data.success) throw new Error(data?.error || 'Dhan preview failed.');
 
-      status.textContent = data.count + ' trade records found. Review the preview below. Nothing has been imported yet.';
+      const paired = buildDhanMatchedTrades(data.trades || []);
+      const imports = paired.matched;
+      status.textContent = (data.count || (data.trades || []).length) + ' executions found. ' +
+        imports.length + ' complete trades matched; ' + paired.unmatched.length +
+        ' unmatched execution(s). Review and select trades to import.';
+
+      const heading = document.createElement('h3');
+      heading.textContent = 'Complete matched trades';
+      heading.style.margin = '18px 0 8px';
+      results.appendChild(heading);
+
       const table = document.createElement('table');
       table.className = 'dash-table';
       const head = document.createElement('thead');
-      head.innerHTML = '<tr><th>DATE</th><th>SYMBOL</th><th>SIDE</th><th>QTY</th><th>PRICE</th><th>TRADE ID</th></tr>';
+      head.innerHTML = '<tr><th>IMPORT</th><th>DATE</th><th>SYMBOL</th><th>POSITION</th><th>QTY</th><th>ENTRY</th><th>EXIT</th><th>NET P&L</th></tr>';
       table.appendChild(head);
-
       const body = document.createElement('tbody');
-      (data.trades || []).forEach(trade => {
+
+      imports.forEach((trade, index) => {
         const row = document.createElement('tr');
-        const values = [
-          String(trade.exchangeTime || trade.createTime || trade.updateTime || '').slice(0, 19),
-          trade.customSymbol || trade.tradingSymbol || trade.securityId || '—',
-          trade.transactionType || '—',
-          trade.tradedQuantity ?? '—',
-          trade.tradedPrice ?? '—',
-          trade.exchangeTradeId || trade.orderId || '—'
-        ];
-        values.forEach(value => {
+        const checkCell = document.createElement('td');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = true;
+        checkbox.dataset.dhanIndex = String(index);
+        checkCell.appendChild(checkbox);
+        row.appendChild(checkCell);
+        const d = trade.display;
+        [d.date,d.symbol,d.side,d.qty,d.entry.toFixed(2),d.exit.toFixed(2),'₹'+d.pnl.toFixed(2)].forEach(value => {
           const cell = document.createElement('td');
           cell.textContent = String(value);
           row.appendChild(cell);
@@ -1476,11 +1557,11 @@ if (dhanPreviewForm) {
         body.appendChild(row);
       });
 
-      if (!data.trades?.length) {
+      if (!imports.length) {
         const row = document.createElement('tr');
         const cell = document.createElement('td');
-        cell.colSpan = 6;
-        cell.textContent = 'No trade records found for this date range.';
+        cell.colSpan = 8;
+        cell.textContent = 'No complete BUY/SELL pairs found in this date range.';
         row.appendChild(cell);
         body.appendChild(row);
       }
@@ -1489,6 +1570,77 @@ if (dhanPreviewForm) {
       wrap.className = 'ss-table-scroll';
       wrap.appendChild(table);
       results.appendChild(wrap);
+
+      const importButton = document.createElement('button');
+      importButton.type = 'button';
+      importButton.className = 'ss-primary';
+      importButton.textContent = 'Import Selected Complete Trades';
+      importButton.style.marginTop = '14px';
+      importButton.disabled = !imports.length;
+      importButton.addEventListener('click', async () => {
+        const selected = Array.from(results.querySelectorAll('input[data-dhan-index]:checked'))
+          .map(input => imports[Number(input.dataset.dhanIndex)]).filter(Boolean);
+        if (!selected.length) {
+          status.textContent = 'Please select at least one complete trade.';
+          return;
+        }
+        importButton.disabled = true;
+        status.textContent = 'Checking duplicates and importing selected trades...';
+        try {
+          const { data: { session: currentSession } } = await db.auth.getSession();
+          if (!currentSession) throw new Error('Please sign in again.');
+          const keys = selected.map(t => t.broker_trade_key);
+          const { data: existing, error: lookupError } = await db.from('trades')
+            .select('broker_trade_key')
+            .eq('user_id', currentSession.user.id)
+            .in('broker_trade_key', keys);
+          if (lookupError) throw lookupError;
+          const existingKeys = new Set((existing || []).map(t => t.broker_trade_key));
+          const fresh = selected.filter(t => !existingKeys.has(t.broker_trade_key))
+            .map(({ display, ...trade }) => ({ user_id: currentSession.user.id, ...trade }));
+          if (!fresh.length) {
+            status.textContent = 'Selected trades were already imported. No duplicates added.';
+            return;
+          }
+          const { error: insertError } = await db.from('trades').insert(fresh);
+          if (insertError) throw insertError;
+          status.textContent = fresh.length + ' complete trade(s) imported successfully. ' +
+            (selected.length-fresh.length) + ' duplicate(s) skipped.';
+          await loadDashboard(currentSession);
+        } catch (importError) {
+          status.textContent = importError.message || 'Import failed. Please try again.';
+        } finally {
+          importButton.disabled = false;
+        }
+      });
+      results.appendChild(importButton);
+
+      if (paired.unmatched.length) {
+        const unmatchedHeading = document.createElement('h3');
+        unmatchedHeading.textContent = 'Unmatched executions — not imported';
+        unmatchedHeading.style.margin = '22px 0 8px';
+        results.appendChild(unmatchedHeading);
+        const unmatchedTable = document.createElement('table');
+        unmatchedTable.className = 'dash-table';
+        const unmatchedHead = document.createElement('thead');
+        unmatchedHead.innerHTML = '<tr><th>DATE</th><th>TIME</th><th>SYMBOL</th><th>SIDE</th><th>OPEN QTY</th><th>PRICE</th></tr>';
+        unmatchedTable.appendChild(unmatchedHead);
+        const unmatchedBody = document.createElement('tbody');
+        paired.unmatched.forEach(t => {
+          const row = document.createElement('tr');
+          [t.date,t.stamp.slice(11,19),t.symbol,t.side,t.quantity,t.price].forEach(value => {
+            const cell = document.createElement('td');
+            cell.textContent = String(value);
+            row.appendChild(cell);
+          });
+          unmatchedBody.appendChild(row);
+        });
+        unmatchedTable.appendChild(unmatchedBody);
+        const unmatchedWrap = document.createElement('div');
+        unmatchedWrap.className = 'ss-table-scroll';
+        unmatchedWrap.appendChild(unmatchedTable);
+        results.appendChild(unmatchedWrap);
+      }
       document.getElementById('ss-dhan-access-token').value = '';
     } catch (error) {
       status.textContent = error.message || 'Unable to load Dhan trades. Please try again.';
