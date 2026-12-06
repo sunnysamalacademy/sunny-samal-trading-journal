@@ -363,6 +363,23 @@ body{background:#090a0c}
 @media(max-width:900px){#trading-dashboard .ss-report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){#trading-dashboard .ss-report-grid{grid-template-columns:1fr}}
 
+
+/* ===== PREMIUM MULTI-PAGE SIDEBAR NAVIGATION ===== */
+#trading-dashboard .ss-sidebar .ss-nav.active {
+  background: #24262b;
+  color: #ffffff;
+  border-color: #3a3e46;
+  box-shadow: inset 3px 0 0 #3978f6;
+}
+#trading-dashboard .ss-sidebar .ss-nav.active span { color: #ffffff; }
+#trading-dashboard .ss-content .ss-page-head { transition: opacity .18s ease; }
+#trading-dashboard .ss-content .ss-page-head h1 { letter-spacing: -.7px; }
+#trading-dashboard .ss-content .ss-page-head .ss-primary { white-space: nowrap; }
+#trading-dashboard .ss-content .ss-page-view-hidden { display: none !important; }
+@media (min-width: 701px) {
+  #trading-dashboard .ss-sidebar .ss-nav { min-height: 40px; }
+}
+
 </style>
   <style>
 @media (max-width: 768px) {
@@ -446,12 +463,11 @@ body{background:#090a0c}
       <div class="ss-side-brand"><div class="ss-logo-icon">SS</div><div><b>SUNNY SAMAL</b><small>TRADING JOURNAL</small></div></div>
       <div class="ss-nav-label">TRADING</div>
       <a class="ss-nav active" href="#ss-overview"><span>▦</span> Dashboard</a>
-      <a class="ss-nav" href="#ss-history"><span>▤</span> Trades</a>
+      <a class="ss-nav" href="#ss-history"><span>▤</span> Trade History</a>
       <a class="ss-nav" href="#ss-add-trade"><span>＋</span> Add New Trade</a>
       <div class="ss-nav-label">PERFORMANCE</div>
       <a class="ss-nav" href="#ss-reports"><span>▥</span> Performance Reports</a>
       <a class="ss-nav" href="#ss-chart"><span>⌁</span> Reports &amp; Charts</a>
-      <a class="ss-nav" href="#ss-history"><span>◷</span> Trade History</a>
       <button class="ss-nav" id="ss-calendar-toggle" type="button" style="width:100%;text-align:left;background:transparent;border:0;cursor:pointer;">
   <span>📅</span> Trading Calendar
 </button>
@@ -462,7 +478,7 @@ body{background:#090a0c}
     <main class="ss-content">
       <div id="ss-overview" class="ss-page-head">
         <div><div class="ss-eyebrow">TRADING WORKSPACE</div><h1>All Trades</h1><p>Track, review and improve your trading performance.</p></div>
-        <button class="ss-primary" type="button" onclick="document.getElementById('ss-add-trade').scrollIntoView({behavior:'smooth'})">＋ New Trade</button>
+        <button class="ss-primary" type="button" onclick="document.querySelector('.ss-sidebar .ss-nav[href=&quot;#ss-add-trade&quot;]').click()">＋ New Trade</button>
       </div>
 
       <div class="ss-toolbar">
@@ -854,9 +870,8 @@ document.getElementById('export-trades-csv').addEventListener('click', () => {
     ['Trade Date', 'trade_date'], ['Symbol', 'symbol'], ['Option Type', 'option_type'],
     ['Side', 'trade_side'], ['Entry Price', 'entry_price'], ['Exit Price', 'exit_price'],
     ['Quantity', 'quantity'], ['Charges', 'charges'], ['Net P&L', 'pnl'],
-    ['Strategy', 'strategy'], ['Notes', 'notes'],
-['Mood Before', 'mood_before'], ['Mood After', 'mood_after'],
-['Mistake Type', 'mistake_type'], ['Followed Plan', 'followed_plan']
+    ['Strategy', 'strategy'], ['Notes', 'notes'], ['Mood Before', 'mood_before'],
+    ['Mood After', 'mood_after'], ['Mistake Type', 'mistake_type'], ['Followed Plan', 'followed_plan']
   ];
   const escapeCsv = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
   const rows = [
@@ -1282,5 +1297,132 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   render();
 })();
 </script>
+
+<script>
+/* ===== SUNNY SAMAL APP PAGE NAVIGATION ===== */
+(function () {
+  const dashboard = document.getElementById('trading-dashboard');
+  if (!dashboard) return;
+
+  const content = dashboard.querySelector('.ss-content');
+  const overview = dashboard.querySelector('#ss-overview');
+  const toolbar = dashboard.querySelector('.ss-toolbar');
+  const stats = dashboard.querySelector('.ss-stats');
+  const history = dashboard.querySelector('#ss-history');
+  const addTrade = dashboard.querySelector('#ss-add-trade');
+  const reports = dashboard.querySelector('#ss-reports');
+  const charts = dashboard.querySelector('#ss-chart');
+  const calendar = dashboard.querySelector('#ss-trading-calendar');
+  const calendarButton = dashboard.querySelector('#ss-calendar-toggle');
+
+  if (!content || !overview || !history || !addTrade) return;
+
+  const pageContent = {
+    dashboard: [toolbar, stats, history],
+    trades: [history],
+    add: [addTrade],
+    reports: [reports],
+    charts: [charts],
+    calendar: [calendar]
+  };
+
+  const pageDetails = {
+    dashboard: ['Dashboard', 'Your trading performance at a glance.'],
+    trades: ['Trade History', 'Review, search, edit and export your recorded trades.'],
+    add: ['Add New Trade', 'Record a trade with execution and psychology details.'],
+    reports: ['Performance Reports', 'Review your trading statistics and performance insights.'],
+    charts: ['Reports & Charts', 'Visualise your daily profit and loss performance.'],
+    calendar: ['Trading Calendar', 'Review daily results and monthly trading activity.']
+  };
+
+  function showPage(page) {
+    if (!pageContent[page]) page = 'dashboard';
+
+    [toolbar, stats, history, addTrade, reports, charts, calendar].forEach(section => {
+      if (section) section.classList.add('ss-page-view-hidden');
+    });
+
+    (pageContent[page] || []).forEach(section => {
+      if (section) section.classList.remove('ss-page-view-hidden');
+    });
+
+    // Keep the page heading visible and update its title and description.
+    const title = overview.querySelector('h1');
+    const description = overview.querySelector('p');
+    if (title) title.textContent = pageDetails[page][0];
+    if (description) description.textContent = pageDetails[page][1];
+
+    // Update the selected state in the sidebar.
+    dashboard.querySelectorAll('.ss-sidebar .ss-nav').forEach(item => {
+      item.classList.remove('active');
+    });
+
+    const targetMap = {
+      dashboard: '#ss-overview',
+      trades: '#ss-history',
+      add: '#ss-add-trade',
+      reports: '#ss-reports',
+      charts: '#ss-chart'
+    };
+    if (targetMap[page]) {
+      const activeLink = dashboard.querySelector('.ss-sidebar .ss-nav[href="' + targetMap[page] + '"]');
+      if (activeLink) activeLink.classList.add('active');
+    }
+    if (page === 'calendar' && calendarButton) calendarButton.classList.add('active');
+
+    // Ensure the calendar is visible only on its own page.
+    if (calendar) calendar.style.display = page === 'calendar' ? 'block' : 'none';
+
+    dashboard.dataset.currentPage = page;
+    if (page === 'charts' && window.dispatchEvent) {
+      window.dispatchEvent(new Event('resize'));
+    }
+    content.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  dashboard.querySelectorAll('.ss-sidebar a.ss-nav[href^="#ss-"]').forEach(link => {
+    link.addEventListener('click', function (event) {
+      event.preventDefault();
+      const href = this.getAttribute('href');
+      const page = href === '#ss-overview' ? 'dashboard'
+        : href === '#ss-add-trade' ? 'add'
+        : href === '#ss-reports' ? 'reports'
+        : href === '#ss-chart' ? 'charts'
+        : href === '#ss-history' ? 'trades'
+        : 'dashboard';
+      showPage(page);
+    });
+  });
+
+  // The existing calendar button also had a show/hide handler; this handler
+  // switches it into its own full app page.
+  if (calendarButton) {
+    calendarButton.addEventListener('click', function (event) {
+      event.preventDefault();
+      showPage('calendar');
+    });
+  }
+
+  // The top-right Add Trade button should use the same page navigation.
+  const newTradeButton = overview.querySelector('button.ss-primary');
+  if (newTradeButton) {
+    newTradeButton.addEventListener('click', function (event) {
+      event.preventDefault();
+      showPage('add');
+    });
+  }
+
+  // The compact List / Charts tabs use the same page system.
+  dashboard.querySelectorAll('.ss-view-tabs a[href^="#ss-"]').forEach(link => {
+    link.addEventListener('click', function (event) {
+      event.preventDefault();
+      showPage(this.getAttribute('href') === '#ss-chart' ? 'charts' : 'trades');
+    });
+  });
+
+  showPage('dashboard');
+})();
+</script>
+
 </body>
 </html>
