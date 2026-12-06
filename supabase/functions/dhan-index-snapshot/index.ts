@@ -20,7 +20,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json(405, { error: "Method not allowed." });
 
   const authHeader = req.headers.get("Authorization") || "";
-  const jwt = authHeader.replace(/^Bearer\\s+/i, "");
+  const jwt = authHeader.replace(/^Bearer\s+/i, "");
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   if (!jwt || !supabaseUrl || !anonKey) return json(401, { error: "Please sign in again." });
@@ -34,7 +34,7 @@ Deno.serve(async (req: Request) => {
   try { body = await req.json(); } catch { return json(400, { error: "Invalid request." }); }
   const clientId = String(body.clientId || "").trim();
   const accessToken = String(body.accessToken || "").trim();
-  if (!/^\\d{8,12}$/.test(clientId)) return json(400, { error: "Please enter a valid Dhan Client ID." });
+  if (!/^\d{8,12}$/.test(clientId)) return json(400, { error: "Please enter a valid Dhan Client ID." });
   if (accessToken.length < 30 || accessToken.length > 4096) return json(400, { error: "Please enter a valid Dhan Access Token." });
 
   try {
