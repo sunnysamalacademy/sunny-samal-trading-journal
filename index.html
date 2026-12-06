@@ -197,7 +197,10 @@ body{background:#090d12}
   color:#eaf2f6;font-size:clamp(17px,1.5vw,23px);font-weight:750;margin:0;
   overflow-wrap:anywhere;letter-spacing:-.5px
 }
-#trading-dashboard #dash-total{color:#25d39c}
+#trading-dashboard #dash-total{color:#aab4bf}
+#trading-dashboard #dash-total.ss-green{color:#25d39c}
+#trading-dashboard #dash-total.ss-red{color:#f06b78}
+#trading-dashboard #dash-total.ss-neutral{color:#aab4bf}
 #trading-dashboard .pnl-chart-card,#trading-dashboard .add-trade-card,#trading-dashboard .dash-table-wrap{
   background:linear-gradient(145deg,#131d27,#101720);border:1px solid #283542;
   border-radius:13px;padding:20px;margin:18px 0;box-shadow:0 10px 30px #0003
@@ -525,7 +528,7 @@ body{background:#090a0c}
       </div>
 
       <div class="ss-stats">
-        <article class="ss-stat"><div class="ss-stat-label">NET P&amp;L</div><strong class="ss-green" id="dash-total">₹0.00</strong><div class="ss-stat-foot"><span>All recorded trades</span><canvas id="dash-pnl-sparkline" width="150" height="42" aria-label="Animated Net P&L trend" style="width:150px;height:42px;display:block"></canvas></div></article>
+        <article class="ss-stat"><div class="ss-stat-label">NET P&amp;L</div><strong id="dash-total">₹0.00</strong><div class="ss-stat-foot"><span>All recorded trades</span><canvas id="dash-pnl-sparkline" width="150" height="42" aria-label="Animated Net P&L trend" style="width:150px;height:42px;display:block"></canvas></div></article>
         <article class="ss-stat"><div class="ss-stat-label">TODAY'S P&amp;L</div><strong id="dash-today">₹0.00</strong><div class="ss-stat-foot"><span>Current trading day</span><span class="ss-spark">⌁⌁⌁⌁</span></div></article>
         <article class="ss-stat"><div class="ss-stat-label">TOTAL TRADES</div><strong id="dash-count">0</strong><div class="ss-stat-foot"><span>Trades recorded</span><span class="ss-stat-icon">▤</span></div></article>
         <article class="ss-stat"><div class="ss-stat-label">WIN RATE</div><strong id="dash-winrate">0%</strong><div class="ss-win-track"><i></i></div><div class="ss-stat-foot"><span>Winning trades</span><span id="dash-month" class="ss-hidden-metric">₹0.00</span></div></article>
@@ -1091,7 +1094,11 @@ if (worstMoodElement) {
   }
 
 
-  document.getElementById('dash-total').textContent = money(total);
+  const totalPnlElement = document.getElementById('dash-total');
+  totalPnlElement.textContent = money(total);
+  totalPnlElement.classList.toggle('ss-green', total > 0);
+  totalPnlElement.classList.toggle('ss-red', total < 0);
+  totalPnlElement.classList.toggle('ss-neutral', total === 0);
   document.getElementById('dash-today').textContent = money(todayPnl);
   document.getElementById('dash-month').textContent = money(monthPnl);
   document.getElementById('dash-count').textContent = trades.length;
