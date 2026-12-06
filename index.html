@@ -796,6 +796,10 @@ async function loadDashboard(session) {
         document.getElementById('trade-charges').value = t.charges;
         document.getElementById('trade-strategy').value = t.strategy || '';
         document.getElementById('trade-notes').value = t.notes || '';
+        document.getElementById('trade-mood-before').value = t.mood_before || '';
+document.getElementById('trade-mood-after').value = t.mood_after || '';
+document.getElementById('trade-mistake').value = t.mistake_type || '';
+document.getElementById('trade-followed-plan').value = String(t.followed_plan ?? true);
         document.getElementById('add-trade-form').dataset.editId = t.id;
         document.getElementById('ss-add-trade').scrollIntoView({ behavior: 'smooth' });
         document.getElementById('trade-message').textContent = 'Editing trade. Make changes and save.';
