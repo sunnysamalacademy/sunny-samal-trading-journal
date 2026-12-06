@@ -57,7 +57,11 @@ Deno.serve(async (req: Request) => {
   const allTrades: unknown[] = [];
   try {
     // DhanHQ v2 trade-history endpoint. Page numbers start at 0; documented auth header is access-token.
-    for (let page = 0; page < 10; page++) {
+    // Continue page-by-page until Dhan returns an empty page. Do not assume a
+    // fixed page size: stopping when a page has fewer than 100 rows can omit trades.
+    const maxPages = 100;
+    let reachedLastPage = false;
+    for (let page = 0; page < maxPages; page++) {
       const url = `https://api.dhan.co/v2/trades/${fromDate}/${toDate}/${page}`;
       const response = await fetch(url, {
         method: "GET",
@@ -73,7 +77,10 @@ Deno.serve(async (req: Request) => {
         });
       }
       const rows = Array.isArray(payload) ? payload : Array.isArray(payload?.data) ? payload.data : [];
-      if (rows.length === 0) break;
+      if (rows.length === 0) {
+        reachedLastPage = true;
+        break;
+      }
       for (const row of rows) {
         if (row && typeof row === "object") {
           const item = row as Record<string, unknown>;
@@ -83,7 +90,11 @@ Deno.serve(async (req: Request) => {
           allTrades.push(item);
         }
       }
-      if (rows.length < 100) break;
+    }
+    if (!reachedLastPage) {
+      return json(502, {
+        error: "Trade history is larger than the safe preview limit. Please split the date range into smaller periods.",
+      });
     }
   } catch {
     return json(502, { error: "Could not connect to Dhan. Please try again." });
