@@ -779,12 +779,17 @@ async function loadDashboard(session) {
       avg: values.pnl / values.count
     }))
     .sort((a, b) => b.avg - a.avg);
+const bestMoodElement = document.getElementById('psy-best-mood');
+if (bestMoodElement) {
+  bestMoodElement.textContent = moodList.length ? moodList[0].name : '—';
+}
 
-  document.getElementById('psy-best-mood').textContent =
-    moodList.length ? moodList[0].name : '—';
-
-  document.getElementById('psy-worst-mood').textContent =
-    moodList.length ? moodList[moodList.length - 1].name : '—';
+const worstMoodElement = document.getElementById('psy-worst-mood');
+if (worstMoodElement) {
+  worstMoodElement.textContent = moodList.length
+    ? moodList[moodList.length - 1].name
+    : '—';
+}
 
   document.getElementById('psy-mood-breakdown').innerHTML =
     moodList.length
