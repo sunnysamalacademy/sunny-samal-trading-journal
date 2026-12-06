@@ -1400,15 +1400,21 @@ document.getElementById('apply-date-filter').addEventListener('click', async () 
     document.getElementById('dash-status').textContent = 'From date must be earlier than or equal to To date.';
     return;
   }
-  
+  const { data: { session } } = await db.auth.getSession();
+  await loadDashboard(session);
+});
+
 const dhanPreviewForm = document.getElementById('ss-dhan-preview-form');
 if (dhanPreviewForm) {
   const today = new Date().toLocaleDateString('en-CA');
   const fromDefault = new Date(Date.now() - 7 * 86400000).toLocaleDateString('en-CA');
   document.getElementById('ss-dhan-from-date').value = fromDefault;
   document.getElementById('ss-dhan-to-date').value = today;
+
   dhanPreviewForm.addEventListener('submit', async (event) => {
     event.preventDefault();
+    event.stopPropagation();
+
     const button = document.getElementById('ss-dhan-preview-button');
     const status = document.getElementById('ss-dhan-preview-status');
     const results = document.getElementById('ss-dhan-preview-results');
@@ -1416,26 +1422,41 @@ if (dhanPreviewForm) {
     const accessToken = document.getElementById('ss-dhan-access-token').value.trim();
     const fromDate = document.getElementById('ss-dhan-from-date').value;
     const toDate = document.getElementById('ss-dhan-to-date').value;
+
     results.replaceChildren();
-    if (fromDate > toDate) { status.textContent = 'From Date must be before To Date.'; return; }
+    if (!clientId || !accessToken || !fromDate || !toDate) {
+      status.textContent = 'Please fill in all Dhan details and dates.';
+      return;
+    }
+    if (fromDate > toDate) {
+      status.textContent = 'From Date must be before To Date.';
+      return;
+    }
     const daySpan = (Date.parse(toDate + 'T00:00:00Z') - Date.parse(fromDate + 'T00:00:00Z')) / 86400000;
-    if (daySpan > 30) { status.textContent = 'Please select a maximum 31-day range for this first test.'; return; }
+    if (daySpan > 30) {
+      status.textContent = 'Please select a maximum 31-day range for this first test.';
+      return;
+    }
+
     button.disabled = true;
     status.textContent = 'Connecting securely to Dhan...';
     try {
       const { data: { session: activeSession } } = await db.auth.getSession();
       if (!activeSession) throw new Error('Please sign in again.');
+
       const { data, error } = await db.functions.invoke('dhan-trade-preview', {
         body: { clientId, accessToken, fromDate, toDate }
       });
       if (error) throw new Error(error.message || 'Could not contact the Dhan preview function.');
       if (!data || !data.success) throw new Error(data?.error || 'Dhan preview failed.');
+
       status.textContent = data.count + ' trade records found. Review the preview below. Nothing has been imported yet.';
       const table = document.createElement('table');
       table.className = 'dash-table';
       const head = document.createElement('thead');
       head.innerHTML = '<tr><th>DATE</th><th>SYMBOL</th><th>SIDE</th><th>QTY</th><th>PRICE</th><th>TRADE ID</th></tr>';
       table.appendChild(head);
+
       const body = document.createElement('tbody');
       (data.trades || []).forEach(trade => {
         const row = document.createElement('tr');
@@ -1447,15 +1468,27 @@ if (dhanPreviewForm) {
           trade.tradedPrice ?? '—',
           trade.exchangeTradeId || trade.orderId || '—'
         ];
-        values.forEach(value => { const cell = document.createElement('td'); cell.textContent = String(value); row.appendChild(cell); });
+        values.forEach(value => {
+          const cell = document.createElement('td');
+          cell.textContent = String(value);
+          row.appendChild(cell);
+        });
         body.appendChild(row);
       });
+
       if (!data.trades?.length) {
-        const row = document.createElement('tr'); const cell = document.createElement('td');
-        cell.colSpan = 6; cell.textContent = 'No trade records found for this date range.'; row.appendChild(cell); body.appendChild(row);
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 6;
+        cell.textContent = 'No trade records found for this date range.';
+        row.appendChild(cell);
+        body.appendChild(row);
       }
       table.appendChild(body);
-      const wrap = document.createElement('div'); wrap.className = 'ss-table-scroll'; wrap.appendChild(table); results.appendChild(wrap);
+      const wrap = document.createElement('div');
+      wrap.className = 'ss-table-scroll';
+      wrap.appendChild(table);
+      results.appendChild(wrap);
       document.getElementById('ss-dhan-access-token').value = '';
     } catch (error) {
       status.textContent = error.message || 'Unable to load Dhan trades. Please try again.';
@@ -1465,9 +1498,6 @@ if (dhanPreviewForm) {
   });
 }
 
-const { data: { session } } = await db.auth.getSession();
-  await loadDashboard(session);
-});
 document.getElementById('reset-date-filter').addEventListener('click', async () => {
   document.getElementById('filter-from').value = '';
   document.getElementById('filter-to').value = '';
