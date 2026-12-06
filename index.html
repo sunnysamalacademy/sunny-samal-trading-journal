@@ -1208,7 +1208,7 @@ if (calendarButton) {
 
     savedTrades.forEach(trade => {
       const key = String(trade.trade_date || '').slice(0, 10);
-      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(key)) return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
 
       const pnl = Number(trade.pnl);
       if (!Number.isFinite(pnl)) return;
