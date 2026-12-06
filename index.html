@@ -765,7 +765,7 @@ function setDhanFeedStatus(message, live) {
 }
 
 function renderDhanIndex(securityId, ltp) {
-  const ids = { 13: 'ss-live-nifty', 25: 'ss-live-banknifty', 51: 'ss-live-sensex' };
+  const ids = { 13: 'ss-live-nifty', 25: 'ss-live-banknifty', 1: 'ss-live-sensex' };
   const element = document.getElementById(ids[securityId]);
   if (!element || !Number.isFinite(ltp) || ltp <= 0) return;
   element.textContent = ltp.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -811,7 +811,7 @@ if (liveConnectButton) {
         InstrumentList: [
           { ExchangeSegment: 'IDX_I', SecurityId: '13' },
           { ExchangeSegment: 'IDX_I', SecurityId: '25' },
-          { ExchangeSegment: 'IDX_I', SecurityId: '51' }
+          { ExchangeSegment: 'IDX_I', SecurityId: '1' }
         ]
       }));
       setDhanFeedStatus('LIVE CONNECTED', true);
