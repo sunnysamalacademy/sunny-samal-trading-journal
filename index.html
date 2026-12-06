@@ -1607,15 +1607,21 @@ if (dhanPreviewForm) {
       importButton.textContent = 'Import Selected Complete Trades';
       importButton.style.marginTop = '14px';
       importButton.disabled = !imports.length;
+      const importResult = document.createElement('p');
+      importResult.className = 'ss-status';
+      importResult.setAttribute('role', 'status');
+      importResult.style.cssText = 'margin:10px 0 0;padding:10px 12px;border-radius:6px;background:#101b17;color:#35d49a;font-size:12px;font-weight:700;display:none';
       importButton.addEventListener('click', async () => {
         const selected = Array.from(results.querySelectorAll('input[data-dhan-index]:checked'))
           .map(input => imports[Number(input.dataset.dhanIndex)]).filter(Boolean);
+        importResult.style.display = 'block';
+        importResult.style.color = '#f0bd65';
         if (!selected.length) {
-          status.textContent = 'Please select at least one complete trade.';
+          importResult.textContent = 'Please select at least one complete trade.';
           return;
         }
         importButton.disabled = true;
-        status.textContent = 'Checking duplicates and importing selected trades...';
+        importResult.textContent = 'Importing selected trades... Please wait.';
         try {
           const { data: { session: currentSession } } = await db.auth.getSession();
           if (!currentSession) throw new Error('Please sign in again.');
@@ -1629,21 +1635,27 @@ if (dhanPreviewForm) {
           const fresh = selected.filter(t => !existingKeys.has(t.broker_trade_key))
             .map(({ display, ...trade }) => ({ user_id: currentSession.user.id, ...trade }));
           if (!fresh.length) {
-            status.textContent = 'Selected trades were already imported. No duplicates added.';
+            importResult.style.color = '#f0bd65';
+            importResult.textContent = 'Already imported! All selected trades were duplicates. No new trades added.';
             return;
           }
           const { error: insertError } = await db.from('trades').insert(fresh);
           if (insertError) throw insertError;
-          status.textContent = fresh.length + ' complete trade(s) imported successfully. ' +
-            (selected.length-fresh.length) + ' duplicate(s) skipped.';
-          await loadDashboard(currentSession);
+          importResult.style.color = '#35d49a';
+          importResult.textContent = '✓ SUCCESSFULLY IMPORTED ' + fresh.length + ' COMPLETE TRADE(S)! ' +
+            (selected.length-fresh.length ? (selected.length-fresh.length) + ' duplicate(s) skipped.' : '');
+          try { await loadDashboard(currentSession); } catch (refreshError) {
+            importResult.textContent += ' Dashboard refresh failed; please refresh the page.';
+          }
         } catch (importError) {
-          status.textContent = importError.message || 'Import failed. Please try again.';
+          importResult.style.color = '#ff8585';
+          importResult.textContent = 'IMPORT FAILED: ' + (importError.message || 'Please try again.');
         } finally {
           importButton.disabled = false;
         }
       });
       results.appendChild(importButton);
+      results.appendChild(importResult);
 
       if (paired.unmatched.length) {
         const unmatchedHeading = document.createElement('h3');
