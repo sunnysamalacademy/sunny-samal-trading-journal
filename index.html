@@ -717,7 +717,7 @@ async function loadDashboard(session) {
   }
 
   const allTrades = data || [];
-    // PSYCHOLOGY ANALYTICS
+    // 
   const psyTrades = allTrades;
   const moneyPsy = value => '₹' + Number(value || 0).toLocaleString('en-IN', {
     minimumFractionDigits: 2,
@@ -1518,7 +1518,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     add: ['Add New Trade', 'Record a trade with execution and psychology details.'],
     reports: ['Performance Reports', 'Review your trading statistics and performance insights.'],
     charts: ['Reports & Charts', 'Visualise your daily profit and loss performance.'],
-    psychology: ['Psychology Analytics', 'Understand your trading emotions and discipline.'],
+    psychology: ['', 'Understand your trading emotions and discipline.'],
     calendar: ['Trading Calendar', 'Review daily results and monthly trading activity.']
   };
 
@@ -1550,12 +1550,17 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       add: '#ss-add-trade',
       reports: '#ss-reports',
       charts: '#ss-chart'
+      psychology: '#ss-psychology'
     };
     if (targetMap[page]) {
       const activeLink = dashboard.querySelector('.ss-sidebar .ss-nav[href="' + targetMap[page] + '"]');
       if (activeLink) activeLink.classList.add('active');
     }
     if (page === 'calendar' && calendarButton) calendarButton.classList.add('active');
+  if (page === 'psychology') {
+  const psychologyLink = dashboard.querySelector('.ss-sidebar .ss-nav[href="#ss-psychology"]');
+  if (psychologyLink) psychologyLink.classList.add('active');
+}
 
     // Ensure the calendar is visible only on its own page.
     if (calendar) calendar.style.display = page === 'calendar' ? 'block' : 'none';
