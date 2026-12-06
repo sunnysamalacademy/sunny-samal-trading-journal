@@ -3219,8 +3219,19 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         }
         if(exit!==null){finish(i,exit,reason);exitedThisBar=true;}
       }
-      const valid=fast[prev]!=null&&slow[prev]!=null&&fast[i]!=null&&slow[i]!=null;
-      if(!valid)continue;
+      const currentValid=fast[i]!=null&&slow[i]!=null;
+      if(!currentValid)continue;
+      const previousValid=fast[prev]!=null&&slow[prev]!=null;
+      // If the uploaded sample begins while a moving-average trend is already active,
+      // enter that first observable trend at the next candle open instead of silently
+      // returning zero trades because the crossover happened before the file starts.
+      if(!previousValid){
+        if(!position&&!pendingEntry){
+          if(fast[i]>slow[i]&&(direction==='BOTH'||direction==='LONG'))pendingEntry='LONG';
+          else if(fast[i]<slow[i]&&(direction==='BOTH'||direction==='SHORT'))pendingEntry='SHORT';
+        }
+        continue;
+      }
       const crossUp=fast[prev]<=slow[prev]&&fast[i]>slow[i];
       const crossDown=fast[prev]>=slow[prev]&&fast[i]<slow[i];
       if(position){
@@ -3241,7 +3252,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     const pf=grossLoss?grossWin/grossLoss:(grossWin?'∞':'—');
     const metric=(label,value,cls='')=>'<div class="ss-bt-metric"><small>'+label+'</small><strong class="'+cls+'">'+value+'</strong></div>';
     const rows=trades.slice().reverse().map((t,i)=>'<tr><td>'+(trades.length-i)+'</td><td>'+esc(t.entryTime.toLocaleString('en-IN'))+'</td><td>'+esc(t.exitTime.toLocaleString('en-IN'))+'</td><td>'+t.side+'</td><td>'+t.entry.toFixed(2)+'</td><td>'+t.exit.toFixed(2)+'</td><td>'+t.qty+'</td><td class="'+(t.net>=0?'ss-bt-positive':'ss-bt-negative')+'">'+money(t.net)+'</td><td>'+esc(t.reason)+'</td></tr>').join('');
-    results.innerHTML='<h3>Backtest Results</h3><p class="ss-backtest-help">'+data.length+' candles tested • '+esc(data[0].time.toLocaleDateString('en-IN'))+' to '+esc(data[data.length-1].time.toLocaleDateString('en-IN'))+' • '+trades.length+' completed trades. Signals are confirmed at candle close and orders execute at the next candle open; results are simulated from uploaded OHLC data and selected rules.</p><div class="ss-bt-metrics">'+metric('Net P&L',money(net),net>=0?'ss-bt-positive':'ss-bt-negative')+metric('Total Trades',trades.length)+metric('Win Rate',winRate.toFixed(1)+'%')+metric('Profit Factor',pf)+metric('Max Drawdown',money(maxDD),'ss-bt-negative')+metric('Gross Profit',money(grossWin),'ss-bt-positive')+metric('Gross Loss',money(grossLoss),'ss-bt-negative')+metric('Wins / Losses',wins+' / '+losses)+'</div><div class="ss-bt-table-wrap"><table class="ss-bt-table"><thead><tr><th>#</th><th>Entry Time</th><th>Exit Time</th><th>Side</th><th>Entry</th><th>Exit</th><th>Qty</th><th>Net P&amp;L</th><th>Exit Reason</th></tr></thead><tbody>'+(rows||'<tr><td colspan="9">No trades generated for these settings.</td></tr>')+'</tbody></table></div>';
+    results.innerHTML='<h3>Backtest Results</h3><p class="ss-backtest-help">'+data.length+' candles tested • '+esc(data[0].time.toLocaleDateString('en-IN'))+' to '+esc(data[data.length-1].time.toLocaleDateString('en-IN'))+' • '+trades.length+' completed trades. Signals are confirmed at candle close and orders execute at the next candle open. If the sample starts with an already-active moving-average trend, the first available trend is entered at the next candle open. Results are simulated from uploaded OHLC data and selected rules.</p><div class="ss-bt-metrics">'+metric('Net P&L',money(net),net>=0?'ss-bt-positive':'ss-bt-negative')+metric('Total Trades',trades.length)+metric('Win Rate',winRate.toFixed(1)+'%')+metric('Profit Factor',pf)+metric('Max Drawdown',money(maxDD),'ss-bt-negative')+metric('Gross Profit',money(grossWin),'ss-bt-positive')+metric('Gross Loss',money(grossLoss),'ss-bt-negative')+metric('Wins / Losses',wins+' / '+losses)+'</div><div class="ss-bt-table-wrap"><table class="ss-bt-table"><thead><tr><th>#</th><th>Entry Time</th><th>Exit Time</th><th>Side</th><th>Entry</th><th>Exit</th><th>Qty</th><th>Net P&amp;L</th><th>Exit Reason</th></tr></thead><tbody>'+(rows||'<tr><td colspan="9">No trades generated for these settings.</td></tr>')+'</tbody></table></div>';
   }
   instrument.addEventListener('change',()=>{optionWrap.style.display=instrument.value==='OPTION'?'block':'none';});
   fileInput.addEventListener('change',async()=>{
