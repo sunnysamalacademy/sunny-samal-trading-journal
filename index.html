@@ -3179,10 +3179,10 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     const qty=Number(document.getElementById('ss-bt-quantity').value),charges=Number(document.getElementById('ss-bt-charges').value)||0;
     const direction=document.getElementById('ss-bt-side').value,ema=document.getElementById('ss-bt-strategy').value==='ema';
     if(!Number.isInteger(fastP)||!Number.isInteger(slowP)||fastP<2||slowP<=fastP)throw new Error('Slow average period must be greater than fast period. Check both periods.');
-    if(!(sl>0&&tp>0&&sl<1&&tp<2&&qty>0&&Number.isInteger(qty)))throw new Error('Enter valid stop loss, target and whole-number quantity.');
+    if(!(sl>0&&tp>0&&sl<1&&tp<2&&qty>0&&Number.isInteger(qty)&&charges>=0))throw new Error('Enter valid stop loss, target, whole-number quantity and non-negative charges.');
     if(data.length<=slowP+2)throw new Error('Not enough candles for the selected slow average period.');
     const closes=data.map(c=>c.close),fast=average(closes,fastP,ema),slow=average(closes,slowP,ema);
-    const trades=[];let position=null;
+    const trades=[];let position=null,pendingEntry=null,pendingExit=false;
     const finish=(index,price,reason)=>{
       const gross=(price-position.entry)*qty*(position.side==='LONG'?1:-1),net=gross-charges;
       trades.push({entryTime:position.time,exitTime:data[index].time,side:position.side,entry:position.entry,exit:price,qty,gross,charges,net,reason});
@@ -3190,23 +3190,39 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     };
     for(let i=1;i<data.length;i++){
       const c=data[i],prev=i-1;
+      // Signals confirmed at the prior candle close are executed at this candle's open.
+      if(pendingExit&&position){finish(i,c.open,'Opposite Signal');pendingExit=false;}
+      if(pendingEntry&&!position){position={side:pendingEntry,entry:c.open,time:c.time};pendingEntry=null;}
+      let exitedThisBar=false;
       if(position){
         const stop=position.side==='LONG'?position.entry*(1-sl):position.entry*(1+sl);
         const target=position.side==='LONG'?position.entry*(1+tp):position.entry*(1-tp);
         let exit=null,reason='';
-        if(position.side==='LONG'){if(c.open<=stop){exit=c.open;reason='Gap Stop Loss';}else if(c.open>=target){exit=c.open;reason='Gap Target';}else if(c.low<=stop){exit=stop;reason='Stop Loss';}else if(c.high>=target){exit=target;reason='Target';}}
-        else{if(c.open>=stop){exit=c.open;reason='Gap Stop Loss';}else if(c.open<=target){exit=c.open;reason='Gap Target';}else if(c.high>=stop){exit=stop;reason='Stop Loss';}else if(c.low<=target){exit=target;reason='Target';}}
-        if(exit!==null){finish(i,exit,reason);continue;}
-        const crossDown=fast[prev]!=null&&slow[prev]!=null&&fast[i]!=null&&slow[i]!=null&&fast[prev]>=slow[prev]&&fast[i]<slow[i];
-        const crossUp=fast[prev]!=null&&slow[prev]!=null&&fast[i]!=null&&slow[i]!=null&&fast[prev]<=slow[prev]&&fast[i]>slow[i];
-        if((position.side==='LONG'&&crossDown)||(position.side==='SHORT'&&crossUp))finish(i,c.open,'Opposite Signal');
+        if(position.side==='LONG'){
+          if(c.open<=stop){exit=c.open;reason='Gap Stop Loss';}
+          else if(c.open>=target){exit=c.open;reason='Gap Target';}
+          else if(c.low<=stop){exit=stop;reason='Stop Loss';}
+          else if(c.high>=target){exit=target;reason='Target';}
+        }else{
+          if(c.open>=stop){exit=c.open;reason='Gap Stop Loss';}
+          else if(c.open<=target){exit=c.open;reason='Gap Target';}
+          else if(c.high>=stop){exit=stop;reason='Stop Loss';}
+          else if(c.low<=target){exit=target;reason='Target';}
+        }
+        if(exit!==null){finish(i,exit,reason);exitedThisBar=true;}
       }
-      if(!position&&fast[prev]!=null&&slow[prev]!=null&&fast[i]!=null&&slow[i]!=null){
-        const crossUp=fast[prev]<=slow[prev]&&fast[i]>slow[i],crossDown=fast[prev]>=slow[prev]&&fast[i]<slow[i];
-        if(crossUp&&(direction==='BOTH'||direction==='LONG'))position={side:'LONG',entry:c.open,time:c.time};
-        else if(crossDown&&(direction==='BOTH'||direction==='SHORT'))position={side:'SHORT',entry:c.open,time:c.time};
+      const valid=fast[prev]!=null&&slow[prev]!=null&&fast[i]!=null&&slow[i]!=null;
+      if(!valid)continue;
+      const crossUp=fast[prev]<=slow[prev]&&fast[i]>slow[i];
+      const crossDown=fast[prev]>=slow[prev]&&fast[i]<slow[i];
+      if(position){
+        if((position.side==='LONG'&&crossDown)||(position.side==='SHORT'&&crossUp))pendingExit=true;
+      }else if(!exitedThisBar&&!pendingEntry){
+        if(crossUp&&(direction==='BOTH'||direction==='LONG'))pendingEntry='LONG';
+        else if(crossDown&&(direction==='BOTH'||direction==='SHORT'))pendingEntry='SHORT';
       }
     }
+    // Any open position is marked to the final candle close; unexecuted last-bar signals are ignored.
     if(position)finish(data.length-1,data[data.length-1].close,'End of data');
     return trades;
   }
@@ -3217,7 +3233,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     const pf=grossLoss?grossWin/grossLoss:(grossWin?'∞':'—');
     const metric=(label,value,cls='')=>'<div class="ss-bt-metric"><small>'+label+'</small><strong class="'+cls+'">'+value+'</strong></div>';
     const rows=trades.slice().reverse().map((t,i)=>'<tr><td>'+(trades.length-i)+'</td><td>'+esc(t.entryTime.toLocaleString('en-IN'))+'</td><td>'+esc(t.exitTime.toLocaleString('en-IN'))+'</td><td>'+t.side+'</td><td>'+t.entry.toFixed(2)+'</td><td>'+t.exit.toFixed(2)+'</td><td>'+t.qty+'</td><td class="'+(t.net>=0?'ss-bt-positive':'ss-bt-negative')+'">'+money(t.net)+'</td><td>'+esc(t.reason)+'</td></tr>').join('');
-    results.innerHTML='<h3>Backtest Results</h3><p class="ss-backtest-help">'+data.length+' candles tested • '+esc(data[0].time.toLocaleDateString('en-IN'))+' to '+esc(data[data.length-1].time.toLocaleDateString('en-IN'))+' • '+trades.length+' completed trades. Results are simulated from uploaded OHLC data and selected rules.</p><div class="ss-bt-metrics">'+metric('Net P&L',money(net),net>=0?'ss-bt-positive':'ss-bt-negative')+metric('Total Trades',trades.length)+metric('Win Rate',winRate.toFixed(1)+'%')+metric('Profit Factor',pf)+metric('Max Drawdown',money(maxDD),'ss-bt-negative')+metric('Gross Profit',money(grossWin),'ss-bt-positive')+metric('Gross Loss',money(grossLoss),'ss-bt-negative')+metric('Wins / Losses',wins+' / '+losses)+'</div><div class="ss-bt-table-wrap"><table class="ss-bt-table"><thead><tr><th>#</th><th>Entry Time</th><th>Exit Time</th><th>Side</th><th>Entry</th><th>Exit</th><th>Qty</th><th>Net P&amp;L</th><th>Exit Reason</th></tr></thead><tbody>'+(rows||'<tr><td colspan="9">No trades generated for these settings.</td></tr>')+'</tbody></table></div>';
+    results.innerHTML='<h3>Backtest Results</h3><p class="ss-backtest-help">'+data.length+' candles tested • '+esc(data[0].time.toLocaleDateString('en-IN'))+' to '+esc(data[data.length-1].time.toLocaleDateString('en-IN'))+' • '+trades.length+' completed trades. Signals are confirmed at candle close and orders execute at the next candle open; results are simulated from uploaded OHLC data and selected rules.</p><div class="ss-bt-metrics">'+metric('Net P&L',money(net),net>=0?'ss-bt-positive':'ss-bt-negative')+metric('Total Trades',trades.length)+metric('Win Rate',winRate.toFixed(1)+'%')+metric('Profit Factor',pf)+metric('Max Drawdown',money(maxDD),'ss-bt-negative')+metric('Gross Profit',money(grossWin),'ss-bt-positive')+metric('Gross Loss',money(grossLoss),'ss-bt-negative')+metric('Wins / Losses',wins+' / '+losses)+'</div><div class="ss-bt-table-wrap"><table class="ss-bt-table"><thead><tr><th>#</th><th>Entry Time</th><th>Exit Time</th><th>Side</th><th>Entry</th><th>Exit</th><th>Qty</th><th>Net P&amp;L</th><th>Exit Reason</th></tr></thead><tbody>'+(rows||'<tr><td colspan="9">No trades generated for these settings.</td></tr>')+'</tbody></table></div>';
   }
   instrument.addEventListener('change',()=>{optionWrap.style.display=instrument.value==='OPTION'?'block':'none';});
   fileInput.addEventListener('change',async()=>{
