@@ -1067,7 +1067,7 @@ footer .foot b{color:#dce7d9!important}
           <div><label for="ss-bt-charges">Estimated charges per completed trade (₹)</label><input id="ss-bt-charges" type="number" min="0" step="0.01" value="0"></div>
           <div><label for="ss-bt-file">Historical candle CSV</label><input id="ss-bt-file" type="file" accept=".csv,text/csv"></div>
         </div>
-        <p class="ss-backtest-help">Required CSV columns: timestamp (or date + time), open, high, low, close. Daily index files with columns such as Index Name, Date, Open, High, Low, Close are supported — select Daily (1 day). Optional columns: volume, symbol, option_type, strike, expiry. Intraday 1-minute data can be grouped into 5- or 15-minute candles.</p>
+        <p class="ss-backtest-help">Required CSV columns: timestamp (or date + time), open, high, low, close. For EMA 9/15 Angle + Touch, upload intraday 1-minute or 5-minute NIFTY candles; daily OHLC data cannot be converted into 5-minute data. Daily index files with columns such as Index Name, Date, Open, High, Low, Close are supported for daily strategies. Optional columns: volume, symbol, option_type, strike, expiry. Intraday 1-minute data can be grouped into 5- or 15-minute candles.</p>
         <div class="ss-backtest-actions"><button id="ss-bt-run" class="ss-primary" type="button" disabled>Run Backtest</button><button id="ss-bt-download" class="ss-tool-btn" type="button" disabled>Download Results CSV</button><button id="ss-bt-template" class="ss-tool-btn" type="button">Download CSV Template</button><span id="ss-bt-file-status" role="status">Choose a CSV file to begin.</span></div>
         <div id="ss-bt-preview" class="ss-backtest-preview"></div>
         <div id="ss-bt-results" class="ss-backtest-results" aria-live="polite"><p>Backtest results will appear here after a valid CSV is uploaded and tested.</p></div>
@@ -3238,8 +3238,8 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         if(a9===null||a15===null)continue;
         const touch9=c.low<=fast[i]&&c.high>=fast[i];
         const touch15=c.low<=slow[i]&&c.high>=slow[i];
-        if(a9>=20&&a15>=20&&touch9&&(direction==='BOTH'||direction==='LONG'))pendingEntry='CALL';
-        else if(a9<=-20&&a15<=-20&&touch15&&(direction==='BOTH'||direction==='SHORT'))pendingEntry='PUT';
+        if(a9>=20&&a15>=20&&touch9)pendingEntry='CALL';
+        else if(a9<=-20&&a15<=-20&&touch15)pendingEntry='PUT';
       }
       if(position)finish(data.length-1,data[data.length-1].close,'End of data');
       return trades;
@@ -3295,7 +3295,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     let equity=0,peak=0,maxDD=0;trades.forEach(t=>{equity+=t.net;peak=Math.max(peak,equity);maxDD=Math.max(maxDD,peak-equity);});
     const pf=grossLoss?grossWin/grossLoss:(grossWin?'∞':'—');
     const metric=(label,value,cls='')=>'<div class="ss-bt-metric"><small>'+label+'</small><strong class="'+cls+'">'+value+'</strong></div>';
-    const rows=trades.slice().reverse().map((t,i)=>'<tr><td>'+(trades.length-i)+'</td><td>'+esc(t.entryTime.toLocaleString('en-IN'))+'</td><td>'+esc(t.exitTime.toLocaleString('en-IN'))+'</td><td>'+t.side+'</td><td>'+t.entry.toFixed(2)+'</td><td>'+t.exit.toFixed(2)+'</td><td>'+t.qty+'</td><td class="'+(t.net>=0?'ss-bt-positive':'ss-bt-negative')+'">'+money(t.net)+'</td><td>'+esc(t.reason)+'</td></tr>').join('');
+    const rows=trades.slice().reverse().map((t,i)=>'<tr><td>'+(trades.length-i)+'</td><td>'+esc(t.entryTime.toLocaleString('en-IN'))+'</td><td>'+esc(t.exitTime.toLocaleString('en-IN'))+'</td><td>'+(t.displaySide||t.side)+'</td><td>'+t.entry.toFixed(2)+'</td><td>'+t.exit.toFixed(2)+'</td><td>'+t.qty+'</td><td class="'+(t.net>=0?'ss-bt-positive':'ss-bt-negative')+'">'+money(t.net)+'</td><td>'+esc(t.reason)+'</td></tr>').join('');
     const ruleNote=document.getElementById('ss-bt-strategy').value==='ema_touch'?' EMA 9 and EMA 15 must both have an aligned angle of at least 20° (or at most -20°), measured over 5 candles and normalized by ATR(14). CALL: candle range touches EMA 9. PUT: candle range touches EMA 15. Entry is at the next candle open; only one trade can be open at a time, and a new signal is accepted only after the previous trade closes.':' Signals are confirmed at candle close and orders execute at the next candle open. If the sample starts with an already-active moving-average trend, the first available trend is entered at the next candle open.';\n    results.innerHTML='<h3>Backtest Results</h3><p class="ss-backtest-help">'+data.length+' candles tested • '+esc(data[0].time.toLocaleDateString('en-IN'))+' to '+esc(data[data.length-1].time.toLocaleDateString('en-IN'))+' • '+trades.length+' completed trades.'+ruleNote+' Results are simulated from uploaded OHLC data and selected rules.</p><div class="ss-bt-metrics">'+metric('Net P&L',money(net),net>=0?'ss-bt-positive':'ss-bt-negative')+metric('Total Trades',trades.length)+metric('Win Rate',winRate.toFixed(1)+'%')+metric('Profit Factor',pf)+metric('Max Drawdown',money(maxDD),'ss-bt-negative')+metric('Gross Profit',money(grossWin),'ss-bt-positive')+metric('Gross Loss',money(grossLoss),'ss-bt-negative')+metric('Wins / Losses',wins+' / '+losses)+'</div><div class="ss-bt-table-wrap"><table class="ss-bt-table"><thead><tr><th>#</th><th>Entry Time</th><th>Exit Time</th><th>Side</th><th>Entry</th><th>Exit</th><th>Qty</th><th>Net P&amp;L</th><th>Exit Reason</th></tr></thead><tbody>'+(rows||'<tr><td colspan="9">No trades generated for these settings.</td></tr>')+'</tbody></table></div>';
   }
   instrument.addEventListener('change',()=>{optionWrap.style.display=instrument.value==='OPTION'?'block':'none';});
@@ -3307,7 +3307,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   });
   runButton.addEventListener('click',()=>{
     if(!candles.length){status.textContent='Upload a valid CSV first.';return;}
-    try{const timeframe=Number(document.getElementById('ss-bt-timeframe').value);const data=resample(candles,timeframe);if(data.length<30)throw new Error('Not enough candles after timeframe grouping. Upload more historical data or select a smaller timeframe.');completedTrades=runBacktest(data);renderResults(data,completedTrades);downloadButton.disabled=!completedTrades.length;status.textContent='Backtest completed using '+data.length+' candles from '+sourceName;status.style.color='#35d69a';}
+    try{const timeframe=Number(document.getElementById('ss-bt-timeframe').value);if(document.getElementById('ss-bt-strategy').value==='ema_touch'&&timeframe===5&&candles.every(c=>c.time.getHours()===0&&c.time.getMinutes()===0))throw new Error('EMA 9/15 Angle + Touch strategy needs intraday 1-minute or 5-minute NIFTY candles. Daily OHLC data cannot be converted into 5-minute candles.');const data=resample(candles,timeframe);if(data.length<30)throw new Error('Not enough candles after timeframe grouping. Upload more historical data or select a smaller timeframe.');completedTrades=runBacktest(data);renderResults(data,completedTrades);downloadButton.disabled=!completedTrades.length;status.textContent='Backtest completed using '+data.length+' candles from '+sourceName;status.style.color='#35d69a';}
     catch(e){results.innerHTML='<p class="ss-bt-empty">'+esc(e.message)+'</p>';status.textContent='Backtest could not run.';status.style.color='#ff737d';}
   });
   downloadButton.addEventListener('click',()=>{
