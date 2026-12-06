@@ -987,26 +987,30 @@ if (worstMoodElement) {
     : '—';
 }
 
-  document.getElementById('psy-mood-breakdown').innerHTML =
-    moodList.length
-      ? moodList.map(m => `
-        <div style="display:flex;justify-content:space-between;gap:12px;padding:10px;border-bottom:1px solid #333">
-          <span>${m.name} (${m.count} trades)</span>
-          <strong style="color:${m.pnl >= 0 ? '#22c55e' : '#ef4444'}">${moneyPsy(m.pnl)}</strong>
-        </div>`).join('')
-      : 'No mood data recorded yet.';
-
-  // MISTAKE BREAKDOWN
-  document.getElementById('psy-mistake-breakdown').innerHTML =
-    Object.entries(mistakeCounts).length
-      ? Object.entries(mistakeCounts)
-          .sort((a, b) => b[1] - a[1])
-          .map(([name, count]) => `
-            <div style="display:flex;justify-content:space-between;gap:12px;padding:10px;border-bottom:1px solid #333">
-              <span>${name}</span>
-              <strong>${count} trades</strong>
-            </div>`).join('')
-      : 'No mistakes recorded yet.';
+  const renderSafeBreakdown = (containerId, rows, emptyText, formatter) => {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.replaceChildren();
+    if (!rows.length) { container.textContent = emptyText; return; }
+    rows.forEach(item => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;gap:12px;padding:10px;border-bottom:1px solid #333';
+      const label = document.createElement('span');
+      const value = document.createElement('strong');
+      formatter(item, label, value);
+      row.append(label, value);
+      container.appendChild(row);
+    });
+  };
+  renderSafeBreakdown('psy-mood-breakdown', moodList, 'No mood data recorded yet.', (m, label, value) => {
+    label.textContent = `${m.name} (${m.count} trades)`;
+    value.textContent = moneyPsy(m.pnl);
+    value.style.color = m.pnl >= 0 ? '#22c55e' : '#ef4444';
+  });
+  renderSafeBreakdown('psy-mistake-breakdown', Object.entries(mistakeCounts).sort((a,b) => b[1]-a[1]), 'No mistakes recorded yet.', (item, label, value) => {
+    label.textContent = item[0];
+    value.textContent = `${item[1]} trades`;
+  });
 
   document.getElementById('psy-insight').textContent =
     psyTrades.length
@@ -1070,7 +1074,7 @@ if (worstMoodElement) {
     if (!trades.length) reportInsight.textContent = 'Add trades to see your performance insights here.';
     else if (!winners.length) reportInsight.textContent = 'No winning trades in this selected period yet. Review your entries, exits and risk on each trade.';
     else if (!losers.length) reportInsight.textContent = 'All recorded trades in this selected period are profitable. Continue following your risk rules; past results do not guarantee future performance.';
-    else reportInsight.innerHTML = `Your win rate is <b>${(winners.length / trades.length * 100).toFixed(1)}%</b>. Average win: <b>${money(avgWin)}</b>. Average loss: <b>${money(avgLoss)}</b>. Review the symbols and setups behind your largest losses.`;
+    else reportInsight.textContent = `Your win rate is ${(winners.length / trades.length * 100).toFixed(1)}%. Average win: ${money(avgWin)}. Average loss: ${money(avgLoss)}. Review the symbols and setups behind your largest losses.`;
   }
 
 
@@ -1195,6 +1199,58 @@ if (worstMoodElement) {
   }
   const tbody = document.getElementById('dash-trades');
   tbody.replaceChildren();
+  const showTradeDetails = trade => {
+    let modal = document.getElementById('ss-trade-details-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'ss-trade-details-modal';
+      modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:18px;';
+      const panel = document.createElement('div');
+      panel.style.cssText = 'width:min(560px,100%);max-height:85vh;overflow:auto;background:#121d27;border:1px solid #304653;border-radius:16px;padding:22px;color:#eef7f5;box-shadow:0 20px 70px #0009;';
+      const heading = document.createElement('div');
+      heading.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;';
+      const title = document.createElement('h2');
+      title.id = 'ss-trade-details-title';
+      title.style.cssText = 'margin:0;font-size:19px;';
+      const close = document.createElement('button');
+      close.type = 'button'; close.textContent = '✕';
+      close.style.cssText = 'background:#263744;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;';
+      close.addEventListener('click', () => { modal.style.display = 'none'; });
+      heading.append(title, close);
+      const body = document.createElement('div');
+      body.id = 'ss-trade-details-body';
+      body.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;';
+      panel.append(heading, body); modal.appendChild(panel);
+      modal.addEventListener('click', event => { if (event.target === modal) modal.style.display = 'none'; });
+      document.addEventListener('keydown', event => { if (event.key === 'Escape') modal.style.display = 'none'; });
+      document.body.appendChild(modal);
+    }
+    document.getElementById('ss-trade-details-title').textContent = `${trade.symbol || 'Trade'} · ${trade.trade_date || ''}`;
+    const body = document.getElementById('ss-trade-details-body');
+    body.replaceChildren();
+    const gross = Number(trade.pnl || 0) + Number(trade.charges || 0);
+    const details = [
+      ['Market', trade.symbol || '—'], ['Option Type', trade.option_type || '—'],
+      ['Side', trade.trade_side || '—'], ['Quantity', Number(trade.quantity || 0).toLocaleString('en-IN')],
+      ['Entry Price', money(trade.entry_price)], ['Exit Price', money(trade.exit_price)],
+      ['Gross P&L', money(gross)], ['Charges', money(trade.charges)],
+      ['Net P&L', money(trade.pnl)], ['Strategy', trade.strategy || '—'],
+      ['Mood Before', trade.mood_before || '—'], ['Mood After', trade.mood_after || '—'],
+      ['Mistake', trade.mistake_type || 'None'], ['Followed Plan', trade.followed_plan ? 'Yes' : 'No'],
+      ['Notes', trade.notes || '—']
+    ];
+    details.forEach(([labelText, valueText]) => {
+      const cell = document.createElement('div');
+      cell.style.cssText = 'background:#1a2a36;border:1px solid #2b414e;border-radius:9px;padding:10px;min-width:0;';
+      const label = document.createElement('small'); label.textContent = labelText;
+      label.style.cssText = 'display:block;color:#91a8b5;font-size:10px;text-transform:uppercase;margin-bottom:5px;';
+      const value = document.createElement('div'); value.textContent = String(valueText);
+      value.style.cssText = 'font-size:13px;overflow-wrap:anywhere;';
+      if (labelText === 'Net P&L') value.style.color = Number(trade.pnl || 0) >= 0 ? '#39d6a0' : '#ef6262';
+      cell.append(label, value); body.appendChild(cell);
+    });
+    modal.style.display = 'flex';
+  };
 
   if (!trades.length) {
     const tr = document.createElement('tr');
@@ -1207,7 +1263,12 @@ if (worstMoodElement) {
     trades.slice(0, 10).forEach(t => {
       const tr = document.createElement('tr');
       const symbolTd = document.createElement('td');
-      symbolTd.innerHTML = `${t.symbol || ''}<span class="ss-subdate">${t.trade_date || ''}</span>`;
+      const symbolName = document.createElement('span');
+      symbolName.textContent = t.symbol || '';
+      const tradeDateLabel = document.createElement('span');
+      tradeDateLabel.className = 'ss-subdate';
+      tradeDateLabel.textContent = t.trade_date || '';
+      symbolTd.append(symbolName, tradeDateLabel);
       tr.appendChild(symbolTd);
 
       const sideTd = document.createElement('td');
@@ -1306,7 +1367,12 @@ tr.appendChild(moodAfterTd);
         await loadDashboard(session);
       });
 
-      actionTd.append(editBtn, deleteBtn);
+      const viewBtn = document.createElement('button');
+      viewBtn.type = 'button';
+      viewBtn.textContent = 'View';
+      viewBtn.style.cssText = 'margin:4px;padding:7px 12px;border:1px solid #5c7888;border-radius:6px;background:#203744;color:#eaf5f7;cursor:pointer;';
+      viewBtn.addEventListener('click', () => showTradeDetails(t));
+      actionTd.append(viewBtn, editBtn, deleteBtn);
       tr.appendChild(actionTd);
       tbody.appendChild(tr);
     });
@@ -1315,6 +1381,12 @@ tr.appendChild(moodAfterTd);
 }
 
 document.getElementById('apply-date-filter').addEventListener('click', async () => {
+  const from = document.getElementById('filter-from').value;
+  const to = document.getElementById('filter-to').value;
+  if (from && to && from > to) {
+    document.getElementById('dash-status').textContent = 'From date must be earlier than or equal to To date.';
+    return;
+  }
   const { data: { session } } = await db.auth.getSession();
   await loadDashboard(session);
 });
@@ -1338,7 +1410,11 @@ document.getElementById('export-trades-csv').addEventListener('click', () => {
     ['Strategy', 'strategy'], ['Notes', 'notes'], ['Mood Before', 'mood_before'],
     ['Mood After', 'mood_after'], ['Mistake Type', 'mistake_type'], ['Followed Plan', 'followed_plan']
   ];
-  const escapeCsv = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+  const escapeCsv = value => {
+    let text = String(value ?? '');
+    if (/^[\\s]*[=+@\\-]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  };
   const rows = [
     columns.map(col => escapeCsv(col[0])).join(','),
     ...latestTradesForExport.map(trade =>
@@ -1386,12 +1462,15 @@ tradeForm.addEventListener('submit', async (e) => {
     const quantity = Number(document.getElementById('trade-quantity').value);
     const charges = Number(document.getElementById('trade-charges').value || 0);
     const side = document.getElementById('trade-side').value;
-    if (entry <= 0 || exit <= 0 || quantity <= 0 || charges < 0) throw new Error('Please enter valid trade values.');
+    if (![entry, exit, quantity, charges].every(Number.isFinite) || entry <= 0 || exit <= 0 || quantity <= 0 || charges < 0) throw new Error('Please enter valid positive prices and quantity, and non-negative charges.');
+    const tradeDateValue = document.getElementById('trade-date').value;
+    if (!tradeDateValue || !/^\\d{4}-\\d{2}-\\d{2}$/.test(tradeDateValue)) throw new Error('Please select a valid trade date.');
+    if (!['BUY', 'SELL'].includes(side)) throw new Error('Please select a valid trade side.');
 
     const grossPnl = side === 'BUY' ? (exit - entry) * quantity : (entry - exit) * quantity;
     const pnl = grossPnl - charges;
     const tradeData = {
-      trade_date: document.getElementById('trade-date').value,
+      trade_date: tradeDateValue,
       symbol: document.getElementById('trade-symbol').value,
       option_type: document.getElementById('trade-option').value,
       trade_side: side,
