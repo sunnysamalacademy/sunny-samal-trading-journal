@@ -61,7 +61,7 @@ Deno.serve(async (req: Request) => {
       const url = `https://api.dhan.co/v2/trades/${fromDate}/${toDate}/${page}`;
       const response = await fetch(url, {
         method: "GET",
-        headers: { "Accept": "application/json", "access-token": accessToken },
+        headers: { "Accept": "application/json", "access-token": accessToken, "client-id": clientId },
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok) {
