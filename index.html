@@ -1056,10 +1056,10 @@ footer .foot b{color:#dce7d9!important}
         <div class="ss-backtest-grid">
           <div><label for="ss-bt-instrument">Instrument type</label><select id="ss-bt-instrument"><option value="INDEX">NIFTY Index</option><option value="OPTION">NIFTY Option (specific contract)</option></select></div>
           <div id="ss-bt-option-wrap" style="display:none"><label for="ss-bt-option-type">Option type in uploaded file</label><select id="ss-bt-option-type"><option value="CE">CALL (CE)</option><option value="PE">PUT (PE)</option></select></div>
-          <div><label for="ss-bt-timeframe">Backtest timeframe</label><select id="ss-bt-timeframe"><option value="1440">Daily (1 day)</option><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option></select></div>
-          <div><label for="ss-bt-strategy">Strategy</label><select id="ss-bt-strategy"><option value="sma">SMA Crossover</option><option value="ema">EMA Crossover</option></select></div>
-          <div><label for="ss-bt-fast">Fast average period</label><input id="ss-bt-fast" type="number" min="2" max="100" value="9"></div>
-          <div><label for="ss-bt-slow">Slow average period</label><input id="ss-bt-slow" type="number" min="3" max="300" value="21"></div>
+          <div><label for="ss-bt-timeframe">Backtest timeframe</label><select id="ss-bt-timeframe"><option value="5" selected>5 minutes</option><option value="1">1 minute</option><option value="15">15 minutes</option><option value="1440">Daily (1 day)</option></select></div>
+          <div><label for="ss-bt-strategy">Strategy</label><select id="ss-bt-strategy"><option value="ema_touch" selected>EMA 9/15 Angle + Touch (CALL/PUT)</option><option value="sma">SMA Crossover</option><option value="ema">EMA Crossover</option></select></div>
+          <div><label for="ss-bt-fast">Fast EMA period</label><input id="ss-bt-fast" type="number" min="2" max="100" value="9"></div>
+          <div><label for="ss-bt-slow">Slow EMA period</label><input id="ss-bt-slow" type="number" min="3" max="300" value="15"></div>
           <div><label for="ss-bt-stop">Stop loss (%)</label><input id="ss-bt-stop" type="number" min="0.1" max="50" step="0.1" value="1"></div>
           <div><label for="ss-bt-target">Target (%)</label><input id="ss-bt-target" type="number" min="0.1" max="100" step="0.1" value="2"></div>
           <div><label for="ss-bt-quantity">Quantity (units)</label><input id="ss-bt-quantity" type="number" min="1" step="1" value="1"></div>
@@ -3185,20 +3185,68 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     const fastP=Number(document.getElementById('ss-bt-fast').value),slowP=Number(document.getElementById('ss-bt-slow').value);
     const sl=Number(document.getElementById('ss-bt-stop').value)/100,tp=Number(document.getElementById('ss-bt-target').value)/100;
     const qty=Number(document.getElementById('ss-bt-quantity').value),charges=Number(document.getElementById('ss-bt-charges').value)||0;
-    const direction=document.getElementById('ss-bt-side').value,ema=document.getElementById('ss-bt-strategy').value==='ema';
-    if(!Number.isInteger(fastP)||!Number.isInteger(slowP)||fastP<2||slowP<=fastP)throw new Error('Slow average period must be greater than fast period. Check both periods.');
+    const direction=document.getElementById('ss-bt-side').value,strategy=document.getElementById('ss-bt-strategy').value,ema=strategy!=='sma';
+    if(!Number.isInteger(fastP)||!Number.isInteger(slowP)||fastP<2||slowP<=fastP)throw new Error('Slow EMA period must be greater than fast EMA period. Use 9 and 15.');
     if(!(sl>0&&tp>0&&sl<1&&tp<2&&qty>0&&Number.isInteger(qty)&&charges>=0))throw new Error('Enter valid stop loss, target, whole-number quantity and non-negative charges.');
     if(data.length<=slowP+2)throw new Error('Not enough candles for the selected slow average period.');
     const closes=data.map(c=>c.close),fast=average(closes,fastP,ema),slow=average(closes,slowP,ema);
     const trades=[];let position=null,pendingEntry=null,pendingExit=false;
     const finish=(index,price,reason)=>{
       const gross=(price-position.entry)*qty*(position.side==='LONG'?1:-1),net=gross-charges;
-      trades.push({entryTime:position.time,exitTime:data[index].time,side:position.side,entry:position.entry,exit:price,qty,gross,charges,net,reason});
+      trades.push({entryTime:position.time,exitTime:data[index].time,side:position.side,displaySide:position.displaySide||position.side,entry:position.entry,exit:price,qty,gross,charges,net,reason});
       position=null;
     };
+
+    // Custom rule: both EMAs must have a >=20 degree aligned slope.
+    // Angle is normalized by 14-period ATR over the last 5 completed candles,
+    // so the threshold is independent of the chart's visual zoom/price scale.
+    if(strategy==='ema_touch'){
+      const tr=data.map((c,i)=>i===0?c.high-c.low:Math.max(c.high-c.low,Math.abs(c.high-data[i-1].close),Math.abs(c.low-data[i-1].close)));
+      const atr=average(tr,14,false),lookback=5;
+      const angle=(series,i)=>{
+        if(i<lookback||series[i]==null||series[i-lookback]==null||!atr[i]||atr[i]<=0)return null;
+        return Math.atan(((series[i]-series[i-lookback])/atr[i])/lookback)*180/Math.PI;
+      };
+      for(let i=1;i<data.length;i++){
+        const c=data[i];
+        // A touch signal is confirmed on this candle and entered at the next candle open.
+        if(pendingEntry){
+          position={side:pendingEntry==='CALL'?'LONG':'SHORT',displaySide:pendingEntry,entry:c.open,time:c.time};
+          pendingEntry=null;
+        }
+        let exitedThisBar=false;
+        if(position){
+          const bullish=position.side==='LONG';
+          const stop=bullish?position.entry*(1-sl):position.entry*(1+sl);
+          const target=bullish?position.entry*(1+tp):position.entry*(1-tp);
+          let exit=null,reason='';
+          if(bullish){
+            if(c.open<=stop){exit=c.open;reason='Gap Stop Loss';}
+            else if(c.open>=target){exit=c.open;reason='Gap Target';}
+            else if(c.low<=stop){exit=stop;reason='Stop Loss';}
+            else if(c.high>=target){exit=target;reason='Target';}
+          }else{
+            if(c.open>=stop){exit=c.open;reason='Gap Stop Loss';}
+            else if(c.open<=target){exit=c.open;reason='Gap Target';}
+            else if(c.high>=stop){exit=stop;reason='Stop Loss';}
+            else if(c.low<=target){exit=target;reason='Target';}
+          }
+          if(exit!==null){finish(i,exit,reason);exitedThisBar=true;}
+        }
+        if(position||exitedThisBar||pendingEntry)continue;
+        const a9=angle(fast,i),a15=angle(slow,i);
+        if(a9===null||a15===null)continue;
+        const touch9=c.low<=fast[i]&&c.high>=fast[i];
+        const touch15=c.low<=slow[i]&&c.high>=slow[i];
+        if(a9>=20&&a15>=20&&touch9&&(direction==='BOTH'||direction==='LONG'))pendingEntry='CALL';
+        else if(a9<=-20&&a15<=-20&&touch15&&(direction==='BOTH'||direction==='SHORT'))pendingEntry='PUT';
+      }
+      if(position)finish(data.length-1,data[data.length-1].close,'End of data');
+      return trades;
+    }
+
     for(let i=1;i<data.length;i++){
       const c=data[i],prev=i-1;
-      // Signals confirmed at the prior candle close are executed at this candle's open.
       if(pendingExit&&position){finish(i,c.open,'Opposite Signal');pendingExit=false;}
       if(pendingEntry&&!position){position={side:pendingEntry,entry:c.open,time:c.time};pendingEntry=null;}
       let exitedThisBar=false;
@@ -3222,9 +3270,6 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       const currentValid=fast[i]!=null&&slow[i]!=null;
       if(!currentValid)continue;
       const previousValid=fast[prev]!=null&&slow[prev]!=null;
-      // If the uploaded sample begins while a moving-average trend is already active,
-      // enter that first observable trend at the next candle open instead of silently
-      // returning zero trades because the crossover happened before the file starts.
       if(!previousValid){
         if(!position&&!pendingEntry){
           if(fast[i]>slow[i]&&(direction==='BOTH'||direction==='LONG'))pendingEntry='LONG';
@@ -3241,7 +3286,6 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         else if(crossDown&&(direction==='BOTH'||direction==='SHORT'))pendingEntry='SHORT';
       }
     }
-    // Any open position is marked to the final candle close; unexecuted last-bar signals are ignored.
     if(position)finish(data.length-1,data[data.length-1].close,'End of data');
     return trades;
   }
@@ -3252,7 +3296,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     const pf=grossLoss?grossWin/grossLoss:(grossWin?'∞':'—');
     const metric=(label,value,cls='')=>'<div class="ss-bt-metric"><small>'+label+'</small><strong class="'+cls+'">'+value+'</strong></div>';
     const rows=trades.slice().reverse().map((t,i)=>'<tr><td>'+(trades.length-i)+'</td><td>'+esc(t.entryTime.toLocaleString('en-IN'))+'</td><td>'+esc(t.exitTime.toLocaleString('en-IN'))+'</td><td>'+t.side+'</td><td>'+t.entry.toFixed(2)+'</td><td>'+t.exit.toFixed(2)+'</td><td>'+t.qty+'</td><td class="'+(t.net>=0?'ss-bt-positive':'ss-bt-negative')+'">'+money(t.net)+'</td><td>'+esc(t.reason)+'</td></tr>').join('');
-    results.innerHTML='<h3>Backtest Results</h3><p class="ss-backtest-help">'+data.length+' candles tested • '+esc(data[0].time.toLocaleDateString('en-IN'))+' to '+esc(data[data.length-1].time.toLocaleDateString('en-IN'))+' • '+trades.length+' completed trades. Signals are confirmed at candle close and orders execute at the next candle open. If the sample starts with an already-active moving-average trend, the first available trend is entered at the next candle open. Results are simulated from uploaded OHLC data and selected rules.</p><div class="ss-bt-metrics">'+metric('Net P&L',money(net),net>=0?'ss-bt-positive':'ss-bt-negative')+metric('Total Trades',trades.length)+metric('Win Rate',winRate.toFixed(1)+'%')+metric('Profit Factor',pf)+metric('Max Drawdown',money(maxDD),'ss-bt-negative')+metric('Gross Profit',money(grossWin),'ss-bt-positive')+metric('Gross Loss',money(grossLoss),'ss-bt-negative')+metric('Wins / Losses',wins+' / '+losses)+'</div><div class="ss-bt-table-wrap"><table class="ss-bt-table"><thead><tr><th>#</th><th>Entry Time</th><th>Exit Time</th><th>Side</th><th>Entry</th><th>Exit</th><th>Qty</th><th>Net P&amp;L</th><th>Exit Reason</th></tr></thead><tbody>'+(rows||'<tr><td colspan="9">No trades generated for these settings.</td></tr>')+'</tbody></table></div>';
+    const ruleNote=document.getElementById('ss-bt-strategy').value==='ema_touch'?' EMA 9 and EMA 15 must both have an aligned angle of at least 20° (or at most -20°), measured over 5 candles and normalized by ATR(14). CALL: candle range touches EMA 9. PUT: candle range touches EMA 15. Entry is at the next candle open; only one trade can be open at a time, and a new signal is accepted only after the previous trade closes.':' Signals are confirmed at candle close and orders execute at the next candle open. If the sample starts with an already-active moving-average trend, the first available trend is entered at the next candle open.';\n    results.innerHTML='<h3>Backtest Results</h3><p class="ss-backtest-help">'+data.length+' candles tested • '+esc(data[0].time.toLocaleDateString('en-IN'))+' to '+esc(data[data.length-1].time.toLocaleDateString('en-IN'))+' • '+trades.length+' completed trades.'+ruleNote+' Results are simulated from uploaded OHLC data and selected rules.</p><div class="ss-bt-metrics">'+metric('Net P&L',money(net),net>=0?'ss-bt-positive':'ss-bt-negative')+metric('Total Trades',trades.length)+metric('Win Rate',winRate.toFixed(1)+'%')+metric('Profit Factor',pf)+metric('Max Drawdown',money(maxDD),'ss-bt-negative')+metric('Gross Profit',money(grossWin),'ss-bt-positive')+metric('Gross Loss',money(grossLoss),'ss-bt-negative')+metric('Wins / Losses',wins+' / '+losses)+'</div><div class="ss-bt-table-wrap"><table class="ss-bt-table"><thead><tr><th>#</th><th>Entry Time</th><th>Exit Time</th><th>Side</th><th>Entry</th><th>Exit</th><th>Qty</th><th>Net P&amp;L</th><th>Exit Reason</th></tr></thead><tbody>'+(rows||'<tr><td colspan="9">No trades generated for these settings.</td></tr>')+'</tbody></table></div>';
   }
   instrument.addEventListener('change',()=>{optionWrap.style.display=instrument.value==='OPTION'?'block':'none';});
   fileInput.addEventListener('change',async()=>{
@@ -3269,7 +3313,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   downloadButton.addEventListener('click',()=>{
     if(!completedTrades.length)return;
     const header=['Entry Time','Exit Time','Side','Entry Price','Exit Price','Quantity','Gross P&L','Charges','Net P&L','Exit Reason'];
-    const lines=[header,...completedTrades.map(t=>[t.entryTime.toISOString(),t.exitTime.toISOString(),t.side,t.entry,t.exit,t.qty,t.gross,t.charges,t.net,t.reason])].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
+    const lines=[header,...completedTrades.map(t=>[t.entryTime.toISOString(),t.exitTime.toISOString(),t.displaySide||t.side,t.entry,t.exit,t.qty,t.gross,t.charges,t.net,t.reason])].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
     const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='nifty-backtest-results.csv';a.click();URL.revokeObjectURL(url);
   });
 })();
