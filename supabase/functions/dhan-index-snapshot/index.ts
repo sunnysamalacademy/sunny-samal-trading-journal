@@ -50,8 +50,15 @@ Deno.serve(async (req: Request) => {
     });
     const payload = await response.json().catch(() => null);
     if (!response.ok) {
+      const safePayload = payload && typeof payload === "object"
+        ? Object.fromEntries(Object.entries(payload).filter(([key]) => !/token|secret|authorization|client.?id/i.test(key)))
+        : payload;
       const message = payload?.message || payload?.errorMessage || payload?.error || ("Dhan API HTTP " + response.status);
-      return json(response.status === 401 || response.status === 403 ? 401 : 502, { error: String(message) });
+      return json(502, {
+        error: String(message),
+        dhanHttpStatus: response.status,
+        dhanResponse: safePayload ?? null,
+      });
     }
     const group = payload?.data?.IDX_I || {};
     const prices: Record<string, number> = {};
