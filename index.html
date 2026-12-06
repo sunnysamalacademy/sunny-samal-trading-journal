@@ -468,6 +468,7 @@ body{background:#090a0c}
       <div class="ss-nav-label">PERFORMANCE</div>
       <a class="ss-nav" href="#ss-reports"><span>▥</span> Performance Reports</a>
       <a class="ss-nav" href="#ss-psychology"><span>🧠</span> Psychology Analytics</a>
+      <a class="ss-nav" href="#ss-psychology"><span>🧠</span> Psychology Analytics</a>
       <a class="ss-nav" href="#ss-chart"><span>⌁</span> Reports &amp; Charts</a>
       <button class="ss-nav" id="ss-calendar-toggle" type="button" style="width:100%;text-align:left;background:transparent;border:0;cursor:pointer;">
   <span>📅</span> Trading Calendar
@@ -716,6 +717,100 @@ async function loadDashboard(session) {
   }
 
   const allTrades = data || [];
+    // PSYCHOLOGY ANALYTICS
+  const psyTrades = allTrades;
+  const moneyPsy = value => '₹' + Number(value || 0).toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  const planYes = t => t.followed_plan === true ||
+    String(t.followed_plan).toLowerCase() === 'true' ||
+    String(t.followed_plan).toLowerCase() === 'yes';
+
+  const planNo = t => t.followed_plan === false ||
+    String(t.followed_plan).toLowerCase() === 'false' ||
+    String(t.followed_plan).toLowerCase() === 'no';
+
+  const mistakes = psyTrades.filter(t =>
+    t.mistake_type && String(t.mistake_type).trim()
+  );
+
+  const followed = psyTrades.filter(planYes);
+  const notFollowed = psyTrades.filter(planNo);
+
+  const mistakeCounts = {};
+  mistakes.forEach(t => {
+    const name = String(t.mistake_type).trim();
+    mistakeCounts[name] = (mistakeCounts[name] || 0) + 1;
+  });
+
+  const topMistake = Object.entries(mistakeCounts)
+    .sort((a, b) => b[1] - a[1])[0];
+
+  const planPnl = followed.reduce((sum, t) => sum + Number(t.pnl || 0), 0);
+  const noPlanPnl = notFollowed.reduce((sum, t) => sum + Number(t.pnl || 0), 0);
+
+  document.getElementById('psy-mistake-count').textContent = mistakes.length;
+  document.getElementById('psy-plan-count').textContent = followed.length;
+  document.getElementById('psy-plan-missed').textContent = notFollowed.length;
+  document.getElementById('psy-top-mistake').textContent = topMistake ? topMistake[0] : '—';
+  document.getElementById('psy-plan-pnl').textContent = moneyPsy(planPnl);
+  document.getElementById('psy-no-plan-pnl').textContent = moneyPsy(noPlanPnl);
+
+  // MOOD ANALYSIS
+  const moodGroups = {};
+
+  psyTrades.forEach(t => {
+    if (!t.mood_before) return;
+
+    const mood = String(t.mood_before);
+    if (!moodGroups[mood]) moodGroups[mood] = { count: 0, pnl: 0 };
+
+    moodGroups[mood].count++;
+    moodGroups[mood].pnl += Number(t.pnl || 0);
+  });
+
+  const moodList = Object.entries(moodGroups)
+    .map(([name, values]) => ({
+      name,
+      count: values.count,
+      pnl: values.pnl,
+      avg: values.pnl / values.count
+    }))
+    .sort((a, b) => b.avg - a.avg);
+
+  document.getElementById('psy-best-mood').textContent =
+    moodList.length ? moodList[0].name : '—';
+
+  document.getElementById('psy-worst-mood').textContent =
+    moodList.length ? moodList[moodList.length - 1].name : '—';
+
+  document.getElementById('psy-mood-breakdown').innerHTML =
+    moodList.length
+      ? moodList.map(m => `
+        <div style="display:flex;justify-content:space-between;gap:12px;padding:10px;border-bottom:1px solid #333">
+          <span>${m.name} (${m.count} trades)</span>
+          <strong style="color:${m.pnl >= 0 ? '#22c55e' : '#ef4444'}">${moneyPsy(m.pnl)}</strong>
+        </div>`).join('')
+      : 'No mood data recorded yet.';
+
+  // MISTAKE BREAKDOWN
+  document.getElementById('psy-mistake-breakdown').innerHTML =
+    Object.entries(mistakeCounts).length
+      ? Object.entries(mistakeCounts)
+          .sort((a, b) => b[1] - a[1])
+          .map(([name, count]) => `
+            <div style="display:flex;justify-content:space-between;gap:12px;padding:10px;border-bottom:1px solid #333">
+              <span>${name}</span>
+              <strong>${count} trades</strong>
+            </div>`).join('')
+      : 'No mistakes recorded yet.';
+
+  document.getElementById('psy-insight').textContent =
+    psyTrades.length
+      ? `You followed your trading plan in ${followed.length} out of ${psyTrades.length} trades. Keep reviewing your mistakes and emotions to improve discipline.`
+      : 'Add psychology details to your trades to see insights here.';
   // Calendar uses every saved trade, not only the 10 rows displayed in the table.
   window.ssCalendarTrades = allTrades;
   const fromDate = document.getElementById('filter-from').value;
@@ -1408,6 +1503,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     add: [addTrade],
     reports: [reports],
     charts: [charts],
+    psychology: [document.getElementById('ss-psychology')],
     calendar: [calendar]
   };
 
@@ -1417,13 +1513,14 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     add: ['Add New Trade', 'Record a trade with execution and psychology details.'],
     reports: ['Performance Reports', 'Review your trading statistics and performance insights.'],
     charts: ['Reports & Charts', 'Visualise your daily profit and loss performance.'],
+    psychology: ['Psychology Analytics', 'Understand your trading emotions and discipline.'],
     calendar: ['Trading Calendar', 'Review daily results and monthly trading activity.']
   };
 
   function showPage(page) {
     if (!pageContent[page]) page = 'dashboard';
 
-    [toolbar, stats, history, addTrade, reports, charts, calendar].forEach(section => {
+  [toolbar, stats, history, addTrade, reports, charts, calendar, document.getElementById('ss-psychology')].forEach(section => {
       if (section) section.classList.add('ss-page-view-hidden');
     });
 
