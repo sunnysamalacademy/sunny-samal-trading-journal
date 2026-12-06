@@ -817,31 +817,57 @@ tr.appendChild(moodAfterTd);
       editBtn.textContent = 'Edit';
       editBtn.type = 'button';
       editBtn.style.cssText = 'margin:4px;padding:7px 12px;border:0;border-radius:6px;background:#39d6a0;color:#10221b;cursor:pointer;';
-      editBtn.addEventListener('click', () => {
-        document.getElementById('trade-date').value = t.trade_date;
-        document.getElementById('trade-symbol').value = t.symbol;
-        document.getElementById('trade-option').value = t.option_type || 'CE';
-        document.getElementById('trade-side').value = t.trade_side || 'BUY';
-        document.getElementById('trade-entry').value = t.entry_price;
-        document.getElementById('trade-exit').value = t.exit_price;
-        document.getElementById('trade-quantity').value = t.quantity;
-        document.getElementById('trade-charges').value = t.charges;
-        document.getElementById('trade-strategy').value = t.strategy || '';
-        document.getElementById('trade-notes').value = t.notes || '';
-        document.getElementById('trade-mood-before').value = t.mood_before || '';
-document.getElementById('trade-mood-after').value = t.mood_after || '';
-document.getElementById('trade-mistake').value = t.mistake_type || '';
-document.getElementById('trade-followed-plan').value = String(t.followed_plan ?? true);
-        document.getElementById('add-trade-form').dataset.editId = t.id;
-        document.getElementById('ss-add-trade').scrollIntoView({ behavior: 'smooth' });
-        document.getElementById('trade-message').textContent = 'Editing trade. Make changes and save.';
+      editBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+
+        // Switch to the Add New Trade page first; the form is hidden on other pages.
+        const addTradeNav = document.querySelector('.ss-sidebar .ss-nav[href="#ss-add-trade"]');
+        if (addTradeNav) addTradeNav.click();
+
+        const setValue = (id, value) => {
+          const field = document.getElementById(id);
+          if (field) field.value = value ?? '';
+        };
+
+        setValue('trade-date', String(t.trade_date || '').slice(0, 10));
+        setValue('trade-symbol', t.symbol || 'NIFTY');
+        setValue('trade-option', t.option_type || 'CE');
+        setValue('trade-side', t.trade_side || 'BUY');
+        setValue('trade-entry', t.entry_price);
+        setValue('trade-exit', t.exit_price);
+        setValue('trade-quantity', t.quantity);
+        setValue('trade-charges', t.charges ?? 0);
+        setValue('trade-strategy', t.strategy || '');
+        setValue('trade-notes', t.notes || '');
+        setValue('trade-mood-before', t.mood_before || '');
+        setValue('trade-mood-after', t.mood_after || '');
+        setValue('trade-mistake', t.mistake_type || '');
+        setValue('trade-followed-plan', String(t.followed_plan ?? true));
+
+        const form = document.getElementById('add-trade-form');
+        if (form) form.dataset.editId = String(t.id);
+
+        const heading = document.querySelector('#ss-add-trade h2');
+        if (heading) heading.textContent = '✎ Edit Trade';
+
+        const submitButton = form && form.querySelector('button[type="submit"]');
+        if (submitButton) submitButton.textContent = 'Update Trade';
+
+        const message = document.getElementById('trade-message');
+        if (message) message.textContent = 'Editing this trade. Make your changes and click Update Trade.';
+
+        const addSection = document.getElementById('ss-add-trade');
+        if (addSection) addSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
 
       const deleteBtn = document.createElement('button');
       deleteBtn.textContent = 'Delete';
       deleteBtn.type = 'button';
       deleteBtn.style.cssText = 'margin:4px;padding:7px 12px;border:0;border-radius:6px;background:#ef6262;color:white;cursor:pointer;';
-      deleteBtn.addEventListener('click', async () => {
+      deleteBtn.addEventListener('click', async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
         if (!confirm('Are you sure you want to delete this trade?')) return;
         const { error: deleteError } = await db.from('trades').delete().eq('id', t.id).eq('user_id', session.user.id);
         if (deleteError) {
@@ -967,6 +993,10 @@ followed_plan: document.getElementById('trade-followed-plan').value === 'true'
     message.textContent = (editId ? 'Trade updated successfully! P&L: ₹' : 'Trade saved successfully! P&L: ₹') + pnl.toFixed(2);
     delete tradeForm.dataset.editId;
     tradeForm.reset();
+    const formHeading = document.querySelector('#ss-add-trade h2');
+    if (formHeading) formHeading.textContent = '＋ Add New Trade';
+    const submitButton = tradeForm.querySelector('button[type="submit"]');
+    if (submitButton) submitButton.textContent = 'Save Trade';
     document.getElementById('trade-date').value = new Date().toLocaleDateString('en-CA');
     document.getElementById('trade-charges').value = '0';
     const { data: { session } } = await db.auth.getSession();
