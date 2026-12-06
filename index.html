@@ -1412,7 +1412,8 @@ document.getElementById('export-trades-csv').addEventListener('click', () => {
   ];
   const escapeCsv = value => {
     let text = String(value ?? '');
-    if (/^[\\s]*[=+@\\-]/.test(text)) text = "'" + text;
+    const trimmed = text.trimStart();
+    if (!Number.isFinite(Number(text)) && /^[=+@\\-]/.test(trimmed)) text = "'" + text;
     return '"' + text.replace(/"/g, '""') + '"';
   };
   const rows = [
