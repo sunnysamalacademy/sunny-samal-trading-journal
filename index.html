@@ -754,6 +754,7 @@ let monthlyPnlChart = null;
 let dashboardPnlSparkline = null;
 let latestTradesForExport = [];
 let dhanMarketSocket = null;
+let dhanLastServerError = '';
 
 function setDhanFeedStatus(message, live) {
   const label = document.getElementById('ss-feed-status');
@@ -804,6 +805,7 @@ if (liveConnectButton) {
       try { dhanMarketSocket.close(); } catch (_) {}
       dhanMarketSocket = null;
     }
+    dhanLastServerError = '';
     setDhanFeedStatus('CONNECTING...', false);
     setDhanLiveMessage('CONNECTING: Checking Dhan credentials and fetching last available prices...', '#f0c674');
     liveConnectButton.disabled = true;
@@ -871,6 +873,7 @@ if (liveConnectButton) {
             else if (serverCode === 807) serverMessage = 'FAILED 807: Access Token expired. Generate a fresh 24-hour token.';
             else if (serverCode === 808) serverMessage = 'FAILED 808: Dhan Client ID is invalid. Check Client ID.';
             else if (serverCode === 809) serverMessage = 'FAILED 809: Dhan authentication failed. Check Client ID and Access Token.';
+            dhanLastServerError = serverMessage;
             setDhanFeedStatus('DHAN ERROR ' + serverCode, false);
             setDhanLiveMessage(serverMessage, '#ff7b86');
             return;
@@ -902,6 +905,12 @@ if (liveConnectButton) {
       else if (code === 809) message = 'INVALID ACCESS TOKEN (809)';
       else if (code === 1006) message = 'CONNECTION CLOSED - CHECK TOKEN / CLIENT ID';
       if (reason) message += ' - ' + reason.slice(0, 90);
+      if (dhanLastServerError) {
+        setDhanFeedStatus('DHAN SERVER REJECTED FEED', false);
+        setDhanLiveMessage(dhanLastServerError, '#ff7b86');
+        liveConnectButton.disabled = false;
+        return;
+      }
       setDhanFeedStatus(message, false);
       let help = 'FAILED: Dhan connection closed (' + code + ').';
       if (code === 805) help = 'FAILED: Too many Dhan feed connections. Close other sessions and retry.';
