@@ -1051,12 +1051,12 @@ footer .foot b{color:#dce7d9!important}
         <p class="ss-status">Your credentials are sent securely to the backend for this request only. They are not saved in this browser or journal database.</p>
       </section>
       <section id="ss-backtesting" class="ss-chart-panel ss-backtest-panel">
-        <div class="ss-section-title"><div><div class="ss-eyebrow">STRATEGY TESTER</div><h2>NIFTY Backtesting</h2><p>Test NIFTY Index or a specific NIFTY option contract using your own historical candle CSV.</p></div><span class="ss-panel-tag">CSV • LOCAL TEST</span></div>
+        <div class="ss-section-title"><div><div class="ss-eyebrow">STRATEGY TESTER</div><h2>NIFTY Backtesting</h2><p>Backtest NIFTY using daily index data or a specific NIFTY option contract using historical candle CSV.</p></div><span class="ss-panel-tag">CSV • LOCAL TEST</span></div>
         <div class="ss-backtest-warning"><b>Historical data required.</b> Upload a genuine OHLC candle CSV from a data source you are permitted to use. No live prices or sample results are generated. For options, upload the historical candles for the exact CE or PE contract you want to test.</div>
         <div class="ss-backtest-grid">
           <div><label for="ss-bt-instrument">Instrument type</label><select id="ss-bt-instrument"><option value="INDEX">NIFTY Index</option><option value="OPTION">NIFTY Option (specific contract)</option></select></div>
           <div id="ss-bt-option-wrap" style="display:none"><label for="ss-bt-option-type">Option type in uploaded file</label><select id="ss-bt-option-type"><option value="CE">CALL (CE)</option><option value="PE">PUT (PE)</option></select></div>
-          <div><label for="ss-bt-timeframe">Backtest timeframe</label><select id="ss-bt-timeframe"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option></select></div>
+          <div><label for="ss-bt-timeframe">Backtest timeframe</label><select id="ss-bt-timeframe"><option value="1440">Daily (1 day)</option><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option></select></div>
           <div><label for="ss-bt-strategy">Strategy</label><select id="ss-bt-strategy"><option value="sma">SMA Crossover</option><option value="ema">EMA Crossover</option></select></div>
           <div><label for="ss-bt-fast">Fast average period</label><input id="ss-bt-fast" type="number" min="2" max="100" value="9"></div>
           <div><label for="ss-bt-slow">Slow average period</label><input id="ss-bt-slow" type="number" min="3" max="300" value="21"></div>
@@ -1067,7 +1067,7 @@ footer .foot b{color:#dce7d9!important}
           <div><label for="ss-bt-charges">Estimated charges per completed trade (₹)</label><input id="ss-bt-charges" type="number" min="0" step="0.01" value="0"></div>
           <div><label for="ss-bt-file">Historical candle CSV</label><input id="ss-bt-file" type="file" accept=".csv,text/csv"></div>
         </div>
-        <p class="ss-backtest-help">Required CSV columns: timestamp (or date + time), open, high, low, close. Optional columns: volume, symbol, option_type, strike, expiry. Use a consistent single instrument/contract file. 1-minute data can be grouped into 5- or 15-minute candles; if the uploaded file is already 5/15-minute, select that same timeframe.</p>
+        <p class="ss-backtest-help">Required CSV columns: timestamp (or date + time), open, high, low, close. Daily index files with columns such as Index Name, Date, Open, High, Low, Close are supported — select Daily (1 day). Optional columns: volume, symbol, option_type, strike, expiry. Intraday 1-minute data can be grouped into 5- or 15-minute candles.</p>
         <div class="ss-backtest-actions"><button id="ss-bt-run" class="ss-primary" type="button" disabled>Run Backtest</button><button id="ss-bt-download" class="ss-tool-btn" type="button" disabled>Download Results CSV</button><button id="ss-bt-template" class="ss-tool-btn" type="button">Download CSV Template</button><span id="ss-bt-file-status" role="status">Choose a CSV file to begin.</span></div>
         <div id="ss-bt-preview" class="ss-backtest-preview"></div>
         <div id="ss-bt-results" class="ss-backtest-results" aria-live="polite"><p>Backtest results will appear here after a valid CSV is uploaded and tested.</p></div>
@@ -3135,7 +3135,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   if(templateButton)templateButton.addEventListener('click',()=>{const csv='timestamp,open,high,low,close,volume\r\n';const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='nifty-backtest-template.csv';a.click();URL.revokeObjectURL(url);});
   const num=v=>{const n=Number(String(v??'').replace(/,/g,'').trim());return Number.isFinite(n)?n:NaN};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function parseCSV(text){
+  function parseCandleDate(value){\n    const raw=String(value??'').trim();\n    const m=raw.match(/^(\\d{1,2})\\s+([A-Za-z]{3,})\\s+(\\d{4})$/);\n    if(m){const months={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};const month=months[m[2].slice(0,3).toLowerCase()];if(month!==undefined)return new Date(Number(m[3]),month,Number(m[1]));}\n    return new Date(raw);\n  }\n  function parseCSV(text){
     const rows=[];let row=[],cell='',quoted=false;
     for(let i=0;i<text.length;i++){const c=text[i],next=text[i+1];if(c==='"'&&quoted&&next==='"'){cell+='"';i++;}else if(c==='"'){quoted=!quoted;}else if(c===','&&!quoted){row.push(cell.trim());cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&next==='\n')i++;row.push(cell.trim());if(row.some(x=>x!==''))rows.push(row);row=[];cell='';}else cell+=c;}
     row.push(cell.trim());if(row.some(x=>x!==''))rows.push(row);if(rows.length<2)throw new Error('CSV must contain a header row and at least one candle.');
@@ -3148,7 +3148,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     const parsed=[];
     rows.forEach((r,n)=>{
       const stamp=(dateOnlyI>=0&&timeI>=0)?(r[dateOnlyI]+' '+r[timeI]):r[dateI];
-      const d=new Date(stamp);
+      const d=parseCandleDate(stamp);
       const o=num(r[oi]),h=num(r[hi]),l=num(r[li]),c=num(r[ci]);
       if(!Number.isFinite(d.getTime())||![o,h,l,c].every(Number.isFinite)||o<=0||h<=0||l<=0||c<=0||h<Math.max(o,c,l)||l>Math.min(o,c,h))return;
       parsed.push({time:d,open:o,high:h,low:l,close:c,volume:num(r[idx('volume','vol')])||0});
@@ -3158,7 +3158,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     return parsed;
   }
   function resample(data,minutes){
-    if(minutes===1)return data;
+    if(minutes===1||minutes===1440)return data;
     const groups=new Map();
     data.forEach(c=>{
       const d=c.time,mins=d.getHours()*60+d.getMinutes(),bucket=Math.floor(mins/minutes)*minutes;
