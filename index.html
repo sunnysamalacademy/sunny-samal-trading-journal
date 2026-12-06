@@ -810,33 +810,26 @@ if (liveConnectButton) {
     setDhanLiveMessage('CONNECTING: Checking Dhan credentials and fetching last available prices...', '#f0c674');
     liveConnectButton.disabled = true;
 
-    fetch('https://api.dhan.co/v2/marketfeed/ltp', {
-      method: 'POST',
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'access-token': accessToken,
-        'client-id': clientId
-      },
-      body: JSON.stringify({ IDX_I: [13, 25, 51] })
-    }).then(async response => {
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error((result && (result.message || result.errorMessage || result.error)) || ('HTTP ' + response.status));
-      const group = result && result.data && result.data.IDX_I;
-      let count = 0;
-      [[13,'ss-live-nifty'],[25,'ss-live-banknifty'],[51,'ss-live-sensex']].forEach(([id, elementId]) => {
-        const item = group && (group[String(id)] || group[id]);
-        const price = Number(item && (item.last_price || item.LTP || item.ltp));
-        if (Number.isFinite(price) && price > 0) {
-          renderDhanIndex(id, price);
-          count++;
-        }
-      });
-      if (count) setDhanLiveMessage('SUCCESS: ' + count + ' last available index price(s) loaded. Live feed connecting...', '#23c78b');
-      else setDhanLiveMessage('Quote API replied but returned no index prices. Live feed connecting...', '#f0c674');
-    }).catch(error => {
-      setDhanLiveMessage('PRICE SNAPSHOT FAILED: ' + (error.message || 'Check Dhan API access / browser connection.') + ' Live feed will still be tried.', '#ff7b86');
-    });
+    (async () => {
+      try {
+        const { data: { session } } = await db.auth.getSession();
+        if (!session) throw new Error('Please sign in again.');
+        const { data, error } = await db.functions.invoke('dhan-index-snapshot', {
+          body: { clientId, accessToken }
+        });
+        if (error) throw new Error(error.message || 'Could not contact the secure snapshot function.');
+        if (!data || !data.success) throw new Error(data?.error || 'Dhan price snapshot failed.');
+        const prices = data.prices || {};
+        [[13,'ss-live-nifty'],[25,'ss-live-banknifty'],[51,'ss-live-sensex']].forEach(([id, elementId]) => {
+          const price = Number(prices[String(id)]);
+          if (Number.isFinite(price) && price > 0) renderDhanIndex(id, price);
+        });
+        if (data.count) setDhanLiveMessage('SUCCESS: ' + data.count + ' last available index price(s) loaded. Live feed connecting...', '#23c78b');
+        else setDhanLiveMessage('Dhan snapshot connected, but no index prices were returned. Live feed connecting...', '#f0c674');
+      } catch (error) {
+        setDhanLiveMessage('PRICE SNAPSHOT FAILED: ' + (error.message || 'Secure snapshot request failed.') + ' Live feed will still be tried.', '#ff7b86');
+      }
+    })();
 
     const feedUrl = 'wss://api-feed.dhan.co?version=2&token=' +
       encodeURIComponent(accessToken) + '&clientId=' +
