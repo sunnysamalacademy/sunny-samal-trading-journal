@@ -1625,6 +1625,11 @@ if (dhanPreviewForm) {
         try {
           const { data: { session: currentSession } } = await db.auth.getSession();
           if (!currentSession) throw new Error('Please sign in again.');
+          const authTokenLength = (currentSession.access_token || '').length;
+          importResult.textContent = 'Login verified. Checking request size (' + authTokenLength + ' character token)...';
+          if (authTokenLength > 7000) {
+            throw new Error('Your Supabase login token is unusually large (' + authTokenLength + ' characters). Please log out, sign in again, and retry. Do not share your token.');
+          }
           const chunk = (items, size) => {
             const groups = [];
             for (let i = 0; i < items.length; i += size) groups.push(items.slice(i, i + size));
