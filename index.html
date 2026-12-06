@@ -1625,13 +1625,22 @@ if (dhanPreviewForm) {
         try {
           const { data: { session: currentSession } } = await db.auth.getSession();
           if (!currentSession) throw new Error('Please sign in again.');
-          const keys = selected.map(t => t.broker_trade_key);
-          const { data: existing, error: lookupError } = await db.from('trades')
-            .select('broker_trade_key')
-            .eq('user_id', currentSession.user.id)
-            .in('broker_trade_key', keys);
-          if (lookupError) throw lookupError;
-          const existingKeys = new Set((existing || []).map(t => t.broker_trade_key));
+          const chunk = (items, size) => {
+            const groups = [];
+            for (let i = 0; i < items.length; i += size) groups.push(items.slice(i, i + size));
+            return groups;
+          };
+          const existingKeys = new Set();
+          const keyGroups = chunk(selected.map(t => t.broker_trade_key), 20);
+          for (let i = 0; i < keyGroups.length; i++) {
+            importResult.textContent = 'Checking duplicates... ' + (i + 1) + '/' + keyGroups.length;
+            const { data: existing, error: lookupError } = await db.from('trades')
+              .select('broker_trade_key')
+              .eq('user_id', currentSession.user.id)
+              .in('broker_trade_key', keyGroups[i]);
+            if (lookupError) throw lookupError;
+            (existing || []).forEach(t => existingKeys.add(t.broker_trade_key));
+          }
           const fresh = selected.filter(t => !existingKeys.has(t.broker_trade_key))
             .map(({ display, ...trade }) => ({ user_id: currentSession.user.id, ...trade }));
           if (!fresh.length) {
@@ -1639,11 +1648,17 @@ if (dhanPreviewForm) {
             importResult.textContent = 'Already imported! All selected trades were duplicates. No new trades added.';
             return;
           }
-          const { error: insertError } = await db.from('trades').insert(fresh);
-          if (insertError) throw insertError;
+          const insertGroups = chunk(fresh, 10);
+          let importedCount = 0;
+          for (let i = 0; i < insertGroups.length; i++) {
+            importResult.textContent = 'Importing trades... Batch ' + (i + 1) + '/' + insertGroups.length;
+            const { error: insertError } = await db.from('trades').insert(insertGroups[i]);
+            if (insertError) throw insertError;
+            importedCount += insertGroups[i].length;
+          }
           importResult.style.color = '#35d49a';
-          importResult.textContent = '✓ SUCCESSFULLY IMPORTED ' + fresh.length + ' COMPLETE TRADE(S)! ' +
-            (selected.length-fresh.length ? (selected.length-fresh.length) + ' duplicate(s) skipped.' : '');
+          importResult.textContent = '✓ SUCCESSFULLY IMPORTED ' + importedCount + ' COMPLETE TRADE(S)! ' +
+            (selected.length-importedCount ? (selected.length-importedCount) + ' duplicate(s) skipped.' : '');
           try { await loadDashboard(currentSession); } catch (refreshError) {
             importResult.textContent += ' Dashboard refresh failed; please refresh the page.';
           }
