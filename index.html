@@ -3132,7 +3132,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   const templateButton=document.getElementById('ss-bt-template');
   if(!fileInput||!runButton||!results)return;
   let candles=[],completedTrades=[],sourceName='';
-  if(templateButton)templateButton.addEventListener('click',()=>{const csv='timestamp,open,high,low,close,volume\\r\\n';const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='nifty-backtest-template.csv';a.click();URL.revokeObjectURL(url);});
+  if(templateButton)templateButton.addEventListener('click',()=>{const csv='timestamp,open,high,low,close,volume\r\n';const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='nifty-backtest-template.csv';a.click();URL.revokeObjectURL(url);});
   const num=v=>{const n=Number(String(v??'').replace(/,/g,'').trim());return Number.isFinite(n)?n:NaN};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function parseCSV(text){
