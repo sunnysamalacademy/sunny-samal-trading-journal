@@ -638,7 +638,7 @@ async function loadDashboard(session) {
 
   const { data, error } = await db
     .from('trades')
-    .select('id,trade_date,symbol,option_type,trade_side,entry_price,exit_price,quantity,charges,pnl,strategy,notes')
+    .select('id,trade_date,symbol,option_type,trade_side,entry_price,exit_price,quantity,charges,pnl,strategy,notes,mood_before,mood_after,mistake_type,followed_plan')
     .order('trade_date', { ascending: false });
 
   if (error) {
@@ -744,7 +744,7 @@ async function loadDashboard(session) {
   if (!trades.length) {
     const tr = document.createElement('tr');
     const td = document.createElement('td');
-    td.colSpan = 8;
+    td.colSpan = 10;
     td.textContent = 'No trades added yet.';
     tr.appendChild(td);
     tbody.appendChild(tr);
@@ -854,7 +854,9 @@ document.getElementById('export-trades-csv').addEventListener('click', () => {
     ['Trade Date', 'trade_date'], ['Symbol', 'symbol'], ['Option Type', 'option_type'],
     ['Side', 'trade_side'], ['Entry Price', 'entry_price'], ['Exit Price', 'exit_price'],
     ['Quantity', 'quantity'], ['Charges', 'charges'], ['Net P&L', 'pnl'],
-    ['Strategy', 'strategy'], ['Notes', 'notes']
+    ['Strategy', 'strategy'], ['Notes', 'notes'],
+['Mood Before', 'mood_before'], ['Mood After', 'mood_after'],
+['Mistake Type', 'mistake_type'], ['Followed Plan', 'followed_plan']
   ];
   const escapeCsv = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
   const rows = [
