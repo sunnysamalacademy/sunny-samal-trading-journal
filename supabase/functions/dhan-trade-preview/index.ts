@@ -56,12 +56,12 @@ Deno.serve(async (req: Request) => {
 
   const allTrades: unknown[] = [];
   try {
-    // DhanHQ v2 trade-history endpoint. Page numbers start at 0.
+    // DhanHQ v2 trade-history endpoint. Page numbers start at 0; documented auth header is access-token.
     for (let page = 0; page < 10; page++) {
       const url = `https://api.dhan.co/v2/trades/${fromDate}/${toDate}/${page}`;
       const response = await fetch(url, {
         method: "GET",
-        headers: { "Accept": "application/json", "access-token": accessToken, "client-id": clientId },
+        headers: { "Accept": "application/json", "access-token": accessToken },
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok) {
