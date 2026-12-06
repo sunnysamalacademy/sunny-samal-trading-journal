@@ -817,7 +817,22 @@ if (liveConnectButton) {
         const { data, error } = await db.functions.invoke('dhan-index-snapshot', {
           body: { clientId, accessToken }
         });
-        if (error) throw new Error(error.message || 'Could not contact the secure snapshot function.');
+        if (error) {
+          let detail = error.message || 'Could not contact the secure snapshot function.';
+          try {
+            const response = error.context;
+            if (response && typeof response.clone === 'function') {
+              const raw = await response.clone().text();
+              if (raw) {
+                try {
+                  const parsed = JSON.parse(raw);
+                  detail = parsed.error || parsed.message || raw;
+                } catch { detail = raw; }
+              }
+            }
+          } catch {}
+          throw new Error(detail);
+        }
         if (!data || !data.success) throw new Error(data?.error || 'Dhan price snapshot failed.');
         const prices = data.prices || {};
         [[13,'ss-live-nifty'],[25,'ss-live-banknifty'],[51,'ss-live-sensex']].forEach(([id, elementId]) => {
