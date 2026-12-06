@@ -501,6 +501,7 @@ body{background:#090a0c}
     <input id="ss-live-access-token" type="password" autocomplete="off" placeholder="24-hour Access Token" aria-label="Dhan Access Token" style="width:230px;max-width:100%;padding:9px 10px;background:#0d0f12;border:1px solid #353a43;border-radius:7px;color:#fff;">
     <button id="ss-live-connect" type="button" style="padding:9px 14px;background:#159968;border:0;border-radius:7px;color:#fff;font-weight:700;cursor:pointer;">Connect Live</button>
     <button id="ss-live-disconnect" type="button" style="padding:9px 14px;background:#303640;border:0;border-radius:7px;color:#fff;cursor:pointer;">Disconnect</button>
+    <span id="ss-live-message" role="status" aria-live="polite" style="font-size:11px;color:#f0c674;min-width:220px;">Enter Dhan details and click Connect Live.</span>
     <span style="font-size:10px;color:#9aa3af;">Token is used for this browser session only; journal does not save it.</span>
   </div>
   <div class="ss-layout">
@@ -764,6 +765,14 @@ function setDhanFeedStatus(message, live) {
   }
 }
 
+function setDhanLiveMessage(message, color) {
+  const el = document.getElementById('ss-live-message');
+  if (el) {
+    el.textContent = message;
+    el.style.color = color || '#f0c674';
+  }
+}
+
 function renderDhanIndex(securityId, ltp) {
   const ids = { 13: 'ss-live-nifty', 25: 'ss-live-banknifty', 51: 'ss-live-sensex' };
   const element = document.getElementById(ids[securityId]);
@@ -796,7 +805,37 @@ if (liveConnectButton) {
       dhanMarketSocket = null;
     }
     setDhanFeedStatus('CONNECTING...', false);
+    setDhanLiveMessage('CONNECTING: Checking Dhan credentials and fetching last available prices...', '#f0c674');
     liveConnectButton.disabled = true;
+
+    fetch('https://api.dhan.co/v2/marketfeed/ltp', {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'access-token': accessToken,
+        'client-id': clientId
+      },
+      body: JSON.stringify({ IDX_I: [13, 25, 51] })
+    }).then(async response => {
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error((result && (result.message || result.errorMessage || result.error)) || ('HTTP ' + response.status));
+      const group = result && result.data && result.data.IDX_I;
+      let count = 0;
+      [[13,'ss-live-nifty'],[25,'ss-live-banknifty'],[51,'ss-live-sensex']].forEach(([id, elementId]) => {
+        const item = group && (group[String(id)] || group[id]);
+        const price = Number(item && (item.last_price || item.LTP || item.ltp));
+        if (Number.isFinite(price) && price > 0) {
+          renderDhanIndex(id, price);
+          count++;
+        }
+      });
+      if (count) setDhanLiveMessage('SUCCESS: ' + count + ' last available index price(s) loaded. Live feed connecting...', '#23c78b');
+      else setDhanLiveMessage('Quote API replied but returned no index prices. Live feed connecting...', '#f0c674');
+    }).catch(error => {
+      setDhanLiveMessage('PRICE SNAPSHOT FAILED: ' + (error.message || 'Check Dhan API access / browser connection.') + ' Live feed will still be tried.', '#ff7b86');
+    });
+
     const feedUrl = 'wss://api-feed.dhan.co?version=2&token=' +
       encodeURIComponent(accessToken) + '&clientId=' +
       encodeURIComponent(clientId) + '&authType=2';
@@ -814,19 +853,29 @@ if (liveConnectButton) {
           { ExchangeSegment: 'IDX_I', SecurityId: '51' }
         ]
       }));
-      setDhanFeedStatus('SOCKET OPEN - AUTH CHECK', false);
+      setDhanFeedStatus('CONNECTED - WAITING', false);
+      setDhanLiveMessage('WebSocket connected. Waiting for Dhan market packets...', '#f0c674');
       liveConnectButton.disabled = false;
     });
     socket.addEventListener('message', async event => {
       try {
         const packet = event.data instanceof Blob ? await event.data.arrayBuffer() : event.data;
-        if (packet instanceof ArrayBuffer) handleDhanMarketPacket(packet);
+        if (packet instanceof ArrayBuffer) {
+          const packetView = new DataView(packet);
+          const packetCode = packet.byteLength ? packetView.getUint8(0) : 0;
+          if (packetCode === 2 || packetCode === 4 || packetCode === 8) {
+            setDhanFeedStatus('LIVE CONNECTED', true);
+            setDhanLiveMessage('SUCCESS: Dhan live market data received.', '#23c78b');
+          }
+          handleDhanMarketPacket(packet);
+        }
       } catch (error) {
         console.error('Dhan market packet error:', error);
       }
     });
     socket.addEventListener('error', () => {
       setDhanFeedStatus('FEED ERROR', false);
+      setDhanLiveMessage('FAILED: WebSocket error. Check internet, Client ID and token.', '#ff7b86');
       liveConnectButton.disabled = false;
     });
     socket.addEventListener('close', event => {
@@ -842,6 +891,14 @@ if (liveConnectButton) {
       else if (code === 1006) message = 'CONNECTION CLOSED - CHECK TOKEN / CLIENT ID';
       if (reason) message += ' - ' + reason.slice(0, 90);
       setDhanFeedStatus(message, false);
+      let help = 'FAILED: Dhan connection closed (' + code + ').';
+      if (code === 805) help = 'FAILED: Too many Dhan feed connections. Close other sessions and retry.';
+      else if (code === 806) help = 'FAILED: Dhan Data API is not active on this account.';
+      else if (code === 807) help = 'FAILED: Access Token expired. Generate a fresh 24-hour token.';
+      else if (code === 808) help = 'FAILED: Client ID and Access Token do not match.';
+      else if (code === 809) help = 'FAILED: Invalid Access Token. Generate a new token.';
+      else if (code === 1006) help = 'FAILED: Connection ended unexpectedly. Verify token and Client ID; try again.';
+      setDhanLiveMessage(help, '#ff7b86');
       liveConnectButton.disabled = false;
     });
   });
@@ -855,6 +912,7 @@ if (liveDisconnectButton) {
     }
     document.getElementById('ss-live-access-token').value = '';
     setDhanFeedStatus('FEED OFF', false);
+    setDhanLiveMessage('Disconnected. Enter details to connect again.', '#f0c674');
   });
 }
 
