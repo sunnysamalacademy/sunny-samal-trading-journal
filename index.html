@@ -1420,7 +1420,7 @@ function buildDhanMatchedTrades(executions) {
   const books = new Map();
   const matched = [];
   const unmatched = [];
-  const fingerprint = t => [t.stamp,t.symbol,t.side,t.quantity,t.price].join('|');
+  const fingerprint = t => [t.stamp,t.symbol,t.side,t.quantity,t.price,t.index].join('|');
 
   clean.forEach(fill => {
     const bookKey = fill.date + '|' + fill.symbol;
@@ -1525,7 +1525,7 @@ if (dhanPreviewForm) {
       const imports = paired.matched;
       status.textContent = (data.count || (data.trades || []).length) + ' executions found. ' +
         imports.length + ' complete trades matched; ' + paired.unmatched.length +
-        ' unmatched execution(s). Review and select trades to import.';
+        ' unmatched execution(s). P&L is before brokerage/taxes because charges are not included in this Dhan execution data. Review and select trades to import.';
 
       const heading = document.createElement('h3');
       heading.textContent = 'Complete matched trades';
@@ -1535,7 +1535,7 @@ if (dhanPreviewForm) {
       const table = document.createElement('table');
       table.className = 'dash-table';
       const head = document.createElement('thead');
-      head.innerHTML = '<tr><th>IMPORT</th><th>DATE</th><th>SYMBOL</th><th>POSITION</th><th>QTY</th><th>ENTRY</th><th>EXIT</th><th>NET P&L</th></tr>';
+      head.innerHTML = '<tr><th>IMPORT</th><th>DATE</th><th>SYMBOL</th><th>POSITION</th><th>QTY</th><th>ENTRY</th><th>EXIT</th><th>P&L BEFORE CHARGES</th></tr>';
       table.appendChild(head);
       const body = document.createElement('tbody');
 
