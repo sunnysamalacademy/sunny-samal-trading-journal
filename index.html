@@ -497,6 +497,50 @@ body{background:#090a0c}
           <div><label>Charges (₹)</label><input type="number" id="trade-charges" min="0" step="0.01" value="0"></div>
           <div><label>Strategy</label><input type="text" id="trade-strategy" placeholder="e.g. Scalping"></div>
           <div><label>Notes</label><input type="text" id="trade-notes" placeholder="Trade notes"></div>
+          <div>
+  <label>🧠 Mood Before Trade</label>
+  <select id="trade-mood-before">
+    <option value="">Select Mood</option>
+    <option value="Confident">Confident</option>
+    <option value="Fear">Fear</option>
+    <option value="Greed">Greed</option>
+    <option value="Angry">Angry</option>
+    <option value="Neutral">Neutral</option>
+  </select>
+</div>
+
+<div>
+  <label>💭 Mood After Trade</label>
+  <select id="trade-mood-after">
+    <option value="">Select Mood</option>
+    <option value="Happy">Happy</option>
+    <option value="Satisfied">Satisfied</option>
+    <option value="Regret">Regret</option>
+    <option value="Frustrated">Frustrated</option>
+    <option value="Neutral">Neutral</option>
+  </select>
+</div>
+
+<div>
+  <label>⚠️ Mistake Type</label>
+  <select id="trade-mistake">
+    <option value="">No Mistake</option>
+    <option value="Overtrading">Overtrading</option>
+    <option value="Early Exit">Early Exit</option>
+    <option value="Late Entry">Late Entry</option>
+    <option value="No Stop Loss">No Stop Loss</option>
+    <option value="Revenge Trading">Revenge Trading</option>
+    <option value="Other">Other</option>
+  </select>
+</div>
+
+<div>
+  <label>✅ Followed Trading Plan?</label>
+  <select id="trade-followed-plan">
+    <option value="true">Yes</option>
+    <option value="false">No</option>
+  </select>
+</div>
         </div><button type="submit" class="ss-primary">Save Trade</button><p id="trade-message" class="ss-status"></p></form>
       </section>
 
