@@ -1532,30 +1532,60 @@ if (dhanPreviewForm) {
       heading.style.margin = '18px 0 8px';
       results.appendChild(heading);
 
+      const selectionBar = document.createElement('div');
+      selectionBar.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px';
+      const selectAllButton = document.createElement('button');
+      selectAllButton.type = 'button';
+      selectAllButton.className = 'ss-tool-btn';
+      selectAllButton.textContent = 'Select All';
+      const removeAllButton = document.createElement('button');
+      removeAllButton.type = 'button';
+      removeAllButton.className = 'ss-tool-btn';
+      removeAllButton.textContent = 'Remove All';
+      const selectedCount = document.createElement('span');
+      selectedCount.style.cssText = 'font-size:11px;color:#8b95a3;margin-left:4px';
+      const updateSelectedCount = () => {
+        const boxes = Array.from(results.querySelectorAll('input[data-dhan-index]'));
+        selectedCount.textContent = boxes.filter(box => box.checked).length + ' / ' + boxes.length + ' selected';
+      };
+      selectAllButton.addEventListener('click', () => {
+        results.querySelectorAll('input[data-dhan-index]').forEach(box => { box.checked = true; });
+        updateSelectedCount();
+      });
+      removeAllButton.addEventListener('click', () => {
+        results.querySelectorAll('input[data-dhan-index]').forEach(box => { box.checked = false; });
+        updateSelectedCount();
+      });
+      selectionBar.append(selectAllButton, removeAllButton, selectedCount);
+      results.appendChild(selectionBar);
+
       const table = document.createElement('table');
       table.className = 'dash-table';
       const head = document.createElement('thead');
-      head.innerHTML = '<tr><th>IMPORT</th><th>DATE</th><th>SYMBOL</th><th>POSITION</th><th>QTY</th><th>ENTRY</th><th>EXIT</th><th>P&L BEFORE CHARGES</th></tr>';
+      head.innerHTML = '<tr><th>DATE</th><th>SYMBOL</th><th>POSITION</th><th>QTY</th><th>ENTRY</th><th>EXIT</th><th>P&L BEFORE CHARGES</th><th>SELECT</th></tr>';
       table.appendChild(head);
       const body = document.createElement('tbody');
 
       imports.forEach((trade, index) => {
         const row = document.createElement('tr');
-        const checkCell = document.createElement('td');
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.checked = true;
-        checkbox.dataset.dhanIndex = String(index);
-        checkCell.appendChild(checkbox);
-        row.appendChild(checkCell);
         const d = trade.display;
         [d.date,d.symbol,d.side,d.qty,d.entry.toFixed(2),d.exit.toFixed(2),'₹'+d.pnl.toFixed(2)].forEach(value => {
           const cell = document.createElement('td');
           cell.textContent = String(value);
           row.appendChild(cell);
         });
+        const checkCell = document.createElement('td');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = true;
+        checkbox.style.cssText = 'width:14px;height:14px;cursor:pointer;margin:0';
+        checkbox.dataset.dhanIndex = String(index);
+        checkbox.addEventListener('change', updateSelectedCount);
+        checkCell.appendChild(checkbox);
+        row.appendChild(checkCell);
         body.appendChild(row);
       });
+      updateSelectedCount();
 
       if (!imports.length) {
         const row = document.createElement('tr');
