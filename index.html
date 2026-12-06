@@ -523,7 +523,7 @@ body{background:#090a0c}
       </div>
 
       <div class="ss-stats">
-        <article class="ss-stat"><div class="ss-stat-label">NET P&amp;L</div><strong class="ss-green" id="dash-total">₹0.00</strong><div class="ss-stat-foot"><span>All recorded trades</span><span class="ss-spark">⌁⌁⌁⌁⌁</span></div></article>
+        <article class="ss-stat"><div class="ss-stat-label">NET P&amp;L</div><strong class="ss-green" id="dash-total">₹0.00</strong><div class="ss-stat-foot"><span>All recorded trades</span><canvas id="dash-pnl-sparkline" width="112" height="34" aria-label="Net P&L trend" style="width:112px;height:34px;display:block"></canvas></div></article>
         <article class="ss-stat"><div class="ss-stat-label">TODAY'S P&amp;L</div><strong id="dash-today">₹0.00</strong><div class="ss-stat-foot"><span>Current trading day</span><span class="ss-spark">⌁⌁⌁⌁</span></div></article>
         <article class="ss-stat"><div class="ss-stat-label">TOTAL TRADES</div><strong id="dash-count">0</strong><div class="ss-stat-foot"><span>Trades recorded</span><span class="ss-stat-icon">▤</span></div></article>
         <article class="ss-stat"><div class="ss-stat-label">WIN RATE</div><strong id="dash-winrate">0%</strong><div class="ss-win-track"><i></i></div><div class="ss-stat-foot"><span>Winning trades</span><span id="dash-month" class="ss-hidden-metric">₹0.00</span></div></article>
@@ -720,6 +720,7 @@ const footer = document.querySelector('footer');
 const authMessage = document.getElementById('auth-message');
 let pnlChart = null;
 let monthlyPnlChart = null;
+let dashboardPnlSparkline = null;
 let latestTradesForExport = [];
 
 function money(value) {
@@ -1079,6 +1080,24 @@ if (worstMoodElement) {
   });
   const chartDates = Object.keys(dailyPnl).sort();
   const chartValues = chartDates.map(date => dailyPnl[date]);
+  // Compact cumulative P&L trend inside the dashboard Net P&L card.
+  const sparkCanvas = document.getElementById('dash-pnl-sparkline');
+  if (sparkCanvas && window.Chart) {
+    if (dashboardPnlSparkline) dashboardPnlSparkline.destroy();
+    let runningPnl = 0;
+    const cumulativePnl = chartValues.map(value => { runningPnl += Number(value || 0); return Number(runningPnl.toFixed(2)); });
+    const sparkValues = cumulativePnl.length ? [0, ...cumulativePnl] : [0, 0];
+    const sparkColor = runningPnl >= 0 ? '#39d6a0' : '#ef6262';
+    dashboardPnlSparkline = new window.Chart(sparkCanvas, {
+      type: 'line',
+      data: { labels: sparkValues.map((_, index) => index), datasets: [{ data: sparkValues, borderColor: sparkColor, backgroundColor: sparkColor + '22', borderWidth: 2, pointRadius: 0, pointHoverRadius: 0, tension: 0.35, fill: true }] },
+      options: { responsive: false, animation: false, plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        elements: { line: { capBezierPoints: true } },
+        scales: { x: { display: false }, y: { display: false, grace: '15%' } },
+        layout: { padding: { left: 2, right: 2, top: 3, bottom: 3 } }
+      }
+    });
+  }
   const chartCanvas = document.getElementById('pnl-chart');
 
   if (chartCanvas && window.Chart) {
