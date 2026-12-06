@@ -1629,6 +1629,7 @@ if (dhanPreviewForm) {
         }
         importButton.disabled = true;
         importResult.textContent = 'Importing selected trades... Please wait.';
+        let importStage = 'checking login';
         try {
           const { data: { session: currentSession } } = await db.auth.getSession();
           if (!currentSession) throw new Error('Please sign in again.');
@@ -1642,6 +1643,7 @@ if (dhanPreviewForm) {
             for (let i = 0; i < items.length; i += size) groups.push(items.slice(i, i + size));
             return groups;
           };
+          importStage = 'checking for duplicate trades in Supabase';
           const existingKeys = new Set();
           const keyGroups = chunk(selected.map(t => t.broker_trade_key), 20);
           for (let i = 0; i < keyGroups.length; i++) {
@@ -1660,6 +1662,7 @@ if (dhanPreviewForm) {
             importResult.textContent = 'Already imported! All selected trades were duplicates. No new trades added.';
             return;
           }
+          importStage = 'saving new trades to Supabase';
           const insertGroups = chunk(fresh, 10);
           let importedCount = 0;
           for (let i = 0; i < insertGroups.length; i++) {
@@ -1671,12 +1674,13 @@ if (dhanPreviewForm) {
           importResult.style.color = '#35d49a';
           importResult.textContent = '✓ SUCCESSFULLY IMPORTED ' + importedCount + ' COMPLETE TRADE(S)! ' +
             (selected.length-importedCount ? (selected.length-importedCount) + ' duplicate(s) skipped.' : '');
+          importStage = 'refreshing the dashboard';
           try { await loadDashboard(currentSession); } catch (refreshError) {
             importResult.textContent += ' Dashboard refresh failed; please refresh the page.';
           }
         } catch (importError) {
           importResult.style.color = '#ff8585';
-          importResult.textContent = 'IMPORT FAILED: ' + (importError.message || 'Please try again.');
+          importResult.textContent = 'IMPORT FAILED WHILE ' + importStage.toUpperCase() + ': ' + (importError.message || 'Please try again.');
         } finally {
           importButton.disabled = false;
         }
