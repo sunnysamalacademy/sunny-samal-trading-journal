@@ -459,7 +459,112 @@ body{background:#090a0c}
   #trading-dashboard #ss-reports .ss-report-insight b { color: #087c55 !important; }
 }
 </style>
-</head>
+<style>
+/* ===== DESIGN 5: SUNNY SAMAL PREMIUM DASHBOARD ===== */
+#trading-dashboard.ss-app{background:#050d1a;color:#eaf2ff}
+#trading-dashboard .ss-marketbar{height:76px;background:#071426;border-bottom:1px solid #1c304b;padding:0 26px}
+#trading-dashboard .ss-brand-mini{min-width:215px;color:#fff;font-size:14px}
+#trading-dashboard .ss-mark{color:#19d69b;font-size:25px}
+#trading-dashboard .ss-brand-mini small{color:#18d69a;font-size:9px}
+#trading-dashboard .ss-market-ticker{gap:12px}
+#trading-dashboard .ss-market-ticker span{background:#0d1c31;border:1px solid #203854;border-radius:10px;padding:10px 14px;color:#a9bbd2;font-size:11px}
+#trading-dashboard .ss-market-ticker b{color:#f0f6ff;font-size:13px}
+#trading-dashboard .ss-market-right{color:#19d69b;font-size:10px;font-weight:800}
+#trading-dashboard .ss-market-date{color:#91a6c0}
+#trading-dashboard .ss-layout{grid-template-columns:220px minmax(0,1fr);background:radial-gradient(ellipse at 65% 0%,#10213a 0%,#050d1a 54%)}
+#trading-dashboard .ss-sidebar{background:#071426;border-color:#1c304b;padding:20px 13px}
+#trading-dashboard .ss-side-brand{border-color:#1c304b}
+#trading-dashboard .ss-logo-icon{background:linear-gradient(135deg,#16d69a,#087cbe);color:#041421;border-radius:10px}
+#trading-dashboard .ss-side-brand b{font-size:13px}
+#trading-dashboard .ss-side-brand small{color:#18d69a}
+#trading-dashboard .ss-sidebar .ss-nav{border-radius:9px;padding:12px 11px;color:#a9bbd2}
+#trading-dashboard .ss-sidebar .ss-nav:hover,#trading-dashboard .ss-sidebar .ss-nav.active{background:linear-gradient(90deg,#0757bd,#123a76);border-color:#2468ca;color:#fff}
+#trading-dashboard .ss-sidebar .ss-nav.active span{color:#fff}
+#trading-dashboard .ss-nav-label{color:#66809f}
+#trading-dashboard .ss-account{border-top:1px solid #1c304b;margin-top:16px;padding-top:17px}
+#trading-dashboard .ss-avatar{background:#0877df;color:white}
+#trading-dashboard .ss-content{max-width:1800px;padding:25px 28px 30px}
+#trading-dashboard .ss-page-head{margin:3px 0 18px}
+#trading-dashboard .ss-page-head h1{font-size:27px;color:#f5f8ff}
+#trading-dashboard .ss-page-head p{color:#8da5c2}
+#trading-dashboard .ss-eyebrow{color:#20d7a0}
+#trading-dashboard .ss-primary{background:linear-gradient(135deg,#0878f9,#0754c7);border:1px solid #258bff;border-radius:9px;padding:11px 17px}
+#trading-dashboard .ss-toolbar{border-color:#1c304b;margin-bottom:13px}
+#trading-dashboard .ss-view-tabs a{color:#91a8c4}
+#trading-dashboard .ss-view-tabs a.selected{background:#0c70e9;color:white}
+#trading-dashboard .ss-period,#trading-dashboard .ss-tool-btn{background:#0d1c31;border-color:#203854;color:#b8c9de;border-radius:8px}
+#trading-dashboard .ss-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin:17px 0 15px}
+#trading-dashboard .ss-stat{min-width:0;min-height:135px;background:linear-gradient(145deg,#0d2136,#0b1728);border:1px solid #1d3b5a;border-radius:13px;padding:17px;box-shadow:0 12px 28px #0003;position:relative;overflow:hidden}
+#trading-dashboard .ss-stat:nth-child(1){background:linear-gradient(145deg,#063d32,#092337);border-color:#087f68}
+#trading-dashboard .ss-stat:nth-child(2){background:linear-gradient(145deg,#0a2c51,#0b1c35);border-color:#145b99}
+#trading-dashboard .ss-stat:nth-child(3){background:linear-gradient(145deg,#242052,#141b39);border-color:#5544a4}
+#trading-dashboard .ss-stat:nth-child(4){background:linear-gradient(145deg,#342817,#1c1c25);border-color:#7d5724}
+#trading-dashboard .ss-stat:nth-child(5){background:linear-gradient(145deg,#103a36,#0b2030);border-color:#177e70}
+#trading-dashboard .ss-stat-label{color:#a8bbd2;font-size:10px;letter-spacing:.8px}
+#trading-dashboard .ss-stat strong{display:block;font-size:clamp(17px,1.55vw,24px);font-weight:800;color:#f4f8ff;overflow-wrap:anywhere;margin:10px 0}
+#trading-dashboard .ss-stat:nth-child(1) strong,#trading-dashboard .ss-stat:nth-child(2) strong,#trading-dashboard .ss-stat:nth-child(3) strong{color:#1ee0a3}
+#trading-dashboard .ss-stat-foot{color:#8ea7c3;font-size:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#trading-dashboard .ss-stat-foot canvas{width:90px!important;height:28px!important}
+#trading-dashboard .ss-win-track{background:#23364e;height:5px;border-radius:9px;margin:9px 0}
+#trading-dashboard .ss-win-track i{background:linear-gradient(90deg,#16d69a,#087cf2);height:100%;border-radius:9px;display:block;width:0}
+#trading-dashboard .ss-home-analytics{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.9fr);gap:14px;margin:14px 0}
+#trading-dashboard .ss-home-panel{background:linear-gradient(145deg,#0c1b2d,#0a1524);border:1px solid #203b5b;border-radius:14px;padding:18px;min-width:0;box-shadow:0 12px 30px #0003}
+#trading-dashboard .ss-home-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+#trading-dashboard .ss-home-panel-head>div{display:flex;align-items:center;gap:11px}
+#trading-dashboard .ss-home-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#0c3760;color:#42b5ff;font-size:20px}
+#trading-dashboard .ss-home-panel h2{margin:0;color:#f1f6ff;font-size:16px}
+#trading-dashboard .ss-home-panel p{margin:3px 0 0;color:#819ab8;font-size:10px}
+#trading-dashboard .ss-home-live-label{color:#21d7a0;font-size:9px;font-weight:800;letter-spacing:.7px;white-space:nowrap}
+#trading-dashboard .ss-home-live-label i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#1bd69b;margin-right:5px}
+#trading-dashboard .ss-home-chart-wrap{height:260px;position:relative}
+#trading-dashboard .ss-home-chart-wrap canvas{width:100%!important;height:100%!important}
+#trading-dashboard .ss-home-market-row{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:15px 2px;border-bottom:1px solid #1c304b}
+#trading-dashboard .ss-home-market-row span{color:#b9c9dc;font-size:11px}
+#trading-dashboard .ss-home-market-row strong{color:#f1f6ff;font-size:14px}
+#trading-dashboard .ss-home-market-row small{grid-column:1/-1;color:#18d69a;font-size:9px}
+#trading-dashboard .ss-home-market-note{color:#718ba8;font-size:9px;line-height:1.5;margin-top:13px}
+#trading-dashboard .ss-home-performance{display:grid;grid-template-columns:minmax(270px,.65fr);margin:14px 0}
+#trading-dashboard .ss-home-win-content{display:flex;align-items:center;gap:22px;padding:7px 4px}
+#trading-dashboard .ss-home-donut{width:132px;height:132px;flex:0 0 132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#13d49b 0deg,#13d49b 0deg,#f04459 0deg 360deg);position:relative}
+#trading-dashboard .ss-home-donut:before{content:"";position:absolute;inset:11px;background:#0b1728;border-radius:50%}
+#trading-dashboard .ss-home-donut>div{position:relative;text-align:center}
+#trading-dashboard .ss-home-donut strong{display:block;color:#f4f8ff;font-size:22px}
+#trading-dashboard .ss-home-donut small{color:#8da5c2;font-size:10px}
+#trading-dashboard .ss-home-win-legend{flex:1}
+#trading-dashboard .ss-home-win-legend p{display:flex;align-items:center;gap:8px;color:#b8c9de;font-size:11px;margin:11px 0}
+#trading-dashboard .ss-home-win-legend b{margin-left:auto;color:#f1f6ff}
+#trading-dashboard .ss-dot-win,#trading-dashboard .ss-dot-loss{width:8px;height:8px;border-radius:50%;background:#16d69a;display:inline-block}
+#trading-dashboard .ss-dot-loss{background:#f04459}
+#trading-dashboard .ss-home-win-total{border-top:1px solid #1c304b;padding-top:12px}
+#trading-dashboard #ss-history.ss-table-panel{background:linear-gradient(145deg,#0c1b2d,#0a1524);border:1px solid #203b5b;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 12px 30px #0003}
+#trading-dashboard #ss-history .ss-table-heading h2{color:#f2f7ff;font-size:16px}
+#trading-dashboard #ss-history .ss-table-heading p{color:#819ab8}
+#trading-dashboard #ss-history .ss-date-filters{background:#091729;border-color:#203b5b}
+#trading-dashboard #ss-history .dash-table th{background:#0c2037;color:#91a9c5;border-color:#203b5b}
+#trading-dashboard #ss-history .dash-table td{color:#dce8f7;border-color:#1a304a}
+#trading-dashboard #ss-history .dash-table tr:hover td{background:#102944}
+#trading-dashboard .ss-form-panel,#trading-dashboard .ss-chart-panel{background:#0c1b2d;border-color:#203b5b;color:#eaf2ff}
+#trading-dashboard .ss-form-panel h2,#trading-dashboard .ss-chart-panel h2{color:#f3f7ff}
+#trading-dashboard .ss-footer-note{color:#7189a6;border-color:#1c304b}
+@media(max-width:1250px){#trading-dashboard .ss-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){#trading-dashboard .ss-home-analytics{grid-template-columns:1fr}#trading-dashboard .ss-home-performance{grid-template-columns:1fr}}
+@media(max-width:760px){
+#trading-dashboard .ss-marketbar{height:auto;min-height:65px;flex-wrap:wrap;padding:10px 14px;gap:8px}
+#trading-dashboard .ss-brand-mini{min-width:0}
+#trading-dashboard .ss-market-ticker{order:3;width:100%;justify-content:space-between;gap:5px}
+#trading-dashboard .ss-market-ticker span{padding:7px 8px;font-size:9px}
+#trading-dashboard .ss-market-ticker b{display:block;margin:3px 0 0;font-size:10px}
+#trading-dashboard .ss-layout{grid-template-columns:1fr}
+#trading-dashboard .ss-sidebar{height:auto;min-height:0;position:static;padding:12px}
+#trading-dashboard .ss-content{padding:16px 12px 24px}
+#trading-dashboard .ss-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#trading-dashboard .ss-stat{min-height:115px;padding:12px}
+#trading-dashboard .ss-stat strong{font-size:17px}
+#trading-dashboard .ss-home-chart-wrap{height:220px}
+#trading-dashboard .ss-home-win-content{gap:14px}
+}
+@media(max-width:420px){#trading-dashboard .ss-stats{grid-template-columns:1fr 1fr}#trading-dashboard .ss-home-win-content{flex-wrap:wrap}}
+</style></head>
 <body>
 <header><div class="wrap nav"><a class="logo" href="#">SUNNY <b>SAMAL</b></a><nav class="links"><a href="#features">Features</a><a href="#workflow">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav><a class="btn" href="#access">Login / Sign up</a></div></header>
 
@@ -539,10 +644,20 @@ body{background:#090a0c}
       <div class="ss-stats">
         <article class="ss-stat"><div class="ss-stat-label">NET P&amp;L</div><strong id="dash-total">₹0.00</strong><div class="ss-stat-foot"><span>All recorded trades</span><canvas id="dash-pnl-sparkline" width="150" height="42" aria-label="Animated Net P&L trend" style="width:150px;height:42px;display:block"></canvas></div></article>
         <article class="ss-stat"><div class="ss-stat-label">TODAY'S P&amp;L</div><strong id="dash-today">₹0.00</strong><div class="ss-stat-foot"><span>Current trading day</span><span class="ss-spark">⌁⌁⌁⌁</span></div></article>
+        <article class="ss-stat"><div class="ss-stat-label">MONTHLY P&amp;L</div><strong id="dash-month-display">₹0.00</strong><div class="ss-stat-foot"><span>This month</span><span class="ss-stat-icon">▦</span></div></article>
         <article class="ss-stat"><div class="ss-stat-label">TOTAL TRADES</div><strong id="dash-count">0</strong><div class="ss-stat-foot"><span>Trades recorded</span><span class="ss-stat-icon">▤</span></div></article>
         <article class="ss-stat"><div class="ss-stat-label">WIN RATE</div><strong id="dash-winrate">0%</strong><div class="ss-win-track"><i></i></div><div class="ss-stat-foot"><span>Winning trades</span><span id="dash-month" class="ss-hidden-metric">₹0.00</span></div></article>
       </div>
-
+      <section class="ss-home-analytics" id="ss-home-analytics">
+        <article class="ss-home-panel ss-home-equity"><div class="ss-home-panel-head"><div><span class="ss-home-icon">↗</span><div><h2>P&amp;L Overview</h2><p>Your cumulative net P&amp;L from saved trades</p></div></div><span class="ss-home-live-label">ACCOUNT PERFORMANCE</span></div><div class="ss-home-chart-wrap"><canvas id="ss-home-pnl-chart" aria-label="Cumulative profit and loss chart"></canvas></div></article>
+        <article class="ss-home-panel ss-home-market"><div class="ss-home-panel-head"><div><span class="ss-home-icon">⌁</span><div><h2>Market Watch</h2><p>Index prices from your Dhan feed</p></div></div><span class="ss-home-live-label"><i></i> LIVE STATUS</span></div>
+          <div class="ss-home-market-row"><span>NIFTY 50</span><strong id="ss-home-nifty">—</strong><small>Waiting for Dhan feed</small></div>
+          <div class="ss-home-market-row"><span>BANKNIFTY</span><strong id="ss-home-banknifty">—</strong><small>Waiting for Dhan feed</small></div>
+          <div class="ss-home-market-row"><span>SENSEX</span><strong id="ss-home-sensex">—</strong><small>Waiting for Dhan feed</small></div>
+          <div class="ss-home-market-note">Prices appear here when your Dhan Data APIs feed is connected.</div></article>
+      </section>
+      <section class="ss-home-performance" id="ss-home-performance"><div class="ss-home-panel ss-home-win-panel"><div class="ss-home-panel-head"><div><span class="ss-home-icon">◉</span><div><h2>Trade Performance</h2><p>Winning and losing trades</p></div></div></div>
+        <div class="ss-home-win-content"><div class="ss-home-donut" id="ss-home-donut"><div><strong id="ss-home-winrate">0%</strong><small>Win Rate</small></div></div><div class="ss-home-win-legend"><p><i class="ss-dot-win"></i> Winning Trades <b id="ss-home-wins">0</b></p><p><i class="ss-dot-loss"></i> Losing Trades <b id="ss-home-losses">0</b></p><p class="ss-home-win-total">Total Trades <b id="ss-home-total-trades">0</b></p></div></div></div></section>
       <section id="ss-history" class="ss-table-panel">
         <div class="ss-table-heading"><div><h2>Trade History</h2><p>Your latest executed trades</p></div><div class="ss-table-actions"><input id="ss-trade-search" type="search" placeholder="⌕  Search symbol..."><button class="ss-tool-btn" type="button" onclick="document.getElementById('filter-from').focus()">☷ &nbsp;Date Filter</button></div></div>
         <div class="ss-date-filters"><label>From <input type="date" id="filter-from"></label><label>To <input type="date" id="filter-to"></label><button type="button" id="apply-date-filter" class="ss-small-btn">Apply</button><button type="button" id="reset-date-filter" class="ss-small-btn secondary">Reset</button><button type="button" id="export-trades-csv" class="ss-small-btn">↓ Export CSV</button><button type="button" id="delete-all-trades" class="ss-small-btn" style="background:#8f2634;color:#fff;border-color:#8f2634;">Delete All Trades</button></div>
@@ -776,9 +891,13 @@ function setDhanLiveMessage(message, color) {
 
 function renderDhanIndex(securityId, ltp) {
   const ids = { 13: 'ss-live-nifty', 25: 'ss-live-banknifty', 51: 'ss-live-sensex' };
+  const homeIds = { 13: 'ss-home-nifty', 25: 'ss-home-banknifty', 51: 'ss-home-sensex' };
+  if (!Number.isFinite(ltp) || ltp <= 0) return;
+  const formatted = ltp.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const element = document.getElementById(ids[securityId]);
-  if (!element || !Number.isFinite(ltp) || ltp <= 0) return;
-  element.textContent = ltp.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (element) element.textContent = formatted;
+  const homeElement = document.getElementById(homeIds[securityId]);
+  if (homeElement) homeElement.textContent = formatted;
 }
 
 function handleDhanMarketPacket(buffer) {
@@ -1304,6 +1423,8 @@ if (worstMoodElement) {
   totalPnlElement.classList.toggle('ss-neutral', total === 0);
   document.getElementById('dash-today').textContent = money(todayPnl);
   document.getElementById('dash-month').textContent = money(monthPnl);
+  const monthDisplay = document.getElementById('dash-month-display');
+  if (monthDisplay) monthDisplay.textContent = money(monthPnl);
   document.getElementById('dash-count').textContent = trades.length;
   document.getElementById('dash-winrate').textContent = winRate.toFixed(1) + '%';
 
@@ -1313,6 +1434,31 @@ if (worstMoodElement) {
   });
   const chartDates = Object.keys(dailyPnl).sort();
   const chartValues = chartDates.map(date => dailyPnl[date]);
+
+  const homeCanvas = document.getElementById('ss-home-pnl-chart');
+  if (homeCanvas && window.Chart) {
+    if (window.ssHomePnlChart) window.ssHomePnlChart.destroy();
+    let homeRunning = 0;
+    const homeEquity = chartValues.map(value => Number((homeRunning += Number(value || 0)).toFixed(2)));
+    const homeLabels = chartDates.map(date => new Date(date + 'T00:00:00').toLocaleDateString('en-IN', { day:'2-digit', month:'short' }));
+    window.ssHomePnlChart = new window.Chart(homeCanvas, {
+      type: 'line',
+      data: { labels: homeLabels, datasets: [{ label:'Cumulative Net P&L', data: homeEquity, borderColor:'#18d69a', backgroundColor:'rgba(24,214,154,.14)', borderWidth:3, pointRadius:homeEquity.length > 20 ? 0 : 3, pointBackgroundColor:'#18d69a', tension:.34, fill:true }] },
+      options: { responsive:true, maintainAspectRatio:false, interaction:{intersect:false,mode:'index'}, plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' ₹'+Number(ctx.parsed.y||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}}}, scales:{x:{grid:{color:'rgba(120,150,185,.10)'},ticks:{color:'#829bb8',maxTicksLimit:7}},y:{grid:{color:'rgba(120,150,185,.13)'},ticks:{color:'#829bb8',callback:value=>'₹'+Number(value).toLocaleString('en-IN')}}} }
+    });
+  }
+  const homeWins = trades.filter(t => Number(t.pnl) > 0).length;
+  const homeLosses = trades.filter(t => Number(t.pnl) < 0).length;
+  const homeRate = trades.length ? homeWins / trades.length * 100 : 0;
+  const homeSet = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
+  homeSet('ss-home-winrate',homeRate.toFixed(1)+'%');
+  homeSet('ss-home-wins',homeWins);
+  homeSet('ss-home-losses',homeLosses);
+  homeSet('ss-home-total-trades',trades.length);
+  const homeDonut = document.getElementById('ss-home-donut');
+  if (homeDonut) homeDonut.style.background = trades.length
+    ? 'conic-gradient(#13d49b 0deg '+(homeRate*3.6)+'deg,#f04459 '+(homeRate*3.6)+'deg 360deg)'
+    : 'conic-gradient(#31445b 0deg 360deg)';
   // Compact cumulative P&L trend inside the dashboard Net P&L card.
   const sparkCanvas = document.getElementById('dash-pnl-sparkline');
   if (sparkCanvas && window.Chart) {
@@ -2433,7 +2579,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   const sections = [toolbar, stats, history, addTrade, dhanImport, reports, psychology, dashboard.querySelector("#ss-ai-coach"), charts, equityCurve, calendar];
 
   const pageContent = {
-    dashboard: [toolbar, stats, history],
+    dashboard: [toolbar, stats, dashboard.querySelector('#ss-home-analytics'), dashboard.querySelector('#ss-home-performance'), history],
     trades: [history],
     add: [addTrade],
     dhanImport: [dhanImport],
