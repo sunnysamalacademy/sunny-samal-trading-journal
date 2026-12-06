@@ -863,6 +863,18 @@ if (liveConnectButton) {
         if (packet instanceof ArrayBuffer) {
           const packetView = new DataView(packet);
           const packetCode = packet.byteLength ? packetView.getUint8(0) : 0;
+          if (packetCode === 50 && packet.byteLength >= 10) {
+            const serverCode = packetView.getUint16(8, true);
+            let serverMessage = 'Dhan server disconnected (' + serverCode + ').';
+            if (serverCode === 805) serverMessage = 'FAILED 805: Dhan feed connection limit reached. Close other Dhan feed sessions.';
+            else if (serverCode === 806) serverMessage = 'FAILED 806: Dhan Data API subscription is not active.';
+            else if (serverCode === 807) serverMessage = 'FAILED 807: Access Token expired. Generate a fresh 24-hour token.';
+            else if (serverCode === 808) serverMessage = 'FAILED 808: Dhan Client ID is invalid. Check Client ID.';
+            else if (serverCode === 809) serverMessage = 'FAILED 809: Dhan authentication failed. Check Client ID and Access Token.';
+            setDhanFeedStatus('DHAN ERROR ' + serverCode, false);
+            setDhanLiveMessage(serverMessage, '#ff7b86');
+            return;
+          }
           if (packetCode === 2 || packetCode === 4 || packetCode === 8) {
             setDhanFeedStatus('LIVE CONNECTED', true);
             setDhanLiveMessage('SUCCESS: Dhan live market data received.', '#23c78b');
