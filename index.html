@@ -814,7 +814,7 @@ if (liveConnectButton) {
           { ExchangeSegment: 'IDX_I', SecurityId: '51' }
         ]
       }));
-      setDhanFeedStatus('LIVE CONNECTED', true);
+      setDhanFeedStatus('SOCKET OPEN - AUTH CHECK', false);
       liveConnectButton.disabled = false;
     });
     socket.addEventListener('message', async event => {
@@ -829,9 +829,19 @@ if (liveConnectButton) {
       setDhanFeedStatus('FEED ERROR', false);
       liveConnectButton.disabled = false;
     });
-    socket.addEventListener('close', () => {
+    socket.addEventListener('close', event => {
       if (dhanMarketSocket === socket) dhanMarketSocket = null;
-      setDhanFeedStatus('FEED DISCONNECTED', false);
+      const code = Number(event.code || 0);
+      const reason = String(event.reason || '').trim();
+      let message = 'DISCONNECTED (' + code + ')';
+      if (code === 805) message = 'DHAN LIMIT: TOO MANY CONNECTIONS (805)';
+      else if (code === 806) message = 'DHAN DATA API NOT ACTIVE (806)';
+      else if (code === 807) message = 'TOKEN EXPIRED - GENERATE NEW TOKEN (807)';
+      else if (code === 808) message = 'CLIENT ID / TOKEN MISMATCH (808)';
+      else if (code === 809) message = 'INVALID ACCESS TOKEN (809)';
+      else if (code === 1006) message = 'CONNECTION CLOSED - CHECK TOKEN / CLIENT ID';
+      if (reason) message += ' - ' + reason.slice(0, 90);
+      setDhanFeedStatus(message, false);
       liveConnectButton.disabled = false;
     });
   });
