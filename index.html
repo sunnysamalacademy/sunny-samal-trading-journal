@@ -1367,17 +1367,24 @@ if (worstMoodElement) {
   const fromDate = document.getElementById('filter-from').value;
   const toDate = document.getElementById('filter-to').value;
   const trades = allTrades.filter(t => {
-    if (fromDate && t.trade_date < fromDate) return false;
-    if (toDate && t.trade_date > toDate) return false;
+    const tradeDay = String(t.trade_date || '').slice(0, 10);
+    if (!tradeDay) return false;
+    if (fromDate && tradeDay < fromDate) return false;
+    if (toDate && tradeDay > toDate) return false;
     return true;
   });
+  const tradesPerPage = 10;
+  const totalPages = Math.max(1, Math.ceil(trades.length / tradesPerPage));
+  window.ssTradePage = Math.min(Math.max(1, Number(window.ssTradePage) || 1), totalPages);
+  const currentPage = window.ssTradePage;
+  const pageTrades = trades.slice((currentPage - 1) * tradesPerPage, currentPage * tradesPerPage);
   latestTradesForExport = trades;
 
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const month = today.slice(0, 7);
   const total = trades.reduce((sum, t) => sum + Number(t.pnl || 0), 0);
-  const todayPnl = trades.filter(t => t.trade_date === today).reduce((sum, t) => sum + Number(t.pnl || 0), 0);
+  const todayPnl = trades.filter(t => String(t.trade_date || '').slice(0, 10) === today).reduce((sum, t) => sum + Number(t.pnl || 0), 0);
   const monthPnl = trades.filter(t => t.trade_date?.startsWith(month)).reduce((sum, t) => sum + Number(t.pnl || 0), 0);
   const wins = trades.filter(t => Number(t.pnl) > 0).length;
   const winRate = trades.length ? wins / trades.length * 100 : 0;
@@ -1644,7 +1651,7 @@ if (worstMoodElement) {
     tr.appendChild(td);
     tbody.appendChild(tr);
   } else {
-    trades.slice(0, 10).forEach(t => {
+    pageTrades.forEach(t => {
       const tr = document.createElement('tr');
       const symbolTd = document.createElement('td');
       const symbolName = document.createElement('span');
@@ -1761,10 +1768,50 @@ tr.appendChild(moodAfterTd);
       tbody.appendChild(tr);
     });
   }
+
+  // Numbered pagination: 10 trades per page.
+  const tableScroll = tbody.closest('.ss-table-scroll');
+  if (tableScroll) {
+    let pager = document.getElementById('ss-trade-pagination');
+    if (!pager) {
+      pager = document.createElement('div');
+      pager.id = 'ss-trade-pagination';
+      tableScroll.insertAdjacentElement('afterend', pager);
+    }
+    pager.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 4px;color:#aebdca;font-size:12px;';
+    pager.replaceChildren();
+    const info = document.createElement('span');
+    const startTrade = trades.length ? (currentPage - 1) * tradesPerPage + 1 : 0;
+    const endTrade = Math.min(currentPage * tradesPerPage, trades.length);
+    info.textContent = `Showing ${startTrade}–${endTrade} of ${trades.length} trades · Page ${currentPage} of ${totalPages}`;
+    const controls = document.createElement('div');
+    controls.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;';
+    const makePageButton = (label, page, disabled, active) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.disabled = disabled;
+      button.style.cssText = 'min-width:34px;padding:8px 10px;border:1px solid ' + (active ? '#19c993' : '#344653') + ';border-radius:7px;background:' + (active ? '#19c993' : '#14232c') + ';color:' + (active ? '#071710' : '#e7edf2') + ';cursor:' + (disabled ? 'not-allowed' : 'pointer') + ';opacity:' + (disabled ? '.45' : '1') + ';font-weight:700;';
+      button.addEventListener('click', async () => {
+        if (disabled || page === currentPage) return;
+        window.ssTradePage = page;
+        const { data: { session: activeSession } } = await db.auth.getSession();
+        await loadDashboard(activeSession);
+      });
+      controls.appendChild(button);
+    };
+    makePageButton('‹', Math.max(1, currentPage - 1), currentPage === 1, false);
+    for (let page = 1; page <= totalPages; page++) {
+      makePageButton(String(page), page, false, page === currentPage);
+    }
+    makePageButton('›', Math.min(totalPages, currentPage + 1), currentPage === totalPages, false);
+    pager.append(info, controls);
+  }
   status.textContent = 'Your personal trading data.';
 }
 
 document.getElementById('apply-date-filter').addEventListener('click', async () => {
+  window.ssTradePage = 1;
   const from = document.getElementById('filter-from').value;
   const to = document.getElementById('filter-to').value;
   if (from && to && from > to) {
@@ -2088,6 +2135,7 @@ if (dhanPreviewForm) {
 }
 
 document.getElementById('reset-date-filter').addEventListener('click', async () => {
+  window.ssTradePage = 1;
   document.getElementById('filter-from').value = '';
   document.getElementById('filter-to').value = '';
   const { data: { session } } = await db.auth.getSession();
