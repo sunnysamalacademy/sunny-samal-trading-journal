@@ -499,6 +499,7 @@ body{background:#090a0c}
       <a class="ss-nav active" href="#ss-overview"><span>▦</span> Dashboard</a>
       <a class="ss-nav" href="#ss-history"><span>▤</span> Trade History</a>
       <a class="ss-nav" href="#ss-add-trade"><span>＋</span> Add New Trade</a>
+      <a class="ss-nav" href="#ss-dhan-import"><span>⇩</span> Import Dhan Trades</a>
       <div class="ss-nav-label">PERFORMANCE</div>
       <a class="ss-nav" href="#ss-reports"><span>▥</span> Performance Reports</a>
       <a class="ss-nav" href="#ss-psychology"><span>🧠</span> Psychology Analytics</a>
@@ -598,6 +599,18 @@ body{background:#090a0c}
       </section>
 
 
+      <section id="ss-dhan-import" class="ss-form-panel" style="display:block">
+        <div class="ss-section-title"><div><div class="ss-eyebrow">BROKER CONNECTION</div><h2>Import Dhan Trades</h2><p>Preview your executed trades from your Dhan account before importing.</p></div><span class="ss-panel-tag">DHAN API</span></div>
+        <form id="ss-dhan-preview-form" class="ss-form-grid">
+          <div><label for="ss-dhan-client-id">Dhan Client ID</label><input id="ss-dhan-client-id" type="text" inputmode="numeric" autocomplete="off" required placeholder="Enter your Client ID"></div>
+          <div><label for="ss-dhan-access-token">Dhan Access Token (24-hour token)</label><input id="ss-dhan-access-token" type="password" autocomplete="off" required placeholder="Paste your temporary Access Token"></div>
+          <div><label for="ss-dhan-from-date">From Date</label><input id="ss-dhan-from-date" type="date" required></div>
+          <div><label for="ss-dhan-to-date">To Date</label><input id="ss-dhan-to-date" type="date" required></div>
+          <div style="grid-column:1/-1"><button class="ss-primary" id="ss-dhan-preview-button" type="submit">Preview Trades</button><p id="ss-dhan-preview-status" class="ss-status" role="status"></p></div>
+        </form>
+        <div id="ss-dhan-preview-results" style="margin-top:18px"></div>
+        <p class="ss-status">Your credentials are sent securely to the backend for this request only. They are not saved in this browser or journal database.</p>
+      </section>
       <section id="ss-reports" class="ss-chart-panel">
         <div class="ss-report-export-row" style="display:flex;justify-content:flex-end;margin:0 0 14px">
           <button id="ss-download-report-pdf" class="ss-primary" type="button" onclick="window.print()">⬇ Download PDF</button>
@@ -1387,7 +1400,72 @@ document.getElementById('apply-date-filter').addEventListener('click', async () 
     document.getElementById('dash-status').textContent = 'From date must be earlier than or equal to To date.';
     return;
   }
-  const { data: { session } } = await db.auth.getSession();
+  
+const dhanPreviewForm = document.getElementById('ss-dhan-preview-form');
+if (dhanPreviewForm) {
+  const today = new Date().toLocaleDateString('en-CA');
+  const fromDefault = new Date(Date.now() - 7 * 86400000).toLocaleDateString('en-CA');
+  document.getElementById('ss-dhan-from-date').value = fromDefault;
+  document.getElementById('ss-dhan-to-date').value = today;
+  dhanPreviewForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = document.getElementById('ss-dhan-preview-button');
+    const status = document.getElementById('ss-dhan-preview-status');
+    const results = document.getElementById('ss-dhan-preview-results');
+    const clientId = document.getElementById('ss-dhan-client-id').value.trim();
+    const accessToken = document.getElementById('ss-dhan-access-token').value.trim();
+    const fromDate = document.getElementById('ss-dhan-from-date').value;
+    const toDate = document.getElementById('ss-dhan-to-date').value;
+    results.replaceChildren();
+    if (fromDate > toDate) { status.textContent = 'From Date must be before To Date.'; return; }
+    const daySpan = (Date.parse(toDate + 'T00:00:00Z') - Date.parse(fromDate + 'T00:00:00Z')) / 86400000;
+    if (daySpan > 30) { status.textContent = 'Please select a maximum 31-day range for this first test.'; return; }
+    button.disabled = true;
+    status.textContent = 'Connecting securely to Dhan...';
+    try {
+      const { data: { session: activeSession } } = await db.auth.getSession();
+      if (!activeSession) throw new Error('Please sign in again.');
+      const { data, error } = await db.functions.invoke('dhan-trade-preview', {
+        body: { clientId, accessToken, fromDate, toDate }
+      });
+      if (error) throw new Error(error.message || 'Could not contact the Dhan preview function.');
+      if (!data || !data.success) throw new Error(data?.error || 'Dhan preview failed.');
+      status.textContent = data.count + ' trade records found. Review the preview below. Nothing has been imported yet.';
+      const table = document.createElement('table');
+      table.className = 'dash-table';
+      const head = document.createElement('thead');
+      head.innerHTML = '<tr><th>DATE</th><th>SYMBOL</th><th>SIDE</th><th>QTY</th><th>PRICE</th><th>TRADE ID</th></tr>';
+      table.appendChild(head);
+      const body = document.createElement('tbody');
+      (data.trades || []).forEach(trade => {
+        const row = document.createElement('tr');
+        const values = [
+          String(trade.exchangeTime || trade.createTime || trade.updateTime || '').slice(0, 19),
+          trade.customSymbol || trade.tradingSymbol || trade.securityId || '—',
+          trade.transactionType || '—',
+          trade.tradedQuantity ?? '—',
+          trade.tradedPrice ?? '—',
+          trade.exchangeTradeId || trade.orderId || '—'
+        ];
+        values.forEach(value => { const cell = document.createElement('td'); cell.textContent = String(value); row.appendChild(cell); });
+        body.appendChild(row);
+      });
+      if (!data.trades?.length) {
+        const row = document.createElement('tr'); const cell = document.createElement('td');
+        cell.colSpan = 6; cell.textContent = 'No trade records found for this date range.'; row.appendChild(cell); body.appendChild(row);
+      }
+      table.appendChild(body);
+      const wrap = document.createElement('div'); wrap.className = 'ss-table-scroll'; wrap.appendChild(table); results.appendChild(wrap);
+      document.getElementById('ss-dhan-access-token').value = '';
+    } catch (error) {
+      status.textContent = error.message || 'Unable to load Dhan trades. Please try again.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+const { data: { session } } = await db.auth.getSession();
   await loadDashboard(session);
 });
 document.getElementById('reset-date-filter').addEventListener('click', async () => {
@@ -1851,6 +1929,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   const stats = dashboard.querySelector('.ss-stats');
   const history = dashboard.querySelector('#ss-history');
   const addTrade = dashboard.querySelector('#ss-add-trade');
+  const dhanImport = dashboard.querySelector('#ss-dhan-import');
   const reports = dashboard.querySelector('#ss-reports');
   const psychology = dashboard.querySelector('#ss-psychology');
   const charts = dashboard.querySelector('#ss-chart');
@@ -1860,12 +1939,13 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
 
   if (!content || !overview || !history || !addTrade || !psychology) return;
 
-  const sections = [toolbar, stats, history, addTrade, reports, psychology, dashboard.querySelector("#ss-ai-coach"), charts, equityCurve, calendar];
+  const sections = [toolbar, stats, history, addTrade, dhanImport, reports, psychology, dashboard.querySelector("#ss-ai-coach"), charts, equityCurve, calendar];
 
   const pageContent = {
     dashboard: [toolbar, stats, history],
     trades: [history],
     add: [addTrade],
+    dhanImport: [dhanImport],
     reports: [reports],
     psychology: [psychology],
     aiCoach: [dashboard.querySelector("#ss-ai-coach")],
@@ -1878,6 +1958,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     dashboard: ['Dashboard', 'Your trading performance at a glance.'],
     trades: ['Trade History', 'Review, search, edit and export your recorded trades.'],
     add: ['Add New Trade', 'Record a trade with execution and psychology details.'],
+    dhanImport: ['Import Dhan Trades', 'Connect your Dhan account and preview executed trades before import.'],
     reports: ['Performance Reports', 'Review your trading statistics and performance insights.'],
     psychology: ['Psychology Analytics', 'Understand your trading emotions and discipline.'],
     aiCoach: ['AI Trade Coach', 'Get an educational review of your saved trading records.'],
@@ -1911,6 +1992,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       dashboard: '#ss-overview',
       trades: '#ss-history',
       add: '#ss-add-trade',
+      dhanImport: '#ss-dhan-import',
       reports: '#ss-reports',
       psychology: '#ss-psychology',
       aiCoach: '#ss-ai-coach',
@@ -1951,6 +2033,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         '#ss-overview': 'dashboard',
         '#ss-history': 'trades',
         '#ss-add-trade': 'add',
+        '#ss-dhan-import': 'dhanImport',
         '#ss-reports': 'reports',
         '#ss-psychology': 'psychology',
         '#ss-ai-coach': 'aiCoach',
