@@ -3140,7 +3140,8 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     const m=raw.match(/^(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})$/);
     if(m){const months={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};const month=months[m[2].slice(0,3).toLowerCase()];if(month!==undefined)return new Date(Number(m[3]),month,Number(m[1]));}
     return new Date(raw);
-  }\n  function parseCSV(text){
+  }
+  function parseCSV(text){
     const rows=[];let row=[],cell='',quoted=false;
     for(let i=0;i<text.length;i++){const c=text[i],next=text[i+1];if(c==='"'&&quoted&&next==='"'){cell+='"';i++;}else if(c==='"'){quoted=!quoted;}else if(c===','&&!quoted){row.push(cell.trim());cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&next==='\n')i++;row.push(cell.trim());if(row.some(x=>x!==''))rows.push(row);row=[];cell='';}else cell+=c;}
     row.push(cell.trim());if(row.some(x=>x!==''))rows.push(row);if(rows.length<2)throw new Error('CSV must contain a header row and at least one candle.');
