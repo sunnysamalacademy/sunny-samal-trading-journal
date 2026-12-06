@@ -492,8 +492,16 @@ body{background:#090a0c}
 <section id="trading-dashboard" class="ss-app">
   <div class="ss-marketbar">
     <div class="ss-brand-mini"><span class="ss-mark">▰</span><b>SUNNY SAMAL</b><small>TRADING JOURNAL</small></div>
-    <div class="ss-market-ticker"><span>NIFTY <b>—</b></span><span>BANK NIFTY <b>—</b></span><span>SENSEX <b>—</b></span></div>
-    <div class="ss-market-right"><span class="ss-live-dot"></span> LIVE JOURNAL <span class="ss-market-date" id="ss-current-date"></span></div>
+    <div class="ss-market-ticker"><span>NIFTY <b id="ss-live-nifty">—</b></span><span>BANK NIFTY <b id="ss-live-banknifty">—</b></span><span>SENSEX <b id="ss-live-sensex">—</b></span></div>
+    <div class="ss-market-right"><span class="ss-live-dot" id="ss-feed-dot" style="background:#737b86;box-shadow:none"></span><span id="ss-feed-status">FEED OFF</span><span class="ss-market-date" id="ss-current-date"></span></div>
+  </div>
+  <div id="ss-live-connect-panel" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 24px;background:#15171b;border-bottom:1px solid #292c32;">
+    <strong style="font-size:11px;color:#dce2e9;letter-spacing:.5px;">DHAN LIVE FEED</strong>
+    <input id="ss-live-client-id" type="text" inputmode="numeric" autocomplete="off" placeholder="Dhan Client ID" aria-label="Dhan Client ID" style="width:150px;padding:9px 10px;background:#0d0f12;border:1px solid #353a43;border-radius:7px;color:#fff;">
+    <input id="ss-live-access-token" type="password" autocomplete="off" placeholder="24-hour Access Token" aria-label="Dhan Access Token" style="width:230px;max-width:100%;padding:9px 10px;background:#0d0f12;border:1px solid #353a43;border-radius:7px;color:#fff;">
+    <button id="ss-live-connect" type="button" style="padding:9px 14px;background:#159968;border:0;border-radius:7px;color:#fff;font-weight:700;cursor:pointer;">Connect Live</button>
+    <button id="ss-live-disconnect" type="button" style="padding:9px 14px;background:#303640;border:0;border-radius:7px;color:#fff;cursor:pointer;">Disconnect</button>
+    <span style="font-size:10px;color:#9aa3af;">Token is used for this browser session only; journal does not save it.</span>
   </div>
   <div class="ss-layout">
     <aside class="ss-sidebar">
@@ -744,6 +752,102 @@ let pnlChart = null;
 let monthlyPnlChart = null;
 let dashboardPnlSparkline = null;
 let latestTradesForExport = [];
+let dhanMarketSocket = null;
+
+function setDhanFeedStatus(message, live) {
+  const label = document.getElementById('ss-feed-status');
+  const dot = document.getElementById('ss-feed-dot');
+  if (label) label.textContent = message;
+  if (dot) {
+    dot.style.background = live ? '#23c78b' : '#737b86';
+    dot.style.boxShadow = live ? '0 0 9px #23c78b' : 'none';
+  }
+}
+
+function renderDhanIndex(securityId, ltp) {
+  const ids = { 13: 'ss-live-nifty', 25: 'ss-live-banknifty', 51: 'ss-live-sensex' };
+  const element = document.getElementById(ids[securityId]);
+  if (!element || !Number.isFinite(ltp) || ltp <= 0) return;
+  element.textContent = ltp.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function handleDhanMarketPacket(buffer) {
+  const view = new DataView(buffer);
+  if (view.byteLength < 16) return;
+  const responseCode = view.getUint8(0);
+  if (responseCode !== 2) return;
+  const securityId = view.getUint32(4, true);
+  const ltp = view.getFloat32(8, true);
+  renderDhanIndex(securityId, ltp);
+}
+
+const liveConnectButton = document.getElementById('ss-live-connect');
+const liveDisconnectButton = document.getElementById('ss-live-disconnect');
+if (liveConnectButton) {
+  liveConnectButton.addEventListener('click', () => {
+    const clientId = document.getElementById('ss-live-client-id').value.trim();
+    const accessToken = document.getElementById('ss-live-access-token').value.trim();
+    if (!clientId || !accessToken) {
+      alert('Please enter your Dhan Client ID and current Access Token.');
+      return;
+    }
+    if (dhanMarketSocket) {
+      try { dhanMarketSocket.close(); } catch (_) {}
+      dhanMarketSocket = null;
+    }
+    setDhanFeedStatus('CONNECTING...', false);
+    liveConnectButton.disabled = true;
+    const feedUrl = 'wss://api-feed.dhan.co?version=2&token=' +
+      encodeURIComponent(accessToken) + '&clientId=' +
+      encodeURIComponent(clientId) + '&authType=2';
+    const socket = new WebSocket(feedUrl);
+    dhanMarketSocket = socket;
+    socket.binaryType = 'arraybuffer';
+    socket.addEventListener('open', () => {
+      if (dhanMarketSocket !== socket) return;
+      socket.send(JSON.stringify({
+        RequestCode: 15,
+        InstrumentCount: 3,
+        InstrumentList: [
+          { ExchangeSegment: 'IDX_I', SecurityId: '13' },
+          { ExchangeSegment: 'IDX_I', SecurityId: '25' },
+          { ExchangeSegment: 'IDX_I', SecurityId: '51' }
+        ]
+      }));
+      setDhanFeedStatus('LIVE CONNECTED', true);
+      liveConnectButton.disabled = false;
+    });
+    socket.addEventListener('message', async event => {
+      try {
+        const packet = event.data instanceof Blob ? await event.data.arrayBuffer() : event.data;
+        if (packet instanceof ArrayBuffer) handleDhanMarketPacket(packet);
+      } catch (error) {
+        console.error('Dhan market packet error:', error);
+      }
+    });
+    socket.addEventListener('error', () => {
+      setDhanFeedStatus('FEED ERROR', false);
+      liveConnectButton.disabled = false;
+    });
+    socket.addEventListener('close', () => {
+      if (dhanMarketSocket === socket) dhanMarketSocket = null;
+      setDhanFeedStatus('FEED DISCONNECTED', false);
+      liveConnectButton.disabled = false;
+    });
+  });
+}
+if (liveDisconnectButton) {
+  liveDisconnectButton.addEventListener('click', () => {
+    if (dhanMarketSocket) {
+      const socket = dhanMarketSocket;
+      dhanMarketSocket = null;
+      socket.close();
+    }
+    document.getElementById('ss-live-access-token').value = '';
+    setDhanFeedStatus('FEED OFF', false);
+  });
+}
+
 
 function money(value) {
   return '₹' + Number(value || 0).toLocaleString('en-IN', {
