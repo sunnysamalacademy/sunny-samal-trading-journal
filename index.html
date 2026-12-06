@@ -422,6 +422,40 @@ body{background:#090a0c}
   }
 }
 </style>
+
+<style id="ss-report-print-style">
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body * { visibility: hidden !important; }
+  #trading-dashboard #ss-reports,
+  #trading-dashboard #ss-reports * { visibility: visible !important; }
+  #trading-dashboard #ss-reports {
+    display: block !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #17212b !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  #trading-dashboard #ss-reports .ss-report-export-row { display: none !important; }
+  #trading-dashboard #ss-reports .ss-section-title h2 { color: #17212b !important; }
+  #trading-dashboard #ss-reports .ss-section-title p,
+  #trading-dashboard #ss-reports .ss-report-card em,
+  #trading-dashboard #ss-reports .ss-report-card small { color: #526170 !important; }
+  #trading-dashboard #ss-reports .ss-report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  #trading-dashboard #ss-reports .ss-report-card { background: #fff !important; border: 1px solid #cbd5df !important; break-inside: avoid; }
+  #trading-dashboard #ss-reports .ss-report-card strong { color: #17212b !important; }
+  #trading-dashboard #ss-reports .ss-report-positive { color: #087c55 !important; }
+  #trading-dashboard #ss-reports .ss-report-negative { color: #b42332 !important; }
+  #trading-dashboard #ss-reports .ss-report-insight { background: #f5f7fa !important; color: #17212b !important; border-color: #cbd5df !important; }
+  #trading-dashboard #ss-reports .ss-report-insight b { color: #087c55 !important; }
+}
+</style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="logo" href="#">SUNNY <b>SAMAL</b></a><nav class="links"><a href="#features">Features</a><a href="#workflow">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav><a class="btn" href="#access">Login / Sign up</a></div></header>
@@ -564,6 +598,9 @@ body{background:#090a0c}
 
 
       <section id="ss-reports" class="ss-chart-panel">
+        <div class="ss-report-export-row" style="display:flex;justify-content:flex-end;margin:0 0 14px">
+          <button id="ss-download-report-pdf" class="ss-primary" type="button" onclick="window.print()">⬇ Download PDF</button>
+        </div>
         <div class="ss-section-title"><div><div class="ss-eyebrow">TRADE STATISTICS</div><h2>Trading Performance Reports</h2><p>Automatically calculated from your saved trades and selected date filter.</p></div></div>
         <div class="ss-report-grid">
           <article class="ss-report-card"><small>Winning Trades</small><strong id="report-wins" class="ss-report-positive">0</strong><em id="report-wins-sub">0% of all trades</em></article>
