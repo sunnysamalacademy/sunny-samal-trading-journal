@@ -827,6 +827,8 @@ if (liveConnectButton) {
                 try {
                   const parsed = JSON.parse(raw);
                   detail = parsed.error || parsed.message || raw;
+                  if (parsed.dhanResponse) detail += ' | Dhan detail: ' + JSON.stringify(parsed.dhanResponse);
+                  if (parsed.dhanHttpStatus) detail += ' | Dhan status: ' + parsed.dhanHttpStatus;
                 } catch { detail = raw; }
               }
             }
