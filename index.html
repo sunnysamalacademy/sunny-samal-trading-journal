@@ -3355,6 +3355,60 @@ body{background:var(--pub-bg);color:var(--pub-text)}
 #trading-dashboard .ss-primary{background:linear-gradient(110deg,#f5c400,#d89b00)!important;color:#111827!important;border:0!important;font-weight:800!important}
 @media(max-width:900px){#trading-dashboard .ss-home-extra-grid{grid-template-columns:1fr}}
 @media(max-width:760px){#trading-dashboard .ss-home-extra-grid{grid-template-columns:1fr}#trading-dashboard .ss-home-monthly-chart-wrap{height:210px}}
+
+/* Compact one-screen dashboard layout */
+#trading-dashboard .ss-content{padding:12px!important;min-width:0}
+#trading-dashboard .ss-page-head{margin:0 0 8px!important;min-height:0!important}
+#trading-dashboard .ss-page-head h1{font-size:21px!important;margin:0!important}
+#trading-dashboard .ss-page-head p{font-size:10px!important;margin:3px 0 0!important}
+#trading-dashboard .ss-toolbar{padding:6px 0!important;margin:0 0 8px!important;min-height:0!important}
+#trading-dashboard .ss-stats{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;margin:0 0 9px!important}
+#trading-dashboard .ss-stat{min-height:78px!important;padding:10px 11px!important;border-radius:11px!important}
+#trading-dashboard .ss-stat-label{font-size:8px!important;margin-bottom:5px!important}
+#trading-dashboard .ss-stat strong{font-size:17px!important}
+#trading-dashboard .ss-stat-foot{font-size:8px!important;margin-top:4px!important}
+#trading-dashboard .ss-stat-foot canvas{width:75px!important;height:24px!important}
+#trading-dashboard .ss-home-analytics{grid-template-columns:minmax(0,1.55fr) minmax(235px,.8fr)!important;gap:9px!important;margin:0 0 9px!important}
+#trading-dashboard .ss-home-panel{padding:11px!important;border-radius:11px!important}
+#trading-dashboard .ss-home-panel-head{margin-bottom:8px!important;padding-bottom:7px!important}
+#trading-dashboard .ss-home-icon{width:25px!important;height:25px!important;font-size:15px!important}
+#trading-dashboard .ss-home-panel h2{font-size:12px!important}
+#trading-dashboard .ss-home-panel p{font-size:8px!important}
+#trading-dashboard .ss-home-live-label{font-size:7px!important}
+#trading-dashboard .ss-home-chart-wrap{height:145px!important}
+#trading-dashboard .ss-home-market-row{padding:7px 2px!important}
+#trading-dashboard .ss-home-market-row span{font-size:9px!important}
+#trading-dashboard .ss-home-market-row strong{font-size:11px!important}
+#trading-dashboard .ss-home-market-row small,#trading-dashboard .ss-home-market-note{font-size:8px!important}
+#trading-dashboard .ss-home-extra-grid{grid-template-columns:minmax(0,1.2fr) minmax(230px,.8fr)!important;gap:9px!important;margin:0 0 9px!important}
+#trading-dashboard .ss-home-monthly-chart-wrap{height:135px!important}
+#trading-dashboard .ss-home-calendar-grid{gap:3px!important}
+#trading-dashboard .ss-home-calendar-grid span{min-height:19px!important;font-size:9px!important;border-radius:5px!important}
+#trading-dashboard .ss-home-calendar-legend{margin-top:7px!important;font-size:8px!important}
+#trading-dashboard .ss-home-performance{grid-template-columns:minmax(0,1fr)!important;margin:0 0 9px!important}
+#trading-dashboard .ss-home-win-content{gap:12px!important;padding:2px!important}
+#trading-dashboard .ss-home-donut{width:78px!important;height:78px!important;flex-basis:78px!important}
+#trading-dashboard .ss-home-donut:before{inset:7px!important}
+#trading-dashboard .ss-home-donut strong{font-size:16px!important}
+#trading-dashboard .ss-home-win-legend p{font-size:9px!important;margin:5px 0!important}
+#trading-dashboard #ss-history.ss-table-panel{padding:11px!important;margin:0 0 10px!important;border-radius:11px!important}
+#trading-dashboard #ss-history .ss-table-heading h2{font-size:12px!important}
+#trading-dashboard #ss-history .ss-table-heading p{font-size:8px!important}
+#trading-dashboard #ss-history .dash-table th,#trading-dashboard #ss-history .dash-table td{padding:6px 7px!important;font-size:9px!important}
+#trading-dashboard .ss-sidebar{padding:12px!important}
+#trading-dashboard .ss-nav{padding:7px 9px!important;font-size:10px!important}
+#trading-dashboard .ss-nav-label{margin:11px 0 5px!important;font-size:8px!important}
+@media(max-width:1050px){
+ #trading-dashboard .ss-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #trading-dashboard .ss-home-analytics,#trading-dashboard .ss-home-extra-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:760px){
+ #trading-dashboard .ss-content{padding:9px!important}
+ #trading-dashboard .ss-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #trading-dashboard .ss-home-analytics,#trading-dashboard .ss-home-extra-grid{grid-template-columns:minmax(0,1fr)!important}
+ #trading-dashboard .ss-home-chart-wrap{height:175px!important}
+ #trading-dashboard .ss-home-monthly-chart-wrap{height:160px!important}
+}
 </style>
 
 <script>
