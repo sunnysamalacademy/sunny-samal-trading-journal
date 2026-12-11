@@ -991,6 +991,17 @@ footer .foot b{color:#dce7d9!important}
           <div class="ss-home-market-row"><span>SENSEX</span><strong id="ss-home-sensex">—</strong><small>Waiting for Dhan feed</small></div>
           <div class="ss-home-market-note">Prices appear here when your Dhan Data APIs feed is connected.</div></article>
       </section>
+      <section class="ss-home-extra-grid" id="ss-home-extra-grid">
+        <article class="ss-home-panel ss-home-monthly-panel">
+          <div class="ss-home-panel-head"><div><span class="ss-home-icon">▥</span><div><h2>Monthly P&amp;L</h2><p>Net result grouped by trade month</p></div></div></div>
+          <div class="ss-home-monthly-chart-wrap"><canvas id="ss-home-monthly-chart" aria-label="Monthly net profit and loss chart"></canvas></div>
+        </article>
+        <article class="ss-home-panel ss-home-calendar-panel">
+          <div class="ss-home-panel-head"><div><span class="ss-home-icon">▦</span><div><h2>Trading Calendar</h2><p>Daily result from saved trades</p></div></div><span class="ss-home-live-label" id="ss-home-calendar-month"></span></div>
+          <div class="ss-home-calendar-grid" id="ss-home-calendar-grid"></div>
+          <div class="ss-home-calendar-legend"><span><i class="ss-dot-win"></i> Profit</span><span><i class="ss-dot-loss"></i> Loss</span><span><i class="ss-dot-flat"></i> No trade</span></div>
+        </article>
+      </section>
       <section class="ss-home-performance" id="ss-home-performance"><div class="ss-home-panel ss-home-win-panel"><div class="ss-home-panel-head"><div><span class="ss-home-icon">◉</span><div><h2>Trade Performance</h2><p>Winning and losing trades</p></div></div></div>
         <div class="ss-home-win-content"><div class="ss-home-donut" id="ss-home-donut"><div><strong id="ss-home-winrate">0%</strong><small>Win Rate</small></div></div><div class="ss-home-win-legend"><p><i class="ss-dot-win"></i> Winning Trades <b id="ss-home-wins">0</b></p><p><i class="ss-dot-loss"></i> Losing Trades <b id="ss-home-losses">0</b></p><p class="ss-home-win-total">Total Trades <b id="ss-home-total-trades">0</b></p></div></div></div></section>
       <section id="ss-history" class="ss-table-panel">
@@ -2001,6 +2012,48 @@ if (worstMoodElement) {
       data: { labels: homeLabels, datasets: [{ label:'Cumulative Net P&L', data: homeEquity, borderColor:'#18d69a', backgroundColor:'rgba(24,214,154,.14)', borderWidth:3, pointRadius:homeEquity.length > 20 ? 0 : 3, pointBackgroundColor:'#18d69a', tension:.34, fill:true }] },
       options: { responsive:true, maintainAspectRatio:false, interaction:{intersect:false,mode:'index'}, plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' ₹'+Number(ctx.parsed.y||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}}}, scales:{x:{grid:{color:'rgba(120,150,185,.10)'},ticks:{color:'#829bb8',maxTicksLimit:7}},y:{grid:{color:'rgba(120,150,185,.13)'},ticks:{color:'#829bb8',callback:value=>'₹'+Number(value).toLocaleString('en-IN')}}} }
     });
+  }
+  // Monthly net P&L chart and account trading calendar.
+  const monthBuckets = {};
+  trades.forEach(t => {
+    if (!t.trade_date) return;
+    const key = String(t.trade_date).slice(0,7);
+    if (!monthBuckets[key]) monthBuckets[key] = 0;
+    monthBuckets[key] += Number(t.pnl || 0);
+  });
+  const monthKeys = Object.keys(monthBuckets).sort();
+  const monthCanvas = document.getElementById('ss-home-monthly-chart');
+  if (monthCanvas && window.Chart) {
+    if (window.ssHomeMonthlyChart) window.ssHomeMonthlyChart.destroy();
+    window.ssHomeMonthlyChart = new window.Chart(monthCanvas, {
+      type:'bar',
+      data:{labels:monthKeys.map(k=>new Date(k+'-01T00:00:00').toLocaleDateString('en-IN',{month:'short',year:'2-digit'})),
+        datasets:[{label:'Net P&L',data:monthKeys.map(k=>Number(monthBuckets[k].toFixed(2))),
+          backgroundColor:monthKeys.map(k=>monthBuckets[k]>=0?'rgba(16,205,139,.78)':'rgba(239,68,88,.82)'),
+          borderColor:monthKeys.map(k=>monthBuckets[k]>=0?'#10cd8b':'#ef4458'),borderWidth:1,borderRadius:6}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>' ₹'+Number(ctx.parsed.y||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}}},
+        scales:{x:{grid:{display:false},ticks:{color:'#91a7c2',maxTicksLimit:8}},y:{grid:{color:'rgba(120,150,185,.12)'},ticks:{color:'#91a7c2',callback:v=>'₹'+Number(v).toLocaleString('en-IN')}}}}
+    });
+  }
+  const calendarGrid = document.getElementById('ss-home-calendar-grid');
+  if (calendarGrid) {
+    const now = new Date();
+    const year = now.getFullYear(), month = now.getMonth();
+    const firstDay = new Date(year,month,1).getDay(), daysInMonth = new Date(year,month+1,0).getDate();
+    const daily = {};
+    trades.forEach(t=>{if(t.trade_date){const d=String(t.trade_date).slice(0,10);daily[d]=(daily[d]||0)+Number(t.pnl||0);}});
+    const monthLabel = document.getElementById('ss-home-calendar-month');
+    if (monthLabel) monthLabel.textContent = now.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+    const names = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    calendarGrid.innerHTML = names.map(n=>'<span class="day-name">'+n+'</span>').join('');
+    for(let i=0;i<firstDay;i++) calendarGrid.insertAdjacentHTML('beforeend','<span class="empty"></span>');
+    for(let day=1;day<=daysInMonth;day++){
+      const key=year+'-'+String(month+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+      const value=daily[key], cls=value===undefined?'':value>0?'profit':value<0?'loss':'';
+      const today=day===now.getDate()?' today':'';
+      calendarGrid.insertAdjacentHTML('beforeend','<span class="'+cls+today+'" title="'+(value===undefined?'No saved trades':'Net P&L: ₹'+Number(value).toFixed(2))+'">'+day+'</span>');
+    }
   }
   const homeWins = trades.filter(t => Number(t.pnl) > 0).length;
   const homeLosses = trades.filter(t => Number(t.pnl) < 0).length;
@@ -3267,6 +3320,41 @@ body{background:var(--pub-bg);color:var(--pub-text)}
 .ss-policy-email a{font-size:15px;font-weight:800;color:#c7f36b;text-decoration:none}
 .ss-policy-support-btn{display:inline-block;margin-top:6px;padding:10px 15px;border:1px solid #c7f36b;border-radius:7px;background:#10170a;color:#c7f36b!important;text-decoration:none;font-size:12px;font-weight:800}
 .ss-policy-note{font-size:10px;line-height:1.7;color:#818c99;margin-top:16px}
+
+/* Premium dashboard refresh — live values remain sourced from saved account data. */
+#trading-dashboard{background:#050b18!important;color:#edf4ff!important}
+#trading-dashboard .ss-market-bar{background:#081426!important;border-color:#1c3555!important}
+#trading-dashboard .ss-layout{gap:16px!important}
+#trading-dashboard .ss-sidebar{background:linear-gradient(180deg,#081326,#050b17)!important;border:1px solid #1b3454!important;border-radius:16px!important}
+#trading-dashboard .ss-side-brand{padding-bottom:22px!important}
+#trading-dashboard .ss-nav.active{background:linear-gradient(90deg,#f4c400,#d99c00)!important;color:#101827!important;border-radius:9px!important;font-weight:800}
+#trading-dashboard .ss-content{background:transparent!important}
+#trading-dashboard .ss-page-head h1{font-size:27px!important;letter-spacing:-.7px;color:#f7faff!important}
+#trading-dashboard .ss-stat{background:linear-gradient(145deg,#101e35,#0a1426)!important;border:1px solid #263e60!important;border-radius:15px!important;box-shadow:0 10px 26px #0005!important;min-height:126px}
+#trading-dashboard .ss-stat:nth-child(1){border-color:#087d5c!important;box-shadow:inset 0 0 24px #00a66b19,0 10px 26px #0005!important}
+#trading-dashboard .ss-stat:nth-child(2){border-color:#145d9e!important}
+#trading-dashboard .ss-stat:nth-child(3){border-color:#6636a6!important}
+#trading-dashboard .ss-stat:nth-child(4){border-color:#9a710b!important}
+#trading-dashboard .ss-home-panel{background:linear-gradient(145deg,#0d1a30,#091426)!important;border:1px solid #263d5d!important;border-radius:15px!important;box-shadow:0 12px 28px #0004!important}
+#trading-dashboard .ss-home-panel-head{border-bottom:1px solid #1d3452!important;padding-bottom:13px!important;margin-bottom:14px!important}
+#trading-dashboard .ss-home-panel-head h2{font-size:16px!important;color:#f1f6ff!important}
+#trading-dashboard .ss-home-panel-head p{color:#839bb9!important}
+#trading-dashboard .ss-home-extra-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);gap:14px;margin:14px 0}
+#trading-dashboard .ss-home-monthly-chart-wrap{height:245px;position:relative}
+#trading-dashboard .ss-home-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+#trading-dashboard .ss-home-calendar-grid span{min-height:28px;display:grid;place-items:center;border-radius:7px;font-size:11px;color:#c5d4e8;background:#0b1a30}
+#trading-dashboard .ss-home-calendar-grid span.day-name{background:transparent;color:#7890ae;font-weight:700}
+#trading-dashboard .ss-home-calendar-grid span.empty{background:transparent}
+#trading-dashboard .ss-home-calendar-grid span.profit{background:#064b39;color:#5af0b6;border:1px solid #087c5c}
+#trading-dashboard .ss-home-calendar-grid span.loss{background:#4b1724;color:#ff8290;border:1px solid #8c2639}
+#trading-dashboard .ss-home-calendar-grid span.today{outline:1px solid #f5c400;outline-offset:1px}
+#trading-dashboard .ss-home-calendar-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:13px;color:#8ea4c0;font-size:10px}
+#trading-dashboard .ss-home-calendar-legend span{display:flex;align-items:center;gap:6px}
+#trading-dashboard .ss-dot-flat{width:8px;height:8px;border-radius:50%;background:#65758c;display:inline-block}
+#trading-dashboard #ss-history.ss-table-panel{border-radius:15px!important}
+#trading-dashboard .ss-primary{background:linear-gradient(110deg,#f5c400,#d89b00)!important;color:#111827!important;border:0!important;font-weight:800!important}
+@media(max-width:900px){#trading-dashboard .ss-home-extra-grid{grid-template-columns:1fr}}
+@media(max-width:760px){#trading-dashboard .ss-home-extra-grid{grid-template-columns:1fr}#trading-dashboard .ss-home-monthly-chart-wrap{height:210px}}
 </style>
 
 <script>
