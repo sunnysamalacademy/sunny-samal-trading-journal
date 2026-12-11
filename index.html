@@ -3755,12 +3755,13 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   if (!content || !overview || !history || !addTrade || !psychology) return;
 
   const homeAnalytics = dashboard.querySelector('#ss-home-analytics');
+  const homeExtraGrid = dashboard.querySelector('#ss-home-extra-grid');
   const homePerformance = dashboard.querySelector('#ss-home-performance');
   const optionOi = dashboard.querySelector("#ss-option-oi");
-  const sections = [toolbar, stats, homeAnalytics, homePerformance, history, addTrade, dhanImport, backtesting, optionOi, reports, psychology, dashboard.querySelector("#ss-ai-coach"), charts, equityCurve, calendar];
+  const sections = [toolbar, stats, homeAnalytics, homeExtraGrid, homePerformance, history, addTrade, dhanImport, backtesting, optionOi, reports, psychology, dashboard.querySelector("#ss-ai-coach"), charts, equityCurve, calendar];
 
   const pageContent = {
-    dashboard: [toolbar, stats, homeAnalytics, homePerformance, history],
+    dashboard: [toolbar, stats, homeAnalytics, homeExtraGrid, homePerformance],
     trades: [history],
     add: [addTrade],
     dhanImport: [dhanImport],
