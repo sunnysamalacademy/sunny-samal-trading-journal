@@ -973,8 +973,9 @@ footer .foot b{color:#dce7d9!important}
         <div class="ss-home-win-content"><div class="ss-home-donut" id="ss-home-donut"><div><strong id="ss-home-winrate">0%</strong><small>Win Rate</small></div></div><div class="ss-home-win-legend"><p><i class="ss-dot-win"></i> Winning Trades <b id="ss-home-wins">0</b></p><p><i class="ss-dot-loss"></i> Losing Trades <b id="ss-home-losses">0</b></p><p class="ss-home-win-total">Total Trades <b id="ss-home-total-trades">0</b></p></div></div></div></section>
       <section id="ss-history" class="ss-table-panel">
         <div class="ss-table-heading"><div><h2>Trade History</h2><p>Your latest executed trades</p></div><div class="ss-table-actions"><input id="ss-trade-search" type="search" placeholder="⌕  Search symbol..."><button class="ss-tool-btn" type="button" onclick="document.getElementById('filter-from').focus()">☷ &nbsp;Date Filter</button></div></div>
-        <div class="ss-date-filters"><label>From <input type="date" id="filter-from"></label><label>To <input type="date" id="filter-to"></label><label>Symbol <select id="ss-history-symbol" style="min-height:29px;background:#171a1f;color:#e7ebf0;border:1px solid #343840;border-radius:4px;padding:5px"><option value="">All Symbols</option><option>NIFTY</option><option>BANKNIFTY</option><option>SENSEX</option><option>FINNIFTY</option><option>OTHER</option></select></label><label>Result <select id="ss-history-result" style="min-height:29px;background:#171a1f;color:#e7ebf0;border:1px solid #343840;border-radius:4px;padding:5px"><option value="">All Results</option><option value="win">Winning</option><option value="loss">Losing</option><option value="breakeven">Break-even</option></select></label><button type="button" id="apply-date-filter" class="ss-small-btn">Apply</button><button type="button" id="reset-date-filter" class="ss-small-btn secondary">Reset</button><button type="button" id="export-trades-csv" class="ss-small-btn">↓ Export CSV</button><button type="button" id="delete-all-trades" class="ss-small-btn" style="background:#8f2634;color:#fff;border-color:#8f2634;">Delete All Trades</button></div>
+        <div class="ss-date-filters"><label>From <input type="date" id="filter-from"></label><label>To <input type="date" id="filter-to"></label><label>Symbol <select id="ss-history-symbol" style="min-height:29px;background:#171a1f;color:#e7ebf0;border:1px solid #343840;border-radius:4px;padding:5px"><option value="">All Symbols</option><option>NIFTY</option><option>BANKNIFTY</option><option>SENSEX</option><option>FINNIFTY</option><option>OTHER</option></select></label><label>Result <select id="ss-history-result" style="min-height:29px;background:#171a1f;color:#e7ebf0;border:1px solid #343840;border-radius:4px;padding:5px"><option value="">All Results</option><option value="win">Winning</option><option value="loss">Losing</option><option value="breakeven">Break-even</option></select></label><button type="button" id="apply-date-filter" class="ss-small-btn">Apply</button><button type="button" id="reset-date-filter" class="ss-small-btn secondary">Reset</button><button type="button" id="export-trades-csv" class="ss-small-btn">↓ Export CSV</button><button type="button" id="ss-full-backup-csv" class="ss-small-btn">↓ Full Backup</button><label class="ss-small-btn" for="ss-restore-csv" style="cursor:pointer">↑ Restore CSV<input id="ss-restore-csv" type="file" accept=".csv,text/csv" style="display:none"></label><button type="button" id="delete-all-trades" class="ss-small-btn" style="background:#8f2634;color:#fff;border-color:#8f2634;">Delete All Trades</button></div>
         <div class="ss-table-scroll"><table class="dash-table ss-trades-table"><thead><tr><th>SYMBOL / DATE</th><th>SIDE</th><th>ENTRY → EXIT</th><th>QTY</th><th>P&amp;L</th><th>R:R</th><th>MOOD BEFORE</th><th>MOOD AFTER</th><th>STRATEGY</th><th>ACTIONS</th></tr></thead><tbody id="dash-trades"><tr><td colspan="10">Loading trades...</td></tr></tbody></table></div>
+        <p id="ss-backup-status" class="ss-status" role="status" aria-live="polite"></p>
         <p id="dash-status" class="ss-status"></p>
       </section>
 
@@ -1239,6 +1240,7 @@ let pnlChart = null;
 let monthlyPnlChart = null;
 let dashboardPnlSparkline = null;
 let latestTradesForExport = [];
+let latestAllTradesForBackup = [];
 let dhanMarketSocket = null;
 let dhanLastServerError = '';
 
@@ -1504,6 +1506,7 @@ async function loadDashboard(session) {
   }
 
   const allTrades = data || [];
+  latestAllTradesForBackup = allTrades;
 
   // Risk management metrics calculated from chronologically ordered saved trades.
   {
@@ -2557,6 +2560,110 @@ document.getElementById('export-trades-csv').addEventListener('click', () => {
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
+});
+
+// Full-account CSV backup and safe restore (current signed-in user's trades only).
+document.getElementById('ss-full-backup-csv').addEventListener('click', () => {
+  const status = document.getElementById('ss-backup-status');
+  const trades = latestAllTradesForBackup || [];
+  if (!trades.length) { if(status) status.textContent='No saved trades are available to back up.'; return; }
+  const columns = [
+    ['Trade Date','trade_date'],['Symbol','symbol'],['Option Type','option_type'],['Side','trade_side'],
+    ['Entry Price','entry_price'],['Exit Price','exit_price'],['Quantity','quantity'],['Charges','charges'],
+    ['Net P&L','pnl'],['Strategy','strategy'],['Notes','notes'],['Mood Before','mood_before'],
+    ['Mood After','mood_after'],['Mistake Type','mistake_type'],['Followed Plan','followed_plan']
+  ];
+  const csvCell = value => {
+    let v = String(value ?? '');
+    if (/^[\\s]*[=+@\\-]/.test(v) && !Number.isFinite(Number(v))) v = "'" + v;
+    return '"' + v.replace(/"/g,'""') + '"';
+  };
+  const csv = '\\uFEFF' + [columns.map(c=>csvCell(c[0])).join(','),...trades.map(t=>columns.map(c=>csvCell(t[c[1]])).join(','))].join('\\r\\n');
+  const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  const a=document.createElement('a'); a.href=url; a.download='sunny-samal-full-backup-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  if(status) status.textContent='Full backup downloaded: '+trades.length+' trade(s). Keep this file somewhere safe.';
+});
+
+document.getElementById('ss-restore-csv').addEventListener('change', async event => {
+  const input=event.target, file=input.files && input.files[0], status=document.getElementById('ss-backup-status');
+  const say=(msg,color)=>{if(status){status.textContent=msg;status.style.color=color||'#f0c674';}};
+  if(!file) return;
+  input.value='';
+  if(!/\\.csv$/i.test(file.name) && file.type!=='text/csv'){say('Please select a CSV backup file.','#ff8b8b');return;}
+  try {
+    const {data:{session:restoreSession}}=await db.auth.getSession();
+    if(!restoreSession){say('Please sign in again before restoring.','#ff8b8b');return;}
+    const raw=await file.text();
+    const parseCsv=source=>{
+      const out=[];let row=[],cell='',quoted=false;
+      for(let i=0;i<source.length;i++){
+        const ch=source[i],next=source[i+1];
+        if(ch==='"'&&quoted&&next==='"'){cell+='"';i++;}
+        else if(ch==='"') quoted=!quoted;
+        else if(ch===','&&!quoted){row.push(cell.trim());cell='';}
+        else if((ch==='\\n'||ch==='\\r')&&!quoted){if(ch==='\\r'&&next==='\\n')i++;row.push(cell.trim());cell='';if(row.some(x=>x!==''))out.push(row);row=[];}
+        else cell+=ch;
+      }
+      row.push(cell.trim());if(row.some(x=>x!==''))out.push(row);return out;
+    };
+    const rows=parseCsv(raw.replace(/^\\uFEFF/,''));
+    if(rows.length<2) throw new Error('CSV has no trade rows.');
+    const normalize=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const headers=rows[0].map(normalize);
+    const col=names=>headers.findIndex(h=>names.includes(h));
+    const idx={
+      trade_date:col(['tradedate','date']),symbol:col(['symbol','tradingsymbol']),option_type:col(['optiontype']),
+      trade_side:col(['side','tradeside','buysell']),entry_price:col(['entryprice','entry']),
+      exit_price:col(['exitprice','exit']),quantity:col(['quantity','qty']),charges:col(['charges','brokerage']),
+      pnl:col(['netpnl','pnl']),strategy:col(['strategy']),notes:col(['notes','note']),
+      mood_before:col(['moodbefore']),mood_after:col(['moodafter']),mistake_type:col(['mistaketype']),
+      followed_plan:col(['followedplan'])
+    };
+    const required=['trade_date','symbol','trade_side','entry_price','exit_price','quantity','pnl'];
+    const missing=required.filter(k=>idx[k]<0);
+    if(missing.length) throw new Error('Missing required CSV columns: '+missing.join(', '));
+    const number=(v,label)=>{const n=Number(String(v||'').replace(/,/g,'').replace(/[₹\\s]/g,''));if(!Number.isFinite(n))throw new Error('Invalid '+label+' value in CSV.');return n;};
+    const parsed=rows.slice(1).map((r,i)=>{
+      const get=k=>idx[k]<0?'':(r[idx[k]]||'');
+      const date=String(get('trade_date')).slice(0,10);
+      if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) throw new Error('Trade date must use YYYY-MM-DD format (row '+(i+2)+').');
+      const symbol=String(get('symbol')).trim().toUpperCase();
+      const side=String(get('trade_side')).trim().toUpperCase();
+      if(!symbol||!['BUY','SELL'].includes(side)) throw new Error('Invalid symbol or BUY/SELL side in row '+(i+2)+'.');
+      const qty=number(get('quantity'),'quantity');
+      if(qty<=0) throw new Error('Quantity must be greater than zero (row '+(i+2)+').');
+      const entry=number(get('entry_price'),'entry price'), exit=number(get('exit_price'),'exit price');
+      const charges=get('charges')===''?0:number(get('charges'),'charges');
+      const pnl=number(get('pnl'),'P&L');
+      const followed=String(get('followed_plan')).toLowerCase();
+      return {user_id:restoreSession.user.id,trade_date:date,symbol,option_type:get('option_type')||null,trade_side:side,
+        entry_price:entry,exit_price:exit,quantity:qty,charges,pnl,strategy:get('strategy')||null,notes:get('notes')||null,
+        mood_before:get('mood_before')||null,mood_after:get('mood_after')||null,mistake_type:get('mistake_type')||null,
+        followed_plan:followed==='true'||followed==='yes'};
+    });
+    if(!parsed.length) throw new Error('No valid trade records found.');
+    const signature=t=>[t.trade_date,t.symbol,t.option_type||'',t.trade_side,t.entry_price,t.exit_price,t.quantity,t.pnl].join('|');
+    const existingRows=latestAllTradesForBackup||[];
+    const existing=new Set(existingRows.map(signature));
+    const seen=new Set();
+    const fresh=parsed.filter(t=>{const k=signature(t);if(existing.has(k)||seen.has(k))return false;seen.add(k);return true;});
+    const skipped=parsed.length-fresh.length;
+    if(!fresh.length){say('Restore complete: all '+parsed.length+' row(s) already exist. No duplicates added.','#f0c674');return;}
+    if(!confirm('Restore '+fresh.length+' new trade(s) from this CSV? '+skipped+' duplicate(s) will be skipped. Existing trades will not be deleted.')) return;
+    const batches=[];for(let i=0;i<fresh.length;i+=50)batches.push(fresh.slice(i,i+50));
+    let inserted=0;
+    for(const batch of batches){
+      const {error}=await db.from('trades').insert(batch);
+      if(error) throw error;
+      inserted+=batch.length;
+      say('Restoring… '+inserted+' / '+fresh.length+' trades');
+    }
+    say('✓ Restored '+inserted+' trade(s). Skipped '+skipped+' duplicate(s). Refreshing your journal…','#35d49a');
+    await loadDashboard(restoreSession);
+  } catch(error) {
+    say(error&&error.message?error.message:'Could not restore this CSV. Check the backup format.','#ff8b8b');
+  }
 });
 
 document.getElementById('delete-all-trades').addEventListener('click', async () => {
