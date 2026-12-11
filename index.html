@@ -2575,10 +2575,10 @@ document.getElementById('ss-full-backup-csv').addEventListener('click', () => {
   ];
   const csvCell = value => {
     let v = String(value ?? '');
-    if (/^[\\s]*[=+@\\-]/.test(v) && !Number.isFinite(Number(v))) v = "'" + v;
+    if (/^[\s]*[=+@\-]/.test(v) && !Number.isFinite(Number(v))) v = "'" + v;
     return '"' + v.replace(/"/g,'""') + '"';
   };
-  const csv = '\\uFEFF' + [columns.map(c=>csvCell(c[0])).join(','),...trades.map(t=>columns.map(c=>csvCell(t[c[1]])).join(','))].join('\\r\\n');
+  const csv = '\uFEFF' + [columns.map(c=>csvCell(c[0])).join(','),...trades.map(t=>columns.map(c=>csvCell(t[c[1]])).join(','))].join('\r\n');
   const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
   const a=document.createElement('a'); a.href=url; a.download='sunny-samal-full-backup-'+new Date().toISOString().slice(0,10)+'.csv';
   document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
@@ -2590,7 +2590,7 @@ document.getElementById('ss-restore-csv').addEventListener('change', async event
   const say=(msg,color)=>{if(status){status.textContent=msg;status.style.color=color||'#f0c674';}};
   if(!file) return;
   input.value='';
-  if(!/\\.csv$/i.test(file.name) && file.type!=='text/csv'){say('Please select a CSV backup file.','#ff8b8b');return;}
+  if(!/\.csv$/i.test(file.name) && file.type!=='text/csv'){say('Please select a CSV backup file.','#ff8b8b');return;}
   try {
     const {data:{session:restoreSession}}=await db.auth.getSession();
     if(!restoreSession){say('Please sign in again before restoring.','#ff8b8b');return;}
@@ -2602,12 +2602,12 @@ document.getElementById('ss-restore-csv').addEventListener('change', async event
         if(ch==='"'&&quoted&&next==='"'){cell+='"';i++;}
         else if(ch==='"') quoted=!quoted;
         else if(ch===','&&!quoted){row.push(cell.trim());cell='';}
-        else if((ch==='\\n'||ch==='\\r')&&!quoted){if(ch==='\\r'&&next==='\\n')i++;row.push(cell.trim());cell='';if(row.some(x=>x!==''))out.push(row);row=[];}
+        else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&next==='\n')i++;row.push(cell.trim());cell='';if(row.some(x=>x!==''))out.push(row);row=[];}
         else cell+=ch;
       }
       row.push(cell.trim());if(row.some(x=>x!==''))out.push(row);return out;
     };
-    const rows=parseCsv(raw.replace(/^\\uFEFF/,''));
+    const rows=parseCsv(raw.replace(/^\uFEFF/,''));
     if(rows.length<2) throw new Error('CSV has no trade rows.');
     const normalize=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
     const headers=rows[0].map(normalize);
@@ -2623,11 +2623,11 @@ document.getElementById('ss-restore-csv').addEventListener('change', async event
     const required=['trade_date','symbol','trade_side','entry_price','exit_price','quantity','pnl'];
     const missing=required.filter(k=>idx[k]<0);
     if(missing.length) throw new Error('Missing required CSV columns: '+missing.join(', '));
-    const number=(v,label)=>{const n=Number(String(v||'').replace(/,/g,'').replace(/[₹\\s]/g,''));if(!Number.isFinite(n))throw new Error('Invalid '+label+' value in CSV.');return n;};
+    const number=(v,label)=>{const n=Number(String(v||'').replace(/,/g,'').replace(/[₹\s]/g,''));if(!Number.isFinite(n))throw new Error('Invalid '+label+' value in CSV.');return n;};
     const parsed=rows.slice(1).map((r,i)=>{
       const get=k=>idx[k]<0?'':(r[idx[k]]||'');
       const date=String(get('trade_date')).slice(0,10);
-      if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) throw new Error('Trade date must use YYYY-MM-DD format (row '+(i+2)+').');
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Trade date must use YYYY-MM-DD format (row '+(i+2)+').');
       const symbol=String(get('symbol')).trim().toUpperCase();
       const side=String(get('trade_side')).trim().toUpperCase();
       if(!symbol||!['BUY','SELL'].includes(side)) throw new Error('Invalid symbol or BUY/SELL side in row '+(i+2)+'.');
