@@ -1056,6 +1056,16 @@ footer .foot b{color:#dce7d9!important}
         <div style="padding:14px 16px;margin:14px 0;background:#2b2112;border:1px solid #715323;border-radius:9px;color:#f4d28b;font-size:12px;line-height:1.65">
           <b>Live data connection not active.</b> This dashboard will show real Dhan option-chain data only after the Dhan Data API is subscribed, secure server credentials are configured, and data-display permissions are confirmed. No sample or fabricated OI values are shown.
         </div>
+        <div style="padding:16px;margin:16px 0;background:#111d2d;border:1px solid #30445f;border-radius:10px">
+          <div style="font-weight:700;margin-bottom:6px">Analyze Option Chain CSV</div>
+          <p style="font-size:12px;color:#a9bad0;margin:0 0 12px">Upload an option-chain CSV containing Strike Price, CE OI and PE OI. Change OI, Volume and LTP columns are optional.</p>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <input id="ss-oi-csv-file" type="file" accept=".csv,text/csv" style="max-width:100%;color:#dce7f5">
+            <button class="ss-primary" id="ss-oi-csv-analyze" type="button">Analyze CSV</button>
+          </div>
+          <div id="ss-oi-csv-status" role="status" aria-live="polite" style="font-size:12px;color:#f0c674;margin-top:10px">No CSV uploaded yet. Analysis will use only the selected file.</div>
+          <details style="margin-top:10px;color:#a9bad0;font-size:11px"><summary style="cursor:pointer">Supported CSV column names</summary><p>Strike / Strike Price, CE OI / Call OI, CE Change OI, CE Volume, CE LTP, PE LTP, PE Volume, PE Change OI, PE OI / Put OI. Header names may vary slightly. OI values must use the same units for calls and puts.</p></details>
+        </div>
         <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:18px 0">
           <div style="min-width:180px;flex:1"><label for="ss-oi-underlying">INDEX</label><select id="ss-oi-underlying"><option value="NIFTY">NIFTY</option><option value="BANKNIFTY">BANK NIFTY</option><option value="SENSEX">SENSEX</option></select></div>
           <div style="min-width:180px;flex:1"><label for="ss-oi-expiry">EXPIRY</label><select id="ss-oi-expiry" disabled><option>Expiry list loads after connection</option></select></div>
@@ -3538,6 +3548,109 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       }
     });
   });
+
+  // CSV-based option-chain analysis (offline; never presented as live data).
+  const oiCsvButton = document.getElementById('ss-oi-csv-analyze');
+  if (oiCsvButton) {
+    oiCsvButton.addEventListener('click', async () => {
+      const fileInput = document.getElementById('ss-oi-csv-file');
+      const status = document.getElementById('ss-oi-csv-status');
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      const say = (message, color) => {
+        if (status) { status.textContent = message; status.style.color = color || '#f0c674'; }
+      };
+      if (!file) { say('Please choose an option-chain CSV file first.', '#ffb36b'); return; }
+      if (!/\\.csv$/i.test(file.name) && file.type !== 'text/csv') { say('Please upload a .csv file.', '#ff8b8b'); return; }
+      oiCsvButton.disabled = true;
+      say('Reading and analyzing CSV…');
+      try {
+        const raw = await file.text();
+        const parseRows = input => {
+          const rows = []; let row = [], cell = '', quoted = false;
+          for (let i = 0; i < input.length; i++) {
+            const ch = input[i], next = input[i + 1];
+            if (ch === '"' && quoted && next === '"') { cell += '"'; i++; }
+            else if (ch === '"') quoted = !quoted;
+            else if (ch === ',' && !quoted) { row.push(cell.trim()); cell = ''; }
+            else if ((ch === '\\n' || ch === '\\r') && !quoted) {
+              if (ch === '\\r' && next === '\\n') i++;
+              row.push(cell.trim()); cell = '';
+              if (row.some(value => value !== '')) rows.push(row);
+              row = [];
+            } else cell += ch;
+          }
+          row.push(cell.trim());
+          if (row.some(value => value !== '')) rows.push(row);
+          return rows;
+        };
+        const rows = parseRows(raw.replace(/^\\uFEFF/, ''));
+        if (rows.length < 2) throw new Error('CSV is empty or has no data rows.');
+        const norm = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const headers = rows[0].map(norm);
+        const findCol = aliases => headers.findIndex(h => aliases.includes(h));
+        const cols = {
+          strike: findCol(['strike','strikeprice','strike_rate']),
+          ceOi: findCol(['ceoi','calloi','callopeninterest','ceopeninterest']),
+          ceChg: findCol(['cechangeoi','ceoi_change','callchangeoi','calloi_change','changeinceoi']),
+          ceVol: findCol(['cevolume','callvolume','volumece']),
+          ceLtp: findCol(['celtp','callltp','ltpce']),
+          peLtp: findCol(['peltp','putltp','ltppe']),
+          peVol: findCol(['pevolume','putvolume','volumepe']),
+          peChg: findCol(['pechangeoi','peoi_change','putchangeoi','putoi_change','changeinpeoi']),
+          peOi: findCol(['peoi','putoi','putopeninterest','peopeninterest'])
+        };
+        if (cols.strike < 0 || cols.ceOi < 0 || cols.peOi < 0) {
+          throw new Error('Required columns not found. Include Strike Price, CE OI (or Call OI), and PE OI (or Put OI).');
+        }
+        const num = value => {
+          const cleaned = String(value || '').replace(/,/g, '').replace(/[₹%\s]/g, '').trim();
+          if (!cleaned || cleaned === '-') return 0;
+          const parsed = Number(cleaned);
+          return Number.isFinite(parsed) ? parsed : NaN;
+        };
+        const data = rows.slice(1).map((r, index) => {
+          const get = key => cols[key] < 0 ? 0 : num(r[cols[key]]);
+          return { strike:get('strike'), ceOi:get('ceOi'), ceChg:get('ceChg'), ceVol:get('ceVol'), ceLtp:get('ceLtp'), peLtp:get('peLtp'), peVol:get('peVol'), peChg:get('peChg'), peOi:get('peOi'), row:index+2 };
+        }).filter(item => Number.isFinite(item.strike) && item.strike > 0);
+        if (!data.length) throw new Error('No valid strike-price rows found in this CSV.');
+        if (data.some(item => !Number.isFinite(item.ceOi) || !Number.isFinite(item.peOi) || !Number.isFinite(item.ceChg) || !Number.isFinite(item.ceVol) || !Number.isFinite(item.ceLtp) || !Number.isFinite(item.peLtp) || !Number.isFinite(item.peVol) || !Number.isFinite(item.peChg))) {
+          throw new Error('Some numeric cells contain invalid values. Check the CSV and try again.');
+        }
+        data.sort((a,b) => a.strike-b.strike);
+        const callTotal = data.reduce((sum,x) => sum+x.ceOi,0);
+        const putTotal = data.reduce((sum,x) => sum+x.peOi,0);
+        let maxPain = null, minPain = Infinity;
+        data.forEach(candidate => {
+          const payout = data.reduce((sum,x) => sum + x.ceOi*Math.max(candidate.strike-x.strike,0) + x.peOi*Math.max(x.strike-candidate.strike,0),0);
+          if (payout < minPain) { minPain = payout; maxPain = candidate.strike; }
+        });
+        const fmt = value => Number(value).toLocaleString('en-IN',{maximumFractionDigits:2});
+        const setText = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
+        setText('ss-oi-call-total',fmt(callTotal));
+        setText('ss-oi-put-total',fmt(putTotal));
+        setText('ss-oi-pcr',callTotal ? (putTotal/callTotal).toFixed(2) : '—');
+        setText('ss-oi-max-pain',maxPain === null ? '—' : fmt(maxPain));
+        const tbody = document.getElementById('ss-oi-chain-rows');
+        if (tbody) {
+          tbody.replaceChildren();
+          data.forEach(x => {
+            const tr=document.createElement('tr');
+            [x.ceOi,x.ceChg,x.ceVol,x.ceLtp,x.strike,x.peLtp,x.peVol,x.peChg,x.peOi].forEach(value => {
+              const td=document.createElement('td'); td.textContent=fmt(value); tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+        }
+        const panel = document.querySelector('#ss-option-oi .ss-panel-tag');
+        if (panel) panel.textContent='CSV ANALYSIS • NOT LIVE';
+        say('Analysis complete: '+data.length+' strike rows from '+file.name+'. Values are from this CSV only, not live market data.', '#72d9a7');
+      } catch (error) {
+        say(error && error.message ? error.message : 'Could not analyze this CSV. Please check its format.', '#ff8b8b');
+      } finally {
+        oiCsvButton.disabled = false;
+      }
+    });
+  }
 
   showPage('dashboard');
 })();
