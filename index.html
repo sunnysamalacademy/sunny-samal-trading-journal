@@ -366,6 +366,19 @@ body{background:#090a0c}
 #trading-dashboard .ss-report-card small{display:block;color:#8b9aaa;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px}
 #trading-dashboard .ss-report-card strong{display:block;color:#edf3f7;font-size:19px;overflow-wrap:anywhere}
 #trading-dashboard .ss-report-card em{display:block;color:#8494a3;font-size:10px;font-style:normal;margin-top:5px}
+#trading-dashboard .ss-report-print-details{margin-top:22px;padding-top:18px;border-top:1px solid #293744}
+#trading-dashboard .ss-report-print-heading h2{font-size:20px;margin:5px 0;color:#edf3f7}
+#trading-dashboard .ss-report-print-heading p{font-size:11px;color:#91a0af;margin:5px 0}
+#trading-dashboard .ss-report-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+#trading-dashboard .ss-report-detail-card{min-width:0;background:#101820;border:1px solid #293744;border-radius:10px;padding:13px}
+#trading-dashboard .ss-report-detail-card h3{font-size:13px;margin:0 0 10px;color:#eaf2ff}
+#trading-dashboard .ss-report-table-wrap{overflow-x:auto}
+#trading-dashboard .ss-report-detail-table{width:100%;border-collapse:collapse;font-size:11px}
+#trading-dashboard .ss-report-detail-table th,#trading-dashboard .ss-report-detail-table td{padding:8px 7px;text-align:left;border-bottom:1px solid #293744;white-space:nowrap}
+#trading-dashboard .ss-report-detail-table th{color:#91a0af;font-size:9px;text-transform:uppercase}
+#trading-dashboard .ss-report-detail-table td:last-child,#trading-dashboard .ss-report-detail-table th:last-child{text-align:right}
+#trading-dashboard .ss-report-disclaimer{font-size:9px;color:#8494a3;line-height:1.6;margin-top:16px}
+@media(max-width:650px){#trading-dashboard .ss-report-detail-grid{grid-template-columns:1fr}}
 #trading-dashboard .ss-report-positive{color:#25d39c!important}
 #trading-dashboard .ss-report-negative{color:#f06b78!important}
 #trading-dashboard .ss-report-insight{background:#0d151d;border:1px solid #25323e;border-radius:9px;padding:14px;color:#cbd6df;font-size:12px;line-height:1.7;margin-top:12px}
@@ -735,6 +748,15 @@ footer .foot b{color:#dce7d9!important}
   #trading-dashboard #ss-reports .ss-report-negative { color: #b42332 !important; }
   #trading-dashboard #ss-reports .ss-report-insight { background: #f5f7fa !important; color: #17212b !important; border-color: #cbd5df !important; }
   #trading-dashboard #ss-reports .ss-report-insight b { color: #087c55 !important; }
+  #trading-dashboard #ss-reports .ss-report-print-details { border-color:#cbd5df !important; }
+  #trading-dashboard #ss-reports .ss-report-print-heading h2,
+  #trading-dashboard #ss-reports .ss-report-detail-card h3 { color:#17212b !important; }
+  #trading-dashboard #ss-reports .ss-report-print-heading p,
+  #trading-dashboard #ss-reports .ss-report-disclaimer { color:#526170 !important; }
+  #trading-dashboard #ss-reports .ss-report-detail-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  #trading-dashboard #ss-reports .ss-report-detail-card { background:#fff !important; border:1px solid #cbd5df !important; break-inside:avoid; }
+  #trading-dashboard #ss-reports .ss-report-detail-table th,
+  #trading-dashboard #ss-reports .ss-report-detail-table td { color:#17212b !important; border-color:#d9e0e7 !important; }
 }
 </style>
 <style>
@@ -1112,7 +1134,7 @@ footer .foot b{color:#dce7d9!important}
 
       <section id="ss-reports" class="ss-chart-panel">
         <div class="ss-report-export-row" style="display:flex;justify-content:flex-end;margin:0 0 14px">
-          <button id="ss-download-report-pdf" class="ss-primary" type="button" onclick="window.print()">⬇ Download PDF</button>
+          <button id="ss-download-report-pdf" class="ss-primary" type="button" onclick="window.print()">⬇ Export PDF / Print</button>
         </div>
         <div class="ss-section-title"><div><div class="ss-eyebrow">TRADE STATISTICS</div><h2>Trading Performance Reports</h2><p>Automatically calculated from your saved trades and selected date filter.</p></div></div>
         <div class="ss-report-grid">
@@ -1136,6 +1158,19 @@ footer .foot b{color:#dce7d9!important}
           <article class="ss-report-card"><small>Lowest Daily P&amp;L</small><strong id="risk-worst-day" class="ss-report-negative">₹0.00</strong><em id="risk-worst-day-date">No daily losses recorded</em></article>
         </div>
         <div id="report-insight" class="ss-report-insight">Add trades to see your performance insights here.</div>
+        <div class="ss-report-print-details">
+          <div class="ss-report-print-heading">
+            <div class="ss-eyebrow">SUNNY SAMAL TRADING JOURNAL</div>
+            <h2>Performance Summary</h2>
+            <p id="ss-report-period">Selected trading period</p>
+            <p id="ss-report-generated"></p>
+          </div>
+          <div class="ss-report-detail-grid">
+            <div class="ss-report-detail-card"><h3>Monthly P&amp;L</h3><div class="ss-report-table-wrap"><table class="ss-report-detail-table"><thead><tr><th>Month</th><th>Trades</th><th>Net P&amp;L</th></tr></thead><tbody id="ss-report-monthly-rows"><tr><td colspan="3">No trades in this period</td></tr></tbody></table></div></div>
+            <div class="ss-report-detail-card"><h3>Symbol-wise Performance</h3><div class="ss-report-table-wrap"><table class="ss-report-detail-table"><thead><tr><th>Symbol</th><th>Trades</th><th>Net P&amp;L</th></tr></thead><tbody id="ss-report-symbol-rows"><tr><td colspan="3">No trades in this period</td></tr></tbody></table></div></div>
+          </div>
+          <p class="ss-report-disclaimer">This report is generated from trades saved in your journal. Figures reflect recorded entries and charges. Past performance does not guarantee future results.</p>
+        </div>
       </section>
 <section id="ss-psychology" class="ss-chart-panel">
   <div class="ss-section-title">
@@ -1807,6 +1842,51 @@ if (worstMoodElement) {
     else reportInsight.textContent = `Your win rate is ${(winners.length / trades.length * 100).toFixed(1)}%. Average win: ${money(avgWin)}. Average loss: ${money(avgLoss)}. Review the symbols and setups behind your largest losses.`;
   }
 
+
+  // Build print-ready monthly and symbol summaries from the same filtered trade set.
+  const reportPeriod = document.getElementById('ss-report-period');
+  const reportGenerated = document.getElementById('ss-report-generated');
+  const periodLabel = fromDate || toDate
+    ? `${fromDate || 'All dates'} to ${toDate || 'Present'}`
+    : 'All recorded trading dates';
+  if (reportPeriod) reportPeriod.textContent = `Period: ${periodLabel} · ${trades.length} trades`;
+  if (reportGenerated) reportGenerated.textContent = `Generated: ${new Date().toLocaleString('en-IN')}`;
+  const renderReportRows = (bodyId, rows) => {
+    const body = document.getElementById(bodyId);
+    if (!body) return;
+    body.replaceChildren();
+    if (!rows.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 3; td.textContent = 'No trades in this period';
+      tr.appendChild(td); body.appendChild(tr); return;
+    }
+    rows.forEach(item => {
+      const tr = document.createElement('tr');
+      [item.label, String(item.count), money(item.pnl)].forEach((value, index) => {
+        const td = document.createElement('td'); td.textContent = value;
+        if (index === 2) td.style.color = item.pnl < 0 ? '#ef6262' : '#25d39c';
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  };
+  const monthlyReport = {};
+  trades.forEach(t => {
+    const date = String(t.trade_date || '').slice(0, 10);
+    const key = date.slice(0, 7);
+    if (!/^\\d{4}-\\d{2}$/.test(key)) return;
+    if (!monthlyReport[key]) monthlyReport[key] = { count: 0, pnl: 0 };
+    monthlyReport[key].count++;
+    monthlyReport[key].pnl += Number(t.pnl || 0);
+  });
+  renderReportRows('ss-report-monthly-rows', Object.entries(monthlyReport).sort((a,b) => b[0].localeCompare(a[0])).map(([key,v]) => ({
+    label: new Date(key + '-01T00:00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'}),
+    count: v.count, pnl: v.pnl
+  })));
+  renderReportRows('ss-report-symbol-rows', Object.entries(symbolTotals).sort((a,b) => b[1]-a[1]).map(([symbol,pnl]) => ({
+    label: symbol || 'Other', count: trades.filter(t => (t.symbol || 'Other') === symbol).length, pnl
+  })));
 
   const totalPnlElement = document.getElementById('dash-total');
   totalPnlElement.textContent = money(total);
