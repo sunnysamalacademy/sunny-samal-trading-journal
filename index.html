@@ -1133,9 +1133,11 @@ footer .foot b{color:#dce7d9!important}
       </section>
 
       <section id="ss-reports" class="ss-chart-panel">
-        <div class="ss-report-export-row" style="display:flex;justify-content:flex-end;margin:0 0 14px">
+        <div class="ss-report-export-row" style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:0 0 14px">
           <button id="ss-download-report-pdf" class="ss-primary" type="button" onclick="window.print()">⬇ Export PDF / Print</button>
+          <button id="ss-export-all-excel" class="ss-primary" type="button">⬇ Export All Trades to Excel</button>
         </div>
+        <p style="color:#9aafb5;font-size:12px;margin:-5px 0 14px">Excel workbook includes every saved trade, monthly P&amp;L, symbol-wise P&amp;L and chart-ready data. Use Insert → Column → 3-D Column in Excel to create the 3D charts.</p>
         <div class="ss-section-title"><div><div class="ss-eyebrow">TRADE STATISTICS</div><h2>Trading Performance Reports</h2><p>Automatically calculated from your saved trades and selected date filter.</p></div></div>
         <div class="ss-report-grid">
           <article class="ss-report-card"><small>Winning Trades</small><strong id="report-wins" class="ss-report-positive">0</strong><em id="report-wins-sub">0% of all trades</em></article>
@@ -1258,6 +1260,7 @@ footer .foot b{color:#dce7d9!important}
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
@@ -1523,6 +1526,42 @@ document.getElementById('signup-form').addEventListener('submit', async (e) => {
   authMessage.textContent = error ? error.message : 'Account created! Please check your email for verification.';
 });
 
+document.getElementById('ss-export-all-excel')?.addEventListener('click', () => {
+  const trades = [...(latestAllTradesForBackup || [])].sort((a,b) => String(a.trade_date || '').localeCompare(String(b.trade_date || '')));
+  if (!trades.length) { alert('No saved trades found to export.'); return; }
+  if (!window.XLSX) { alert('Excel export library did not load. Please refresh and try again.'); return; }
+  const wb = XLSX.utils.book_new();
+  const detailRows = trades.map((t, i) => ({
+    'No.': i + 1, 'Trade Date': t.trade_date || '', Symbol: t.symbol || '',
+    'Option Type': t.option_type || '', Side: t.trade_side || '',
+    'Entry Price': Number(t.entry_price || 0), 'Exit Price': Number(t.exit_price || 0),
+    Quantity: Number(t.quantity || 0), Charges: Number(t.charges || 0),
+    'Net P&L': Number(t.pnl || 0), Strategy: t.strategy || '', Notes: t.notes || '',
+    'Mood Before': t.mood_before || '', 'Mood After': t.mood_after || '',
+    'Mistake Type': t.mistake_type || '', 'Followed Plan': t.followed_plan || ''
+  }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows), 'All Trades');
+  const monthly = {};
+  const symbols = {};
+  trades.forEach(t => {
+    const monthKey = String(t.trade_date || '').slice(0,7);
+    const symbol = t.symbol || 'OTHER';
+    const pnl = Number(t.pnl || 0);
+    if (monthKey) { if (!monthly[monthKey]) monthly[monthKey] = { Month: monthKey, Trades: 0, 'Net P&L': 0 }; monthly[monthKey].Trades++; monthly[monthKey]['Net P&L'] += pnl; }
+    if (!symbols[symbol]) symbols[symbol] = { Symbol: symbol, Trades: 0, 'Net P&L': 0 };
+    symbols[symbol].Trades++; symbols[symbol]['Net P&L'] += pnl;
+  });
+  const monthlyRows = Object.values(monthly).sort((a,b) => a.Month.localeCompare(b.Month)).map(x => ({...x, 'Net P&L': Number(x['Net P&L'].toFixed(2))}));
+  const symbolRows = Object.values(symbols).sort((a,b) => a.Symbol.localeCompare(b.Symbol)).map(x => ({...x, 'Net P&L': Number(x['Net P&L'].toFixed(2))}));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(monthlyRows), 'Monthly P&L');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(symbolRows), 'Symbol P&L');
+  const chartRows = [['3D Chart Data','Trades','Net P&L (₹)'], ...monthlyRows.map(x => [x.Month,x.Trades,x['Net P&L']])];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(chartRows), 'Monthly Chart Data');
+  const symbolChartRows = [['Symbol','Trades','Net P&L (₹)'], ...symbolRows.map(x => [x.Symbol,x.Trades,x['Net P&L']])];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(symbolChartRows), 'Symbol Chart Data');
+  const fileDate = new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, 'Sunny-Samal-Trading-Journal-All-Trades-' + fileDate + '.xlsx');
+});
 async function loadDashboard(session) {
   showDashboardPage(!!session);
   if (!session) return;
