@@ -929,6 +929,7 @@ footer .foot b{color:#dce7d9!important}
       <a class="ss-nav" href="#ss-add-trade"><span>＋</span> Add New Trade</a>
       <a class="ss-nav" href="#ss-dhan-import"><span>⇩</span> Import Dhan Trades</a>
       <a class="ss-nav" href="#ss-backtesting"><span>⌁</span> NIFTY Backtesting</a>
+      <a class="ss-nav" href="#ss-option-oi"><span>◎</span> Options OI Dashboard</a>
       <div class="ss-nav-label">PERFORMANCE</div>
       <a class="ss-nav" href="#ss-reports"><span>▥</span> Performance Reports</a>
       <a class="ss-nav" href="#ss-psychology"><span>🧠</span> Psychology Analytics</a>
@@ -1049,6 +1050,31 @@ footer .foot b{color:#dce7d9!important}
         </form>
         <div id="ss-dhan-preview-results" style="margin-top:18px"></div>
         <p class="ss-status">Your credentials are sent securely to the backend for this request only. They are not saved in this browser or journal database.</p>
+      </section>
+      <section id="ss-option-oi" class="ss-chart-panel" style="display:block">
+        <div class="ss-section-title"><div><div class="ss-eyebrow">DERIVATIVES MARKET</div><h2>Options OI Dashboard</h2><p>Live option-chain analytics for NIFTY, BANK NIFTY and SENSEX.</p></div><span class="ss-panel-tag">LIVE DATA • PENDING CONNECTION</span></div>
+        <div style="padding:14px 16px;margin:14px 0;background:#2b2112;border:1px solid #715323;border-radius:9px;color:#f4d28b;font-size:12px;line-height:1.65">
+          <b>Live data connection not active.</b> This dashboard will show real Dhan option-chain data only after the Dhan Data API is subscribed, secure server credentials are configured, and data-display permissions are confirmed. No sample or fabricated OI values are shown.
+        </div>
+        <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:18px 0">
+          <div style="min-width:180px;flex:1"><label for="ss-oi-underlying">INDEX</label><select id="ss-oi-underlying"><option value="NIFTY">NIFTY</option><option value="BANKNIFTY">BANK NIFTY</option><option value="SENSEX">SENSEX</option></select></div>
+          <div style="min-width:180px;flex:1"><label for="ss-oi-expiry">EXPIRY</label><select id="ss-oi-expiry" disabled><option>Expiry list loads after connection</option></select></div>
+          <button class="ss-primary" id="ss-oi-refresh" type="button" disabled title="Activate the secure Dhan Data API connection first">Load Live Option Chain</button>
+        </div>
+        <div class="ss-stats" style="grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0">
+          <article class="ss-stat"><div class="ss-stat-label">CALL OI</div><div class="ss-stat-value" id="ss-oi-call-total">—</div><div class="ss-stat-note">Waiting for live feed</div></article>
+          <article class="ss-stat"><div class="ss-stat-label">PUT OI</div><div class="ss-stat-value" id="ss-oi-put-total">—</div><div class="ss-stat-note">Waiting for live feed</div></article>
+          <article class="ss-stat"><div class="ss-stat-label">PCR</div><div class="ss-stat-value" id="ss-oi-pcr">—</div><div class="ss-stat-note">Put OI ÷ Call OI</div></article>
+          <article class="ss-stat"><div class="ss-stat-label">MAX PAIN</div><div class="ss-stat-value" id="ss-oi-max-pain">—</div><div class="ss-stat-note">Calculated from live chain</div></article>
+        </div>
+        <div class="ss-table-scroll" style="margin-top:16px">
+          <table class="ss-trades-table" style="min-width:900px">
+            <thead><tr><th colspan="4" style="text-align:center">CALL (CE)</th><th style="text-align:center">STRIKE</th><th colspan="4" style="text-align:center">PUT (PE)</th></tr>
+            <tr><th>OI</th><th>CHANGE OI</th><th>VOLUME</th><th>LTP</th><th>PRICE</th><th>LTP</th><th>VOLUME</th><th>CHANGE OI</th><th>OI</th></tr></thead>
+            <tbody id="ss-oi-chain-rows"><tr><td colspan="9" style="text-align:center;padding:26px;color:#91a6c0">Live option-chain rows will appear here after the secure data connection is activated.</td></tr></tbody>
+          </table>
+        </div>
+        <p style="font-size:11px;color:#91a6c0;margin-top:12px">OI and Change in OI are displayed in the units returned by the market-data provider. PCR and Max Pain are calculated from the selected expiry's option chain.</p>
       </section>
       <section id="ss-backtesting" class="ss-chart-panel ss-backtest-panel">
         <div class="ss-section-title"><div><div class="ss-eyebrow">STRATEGY TESTER</div><h2>NIFTY Backtesting</h2><p>Backtest NIFTY using daily index data or a specific NIFTY option contract using historical candle CSV.</p></div><span class="ss-panel-tag">CSV • LOCAL TEST</span></div>
@@ -3342,7 +3368,8 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
 
   const homeAnalytics = dashboard.querySelector('#ss-home-analytics');
   const homePerformance = dashboard.querySelector('#ss-home-performance');
-  const sections = [toolbar, stats, homeAnalytics, homePerformance, history, addTrade, dhanImport, backtesting, reports, psychology, dashboard.querySelector("#ss-ai-coach"), charts, equityCurve, calendar];
+  const optionOi = dashboard.querySelector("#ss-option-oi");
+  const sections = [toolbar, stats, homeAnalytics, homePerformance, history, addTrade, dhanImport, backtesting, optionOi, reports, psychology, dashboard.querySelector("#ss-ai-coach"), charts, equityCurve, calendar];
 
   const pageContent = {
     dashboard: [toolbar, stats, homeAnalytics, homePerformance, history],
@@ -3350,6 +3377,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     add: [addTrade],
     dhanImport: [dhanImport],
     backtesting: [backtesting],
+    optionOi: [optionOi],
     reports: [reports],
     psychology: [psychology],
     aiCoach: [dashboard.querySelector("#ss-ai-coach")],
@@ -3364,6 +3392,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     add: ['Add New Trade', 'Record a trade with execution and psychology details.'],
     dhanImport: ['Import Dhan Trades', 'Connect your Dhan account and preview executed trades before import.'],
     backtesting: ['NIFTY Backtesting', 'Test NIFTY index or a selected CE/PE contract with historical candle CSV data.'],
+    optionOi: ['Options OI Dashboard', 'View live option-chain open interest for NIFTY, BANK NIFTY and SENSEX.'],
     reports: ['Performance Reports', 'Review your trading statistics and performance insights.'],
     psychology: ['Psychology Analytics', 'Understand your trading emotions and discipline.'],
     aiCoach: ['AI Trade Coach', 'Get an educational review of your saved trading records.'],
@@ -3399,6 +3428,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       add: '#ss-add-trade',
       dhanImport: '#ss-dhan-import',
       backtesting: '#ss-backtesting',
+      optionOi: '#ss-option-oi',
       reports: '#ss-reports',
       psychology: '#ss-psychology',
       aiCoach: '#ss-ai-coach',
@@ -3441,6 +3471,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         '#ss-add-trade': 'add',
         '#ss-dhan-import': 'dhanImport',
         '#ss-backtesting': 'backtesting',
+        '#ss-option-oi': 'optionOi',
         '#ss-reports': 'reports',
         '#ss-psychology': 'psychology',
         '#ss-ai-coach': 'aiCoach',
