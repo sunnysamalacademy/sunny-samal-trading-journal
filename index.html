@@ -2572,7 +2572,7 @@ tradeForm.addEventListener('submit', async (e) => {
     const side = document.getElementById('trade-side').value;
     if (![entry, exit, quantity, charges].every(Number.isFinite) || entry <= 0 || exit <= 0 || quantity <= 0 || charges < 0) throw new Error('Please enter valid positive prices and quantity, and non-negative charges.');
     const tradeDateValue = document.getElementById('trade-date').value;
-    if (!tradeDateValue || !/^\\d{4}-\\d{2}-\\d{2}$/.test(tradeDateValue)) throw new Error('Please select a valid trade date.');
+    if (!tradeDateValue || !/^\d{4}-\d{2}-\d{2}$/.test(tradeDateValue)) throw new Error('Please select a valid trade date.');
     if (!['BUY', 'SELL'].includes(side)) throw new Error('Please select a valid trade side.');
 
     const grossPnl = side === 'BUY' ? (exit - entry) * quantity : (entry - exit) * quantity;
