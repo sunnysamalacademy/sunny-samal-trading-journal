@@ -1559,6 +1559,43 @@ document.getElementById('ss-export-all-excel')?.addEventListener('click', () => 
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(chartRows), 'Monthly Chart Data');
   const symbolChartRows = [['Symbol','Trades','Net P&L (₹)'], ...symbolRows.map(x => [x.Symbol,x.Trades,x['Net P&L']])];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(symbolChartRows), 'Symbol Chart Data');
+  // Add readable widths and number formats to the exported workbook.
+  const setSheetLayout = (name, widths, moneyColumns=[]) => {
+    const ws = wb.Sheets[name]; if (!ws) return;
+    ws['!cols'] = widths.map(wch => ({ wch }));
+    const range = XLSX.utils.decode_range(ws['!ref'] || 'A1:A1');
+    for (let row=1; row<=range.e.r; row++) {
+      moneyColumns.forEach(col => {
+        const cell = ws[XLSX.utils.encode_cell({r:row,c:col})];
+        if (cell && typeof cell.v === 'number') cell.z = '₹#,##0.00;[Red]-₹#,##0.00';
+      });
+    }
+    ws['!autofilter'] = { ref: ws['!ref'] };
+    ws['!freeze'] = { xSplit: 0, ySplit: 1 };
+  };
+  setSheetLayout('All Trades',[7,14,16,13,10,14,14,12,12,16,22,32,16,16,22,16],[5,6,8,9]);
+  setSheetLayout('Monthly P&L',[16,12,20],[2]);
+  setSheetLayout('Symbol P&L',[18,12,20],[2]);
+  setSheetLayout('Monthly Chart Data',[22,12,20],[2]);
+  setSheetLayout('Symbol Chart Data',[18,12,20],[2]);
+  const guide = [
+    ['SUNNY SAMAL TRADING JOURNAL — EXCEL GUIDE'],
+    ['This workbook contains all saved trades for the signed-in account at the time of export.'],
+    ['All Trades: complete trade-level data. Monthly P&L and Symbol P&L: summarized totals.'],
+    ['CREATE A 3-D MONTHLY P&L CHART'],
+    ['1. Open the Monthly Chart Data sheet and select columns A and C, including the headers.'],
+    ['2. In Excel, choose Insert → Column or Bar Chart → 3-D Column → Clustered 3-D Column.'],
+    ['3. Set chart title to Monthly Net P&L (₹).'],
+    ['CREATE A 3-D SYMBOL P&L CHART'],
+    ['1. Open the Symbol Chart Data sheet and select columns A and C, including the headers.'],
+    ['2. Choose Insert → Column or Bar Chart → 3-D Column → Clustered 3-D Column.'],
+    ['3. Set chart title to Symbol-wise Net P&L (₹).'],
+    ['Note: This browser-based Excel export creates chart-ready sheets; Excel itself creates the native 3-D charts when you follow the steps above.'],
+    ['Backup tip: Keep the Full Backup CSV separately. Do not share this workbook publicly because it contains your trading records.']
+  ];
+  const guideSheet = XLSX.utils.aoa_to_sheet(guide);
+  guideSheet['!cols'] = [{wch:115}];
+  XLSX.utils.book_append_sheet(wb, guideSheet, 'Read Me - 3D Charts');
   const fileDate = new Date().toISOString().slice(0,10);
   XLSX.writeFile(wb, 'Sunny-Samal-Trading-Journal-All-Trades-' + fileDate + '.xlsx');
 });
