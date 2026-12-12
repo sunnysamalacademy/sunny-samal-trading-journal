@@ -674,6 +674,42 @@ footer .foot b{color:#dce7d9!important}
 @media(max-width:650px){header{height:66px}.hero h1{font-size:46px;letter-spacing:-2.5px}.cards{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.public-section{padding:62px 0}.pricecard{padding:27px 20px}.symbols{gap:15px;font-size:10px}#access .auth-card{padding:24px}}
 @media(max-width:420px){.hero h1{font-size:39px}.steps{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
 
+
+/* IPO dashboard */
+#trading-dashboard .ss-ipo-notice{padding:13px 16px;margin:14px 0;background:#1b2434;border:1px solid #385276;border-radius:10px;color:#bcd0eb;font-size:12px;line-height:1.6}
+#trading-dashboard .ss-ipo-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0}
+#trading-dashboard .ss-ipo-kpis article{padding:17px;background:linear-gradient(145deg,#101f36,#0a1425);border:1px solid #263e60;border-radius:13px;min-height:105px;display:flex;flex-direction:column;gap:7px}
+#trading-dashboard .ss-ipo-kpis small{font-size:10px;letter-spacing:1px;color:#91a9c8;font-weight:800}
+#trading-dashboard .ss-ipo-kpis strong{font-size:25px;color:#f4f7fc}
+#trading-dashboard .ss-ipo-kpis span{font-size:10px;color:#8198b7}
+#trading-dashboard .ss-ipo-controls{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+#trading-dashboard .ss-ipo-controls input,#trading-dashboard .ss-ipo-controls select{min-height:40px;background:#0c192c;color:#e8f0fc;border:1px solid #2a4262;border-radius:8px;padding:8px 11px}
+#trading-dashboard .ss-ipo-controls input{flex:1;min-width:210px}
+#trading-dashboard .ss-ipo-table-wrap{overflow:auto;border:1px solid #263e60;border-radius:12px;background:#091426}
+#trading-dashboard .ss-ipo-table{width:100%;min-width:1050px;border-collapse:collapse;font-size:11px}
+#trading-dashboard .ss-ipo-table th{padding:13px 11px;text-align:left;background:#12233c;color:#9eb5d4;font-size:9px;letter-spacing:.7px;white-space:nowrap}
+#trading-dashboard .ss-ipo-table td{padding:13px 11px;border-top:1px solid #1d304a;color:#d9e5f5;white-space:nowrap}
+#trading-dashboard .ss-ipo-table tbody tr:hover{background:#10213a}
+#trading-dashboard .ss-ipo-name{font-weight:800;color:#f4f7fc;white-space:normal;min-width:175px}
+#trading-dashboard .ss-ipo-name button{padding:0;background:none;border:0;color:#f4f7fc;text-align:left;font:inherit;cursor:pointer}
+#trading-dashboard .ss-ipo-sub{display:block;margin-top:4px;color:#8098b8;font-size:9px}
+#trading-dashboard .ss-ipo-status{display:inline-block;padding:5px 8px;border-radius:20px;background:#1c2c42;color:#b8cce5;font-size:9px;font-weight:800}
+#trading-dashboard .ss-ipo-status.open{background:#123d31;color:#68e0b0}
+#trading-dashboard .ss-ipo-status.upcoming{background:#3a3016;color:#f2d47c}
+#trading-dashboard .ss-ipo-gmp{font-weight:800;color:#70dfad}
+#trading-dashboard .ss-ipo-gmp.negative{color:#ff929d}
+#trading-dashboard .ss-ipo-empty{text-align:center!important;padding:35px!important;color:#8ea4c0!important;white-space:normal!important}
+#trading-dashboard .ss-ipo-detail{margin-top:16px;padding:18px;background:#0d1b30;border:1px solid #365273;border-radius:12px;color:#dbe7f6}
+#trading-dashboard .ss-ipo-detail h3{margin:0 0 12px;color:#fff}
+#trading-dashboard .ss-ipo-detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#trading-dashboard .ss-ipo-detail-grid div{padding:10px;background:#12233a;border-radius:8px}
+#trading-dashboard .ss-ipo-detail-grid small{display:block;color:#91a8c7;font-size:9px;margin-bottom:5px}
+#trading-dashboard .ss-ipo-detail-grid b{font-size:13px}
+#trading-dashboard .ss-ipo-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;color:#8097b6;font-size:10px}
+#trading-dashboard .ss-ipo-footer a{color:#f2c94c}
+@media(max-width:800px){#trading-dashboard .ss-ipo-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#trading-dashboard .ss-ipo-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:450px){#trading-dashboard .ss-ipo-detail-grid{grid-template-columns:1fr}}
+
 </style>
   <style>
 @media (max-width: 768px) {
@@ -952,6 +988,7 @@ footer .foot b{color:#dce7d9!important}
       <a class="ss-nav" href="#ss-dhan-import"><span>⇩</span> Import Dhan Trades</a>
       <a class="ss-nav" href="#ss-backtesting"><span>⌁</span> NIFTY Backtesting</a>
       <a class="ss-nav" href="#ss-option-oi"><span>◎</span> Options OI Dashboard</a>
+      <a class="ss-nav" href="#ss-ipo-dashboard"><span>📈</span> IPO Dashboard</a>
       <div class="ss-nav-label">PERFORMANCE</div>
       <a class="ss-nav" href="#ss-reports"><span>▥</span> Performance Reports</a>
       <a class="ss-nav" href="#ss-psychology"><span>🧠</span> Psychology Analytics</a>
@@ -1119,6 +1156,25 @@ footer .foot b{color:#dce7d9!important}
           </table>
         </div>
         <p style="font-size:11px;color:#91a6c0;margin-top:12px">OI and Change in OI are displayed in the units returned by the market-data provider. PCR and Max Pain are calculated from the selected expiry's option chain.</p>
+      </section>
+
+      <section id="ss-ipo-dashboard" class="ss-chart-panel" style="display:block">
+        <div class="ss-section-title"><div><div class="ss-eyebrow">INDIAN PRIMARY MARKET</div><h2>IPO Dashboard</h2><p>Track Mainboard &amp; SME IPOs, GMP, subscription and listing updates.</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="ss-panel-tag" id="ss-ipo-updated">DATA NOT LOADED</span><button class="ss-primary" id="ss-ipo-refresh" type="button">↻ Refresh IPOs</button></div></div>
+        <div class="ss-ipo-notice" id="ss-ipo-notice" role="status" aria-live="polite">IPO data loads from a public market-data feed. GMP is unofficial and may be delayed. Verify all details before applying.</div>
+        <div class="ss-ipo-kpis">
+          <article><small>TRACKED IPOs</small><strong id="ss-ipo-total">—</strong><span>All statuses</span></article>
+          <article><small>OPEN NOW</small><strong id="ss-ipo-open">—</strong><span>Currently accepting bids</span></article>
+          <article><small>UPCOMING</small><strong id="ss-ipo-upcoming">—</strong><span>Not yet open</span></article>
+          <article><small>MAINBOARD / SME</small><strong id="ss-ipo-board-count">—</strong><span>Tracked issues</span></article>
+        </div>
+        <div class="ss-ipo-controls">
+          <input id="ss-ipo-search" type="search" placeholder="Search IPO or company name..." aria-label="Search IPOs">
+          <select id="ss-ipo-board" aria-label="Filter by board"><option value="ALL">All Boards</option><option value="MAINBOARD">Mainboard</option><option value="SME">SME</option></select>
+          <select id="ss-ipo-status" aria-label="Filter by status"><option value="ALL">All Status</option><option value="UPCOMING">Upcoming</option><option value="OPEN">Open</option><option value="CLOSED">Closed</option><option value="LISTED">Listed</option></select>
+        </div>
+        <div class="ss-ipo-table-wrap"><table class="ss-ipo-table"><thead><tr><th>IPO / COMPANY</th><th>BOARD</th><th>STATUS</th><th>PRICE BAND</th><th>LOT SIZE</th><th>ISSUE SIZE</th><th>GMP</th><th>SUBSCRIPTION</th><th>OPEN – CLOSE</th></tr></thead><tbody id="ss-ipo-rows"><tr><td colspan="9" class="ss-ipo-empty">Click “Refresh IPOs” to load current IPO data.</td></tr></tbody></table></div>
+        <div id="ss-ipo-detail" class="ss-ipo-detail" hidden></div>
+        <div class="ss-ipo-footer"><span>Market data: <a href="https://www.xflot.com/api-docs" target="_blank" rel="noopener">Xflot public API</a>. Please retain source attribution.</span><span>GMP is unofficial, not exchange data, and is not a guaranteed listing price.</span></div>
       </section>
       <section id="ss-backtesting" class="ss-chart-panel ss-backtest-panel">
         <div class="ss-section-title"><div><div class="ss-eyebrow">STRATEGY TESTER</div><h2>NIFTY Backtesting</h2><p>Backtest NIFTY using daily index data or a specific NIFTY option contract using historical candle CSV.</p></div><span class="ss-panel-tag">CSV • LOCAL TEST</span></div>
@@ -3758,7 +3814,8 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   const homeExtraGrid = dashboard.querySelector('#ss-home-extra-grid');
   const homePerformance = dashboard.querySelector('#ss-home-performance');
   const optionOi = dashboard.querySelector("#ss-option-oi");
-  const sections = [toolbar, stats, homeAnalytics, homeExtraGrid, homePerformance, history, addTrade, dhanImport, backtesting, optionOi, reports, psychology, dashboard.querySelector("#ss-ai-coach"), charts, equityCurve, calendar];
+  const ipoDashboard = dashboard.querySelector("#ss-ipo-dashboard");
+  const sections = [toolbar, stats, homeAnalytics, homeExtraGrid, homePerformance, history, addTrade, dhanImport, backtesting, optionOi, ipoDashboard, reports, psychology, dashboard.querySelector("#ss-ai-coach"), charts, equityCurve, calendar];
 
   const pageContent = {
     dashboard: [toolbar, stats, homeAnalytics, homeExtraGrid, homePerformance],
@@ -3767,6 +3824,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     dhanImport: [dhanImport],
     backtesting: [backtesting],
     optionOi: [optionOi],
+    ipoDashboard: [ipoDashboard],
     reports: [reports],
     psychology: [psychology],
     aiCoach: [dashboard.querySelector("#ss-ai-coach")],
@@ -3782,6 +3840,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     dhanImport: ['Import Dhan Trades', 'Connect your Dhan account and preview executed trades before import.'],
     backtesting: ['NIFTY Backtesting', 'Test NIFTY index or a selected CE/PE contract with historical candle CSV data.'],
     optionOi: ['Options OI Dashboard', 'View live option-chain open interest for NIFTY, BANK NIFTY and SENSEX.'],
+    ipoDashboard: ['IPO Dashboard', 'Track Indian Mainboard and SME IPOs, GMP, subscription and listing updates.'],
     reports: ['Performance Reports', 'Review your trading statistics and performance insights.'],
     psychology: ['Psychology Analytics', 'Understand your trading emotions and discipline.'],
     aiCoach: ['AI Trade Coach', 'Get an educational review of your saved trading records.'],
@@ -3818,6 +3877,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       dhanImport: '#ss-dhan-import',
       backtesting: '#ss-backtesting',
       optionOi: '#ss-option-oi',
+      ipoDashboard: '#ss-ipo-dashboard',
       reports: '#ss-reports',
       psychology: '#ss-psychology',
       aiCoach: '#ss-ai-coach',
@@ -3861,6 +3921,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         '#ss-dhan-import': 'dhanImport',
         '#ss-backtesting': 'backtesting',
         '#ss-option-oi': 'optionOi',
+        '#ss-ipo-dashboard': 'ipoDashboard',
         '#ss-reports': 'reports',
         '#ss-psychology': 'psychology',
         '#ss-ai-coach': 'aiCoach',
@@ -4035,6 +4096,82 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
 })();
 </script>
 
+
+
+<script>
+(function(){
+  const root=document.getElementById('trading-dashboard');
+  if(!root || root.dataset.ipoModuleReady==='1') return;
+  root.dataset.ipoModuleReady='1';
+  const endpoint='https://www.xflot.com/api/public/market/ipos?limit=200';
+  let ipoRows=[];
+  const el=id=>document.getElementById(id);
+  const fmt=n=>n===null||n===undefined||n===''?'—':Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+  const date=v=>{if(!v)return '—';const d=new Date(v);return isNaN(d)?'—':d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});};
+  const safe=v=>String(v===null||v===undefined?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function setStatus(message){if(el('ss-ipo-notice'))el('ss-ipo-notice').textContent=message;}
+  function filtered(){
+    const q=(el('ss-ipo-search')?.value||'').trim().toLowerCase();
+    const board=el('ss-ipo-board')?.value||'ALL';
+    const status=el('ss-ipo-status')?.value||'ALL';
+    return ipoRows.filter(x=>(board==='ALL'||String(x.board||'').toUpperCase()===board)&&(status==='ALL'||String(x.status||'').toUpperCase()===status)&&(!q||String(x.name||'').toLowerCase().includes(q)||String(x.slug||'').toLowerCase().includes(q)));
+  }
+  function render(){
+    const rows=filtered();
+    const tbody=el('ss-ipo-rows');
+    if(!tbody)return;
+    if(!rows.length){tbody.innerHTML='<tr><td colspan="9" class="ss-ipo-empty">No IPOs match these filters. Try another board or status.</td></tr>';return;}
+    tbody.innerHTML=rows.map((x,i)=>{
+      const g=x.lastGmp;
+      const gmp=g===null||g===undefined?'Not reported':'₹'+fmt(g)+(x.lastGmpPct===null||x.lastGmpPct===undefined?'':' ('+fmt(x.lastGmpPct)+'%)');
+      const gClass=typeof g==='number'&&g<0?'ss-ipo-gmp negative':'ss-ipo-gmp';
+      const price=x.priceMin===null||x.priceMin===undefined?'—':'₹'+fmt(x.priceMin)+' – ₹'+fmt(x.priceMax);
+      const sub=x.lastSubX===null||x.lastSubX===undefined?'—':fmt(x.lastSubX)+'×';
+      const status=String(x.status||'Unknown').toLowerCase();
+      return '<tr><td class="ss-ipo-name"><button type="button" data-ipo-index="'+i+'">'+safe(x.name||'Unnamed IPO')+'</button><span class="ss-ipo-sub">'+safe(x.slug||'')+'</span></td><td>'+safe(x.board||'—')+'</td><td><span class="ss-ipo-status '+status+'">'+safe(x.status||'—')+'</span></td><td>'+price+'</td><td>'+fmt(x.lotSize)+'</td><td>'+(x.issueSizeCr===null||x.issueSizeCr===undefined?'—':'₹'+fmt(x.issueSizeCr)+' Cr')+'</td><td class="'+gClass+'">'+gmp+(x.gmpDisputed?' ⚠':'')+'</td><td>'+sub+'</td><td>'+date(x.openDate)+' – '+date(x.closeDate)+'</td></tr>';
+    }).join('');
+    tbody.querySelectorAll('[data-ipo-index]').forEach(btn=>btn.addEventListener('click',()=>showDetail(rows[Number(btn.dataset.ipoIndex)])));
+  }
+  function showDetail(x){
+    const panel=el('ss-ipo-detail');if(!panel)return;
+    const g=x.lastGmp===null||x.lastGmp===undefined?'Not reported':'₹'+fmt(x.lastGmp)+' ('+fmt(x.lastGmpPct)+'%)';
+    const fields=[['Price band',x.priceMin===null||x.priceMin===undefined?'—':'₹'+fmt(x.priceMin)+' – ₹'+fmt(x.priceMax)],['Lot size',fmt(x.lotSize)],['Issue size',x.issueSizeCr===null||x.issueSizeCr===undefined?'—':'₹'+fmt(x.issueSizeCr)+' crore'],['GMP',g],['Subscription',x.lastSubX===null||x.lastSubX===undefined?'—':fmt(x.lastSubX)+'×'],['Open date',date(x.openDate)],['Close date',date(x.closeDate)],['GMP sources',fmt(x.gmpSources)]];
+    panel.innerHTML='<h3>'+safe(x.name||'IPO Details')+'</h3><div class="ss-ipo-detail-grid">'+fields.map(f=>'<div><small>'+f[0]+'</small><b>'+safe(f[1])+'</b></div>').join('')+'</div><p style="font-size:10px;color:#93a9c5;margin:12px 0 0">GMP is unofficial and may be disputed. '+(x.gmpDisputed?'The data provider has flagged a disagreement between sources. ':'')+'Confirm dates, price band and allotment details with the issuer, exchange and registrar.</p>';
+    panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  async function load(){
+    const button=el('ss-ipo-refresh');if(button)button.disabled=true;
+    setStatus('Loading current IPO information…');
+    try{
+      const response=await fetch(endpoint,{headers:{'Accept':'application/json'},cache:'no-store'});
+      if(!response.ok)throw new Error('IPO data provider returned HTTP '+response.status);
+      const data=await response.json();
+      if(!data||data.ok!==true||!Array.isArray(data.ipos))throw new Error('The IPO data provider returned an unexpected response.');
+      ipoRows=data.ipos;
+      const count=ipoRows.length;
+      const open=ipoRows.filter(x=>String(x.status).toUpperCase()==='OPEN').length;
+      const upcoming=ipoRows.filter(x=>String(x.status).toUpperCase()==='UPCOMING').length;
+      const main=ipoRows.filter(x=>String(x.board).toUpperCase()==='MAINBOARD').length;
+      const sme=ipoRows.filter(x=>String(x.board).toUpperCase()==='SME').length;
+      if(el('ss-ipo-total'))el('ss-ipo-total').textContent=fmt(count);
+      if(el('ss-ipo-open'))el('ss-ipo-open').textContent=fmt(open);
+      if(el('ss-ipo-upcoming'))el('ss-ipo-upcoming').textContent=fmt(upcoming);
+      if(el('ss-ipo-board-count'))el('ss-ipo-board-count').textContent=main+' / '+sme;
+      if(el('ss-ipo-updated'))el('ss-ipo-updated').textContent='UPDATED '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
+      const notice=data.disclaimer||'IPO information aggregated from public sources. GMP is unofficial.';
+      setStatus(notice+' Data is supplied by Xflot; last fetched '+new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+'.');
+      render();
+    }catch(error){
+      setStatus('Could not load IPO data: '+(error&&error.message?error.message:'Unknown error')+'. Please try Refresh again. No sample figures are displayed.');
+      if(el('ss-ipo-rows'))el('ss-ipo-rows').innerHTML='<tr><td colspan="9" class="ss-ipo-empty">IPO feed is temporarily unavailable. Please refresh later.</td></tr>';
+    }finally{if(button)button.disabled=false;}
+  }
+  ['ss-ipo-search','ss-ipo-board','ss-ipo-status'].forEach(id=>{const node=el(id);if(node)node.addEventListener('input',render);});
+  const refresh=el('ss-ipo-refresh');if(refresh)refresh.addEventListener('click',load);
+  const nav=root.querySelector('.ss-sidebar .ss-nav[href="#ss-ipo-dashboard"]');
+  if(nav)nav.addEventListener('click',()=>{if(!ipoRows.length)load();});
+})();
+</script>
 
 </body>
 </html>
