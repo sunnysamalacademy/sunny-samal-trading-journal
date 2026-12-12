@@ -4112,14 +4112,17 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   const safe=v=>String(v===null||v===undefined?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function setStatus(message){if(el('ss-ipo-notice'))el('ss-ipo-notice').textContent=message;}
   function effectiveStatus(x){
-    const raw=String(x.status||'UNKNOWN').trim().toUpperCase();
+    // Trust the provider's explicit lifecycle status first. Date-only inference
+    // can incorrectly turn an actively open IPO into UPCOMING.
+    const raw=String(x.status||x.lifecycle?.phase||'UNKNOWN').trim().toUpperCase();
+    if(raw==='OPEN'||raw==='UPCOMING'||raw==='CLOSED'||raw==='LISTED')return raw;
     const openDate=x.openDate?String(x.openDate).slice(0,10):'';
     const closeDate=x.closeDate?String(x.closeDate).slice(0,10):'';
     const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     if(openDate&&closeDate){
       if(today<openDate)return 'UPCOMING';
       if(today<=closeDate)return 'OPEN';
-      if(raw==='LISTED'||(x.listingDate&&today>=String(x.listingDate).slice(0,10)))return 'LISTED';
+      if(x.listingDate&&today>=String(x.listingDate).slice(0,10))return 'LISTED';
       return 'CLOSED';
     }
     return raw;
