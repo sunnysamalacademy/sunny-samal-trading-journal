@@ -1159,7 +1159,7 @@ footer .foot b{color:#dce7d9!important}
       </section>
 
       <section id="ss-ipo-dashboard" class="ss-chart-panel" style="display:block">
-        <div class="ss-section-title"><div><div class="ss-eyebrow">INDIAN PRIMARY MARKET</div><h2>IPO Dashboard</h2><p>Track Mainboard &amp; SME IPOs, GMP, subscription and listing updates.</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="ss-panel-tag" id="ss-ipo-updated">DATA NOT LOADED</span><button class="ss-primary" id="ss-ipo-refresh" type="button">↻ Refresh IPOs</button></div></div>
+        <div class="ss-section-title"><div><div class="ss-eyebrow">INDIAN PRIMARY MARKET</div><h2>IPO Dashboard</h2><p>Track Mainboard &amp; SME IPOs, unlisted price indicators, subscription and listing updates.</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="ss-panel-tag" id="ss-ipo-updated">DATA NOT LOADED</span><button class="ss-primary" id="ss-ipo-refresh" type="button">↻ Refresh IPOs</button></div></div>
         <div class="ss-ipo-notice" id="ss-ipo-notice" role="status" aria-live="polite">IPO data loads from a public market-data feed. GMP is unofficial and may be delayed. Verify all details before applying.</div>
         <div class="ss-ipo-kpis">
           <article><small>TRACKED IPOs</small><strong id="ss-ipo-total">—</strong><span>All statuses</span></article>
@@ -1172,9 +1172,9 @@ footer .foot b{color:#dce7d9!important}
           <select id="ss-ipo-board" aria-label="Filter by board"><option value="ALL">All Boards</option><option value="MAINBOARD">Mainboard</option><option value="SME">SME</option></select>
           <select id="ss-ipo-status" aria-label="Filter by status"><option value="ALL">All Status</option><option value="UPCOMING">Upcoming</option><option value="OPEN">Open</option><option value="CLOSED">Closed</option><option value="LISTED">Listed</option></select>
         </div>
-        <div class="ss-ipo-table-wrap"><table class="ss-ipo-table"><thead><tr><th>IPO / COMPANY</th><th>BOARD</th><th>STATUS</th><th>PRICE BAND</th><th>LOT SIZE</th><th>ISSUE SIZE</th><th>GMP</th><th>SUBSCRIPTION</th><th>OPEN – CLOSE</th></tr></thead><tbody id="ss-ipo-rows"><tr><td colspan="9" class="ss-ipo-empty">Click “Refresh IPOs” to load current IPO data.</td></tr></tbody></table></div>
+        <div class="ss-ipo-table-wrap"><table class="ss-ipo-table"><thead><tr><th>IPO / COMPANY</th><th>BOARD</th><th>STATUS</th><th>PRICE BAND</th><th>LOT SIZE</th><th>ISSUE SIZE</th><th>UNLISTED PRICE</th><th>SUBSCRIPTION</th><th>OPEN – CLOSE</th></tr></thead><tbody id="ss-ipo-rows"><tr><td colspan="9" class="ss-ipo-empty">Click “Refresh IPOs” to load current IPO data.</td></tr></tbody></table></div>
         <div id="ss-ipo-detail" class="ss-ipo-detail" hidden></div>
-        <div class="ss-ipo-footer"><span>Market data: <a href="https://www.xflot.com/api-docs" target="_blank" rel="noopener">Xflot public API</a>. Please retain source attribution.</span><span>GMP is unofficial, not exchange data, and is not a guaranteed listing price.</span></div>
+        <div class="ss-ipo-footer"><span>Market data: <a href="https://www.xflot.com/api-docs" target="_blank" rel="noopener">Xflot public API</a>. Please retain source attribution.</span><span>Unlisted price indication is based on unofficial GMP data; it is not a verified unlisted-share transaction price or guaranteed listing price.</span></div>
       </section>
       <section id="ss-backtesting" class="ss-chart-panel ss-backtest-panel">
         <div class="ss-section-title"><div><div class="ss-eyebrow">STRATEGY TESTER</div><h2>NIFTY Backtesting</h2><p>Backtest NIFTY using daily index data or a specific NIFTY option contract using historical candle CSV.</p></div><span class="ss-panel-tag">CSV • LOCAL TEST</span></div>
@@ -4149,8 +4149,8 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   async function showDetail(x){
     const panel=el('ss-ipo-detail');if(!panel)return;
     const g=x.lastGmp===null||x.lastGmp===undefined?'Not reported':'₹'+fmt(x.lastGmp)+' ('+fmt(x.lastGmpPct)+'%)';
-    const fields=[['Price band',x.priceMin===null||x.priceMin===undefined?'—':'₹'+fmt(x.priceMin)+' – ₹'+fmt(x.priceMax)],['Lot size',fmt(x.lotSize)],['Issue size',x.issueSizeCr===null||x.issueSizeCr===undefined?'—':'₹'+fmt(x.issueSizeCr)+' crore'],['GMP',g],['Subscription',x.lastSubX===null||x.lastSubX===undefined?'—':fmt(x.lastSubX)+'×'],['Open date',date(x.openDate)],['Close date',date(x.closeDate)],['GMP sources',fmt(x.gmpSources)]];
-    panel.innerHTML='<h3>'+safe(x.name||'IPO Details')+'</h3><div class="ss-ipo-detail-grid">'+fields.map(f=>'<div><small>'+f[0]+'</small><b>'+safe(f[1])+'</b></div>').join('')+'</div><p style="font-size:10px;color:#93a9c5;margin:12px 0 0">Loading subscription categories and GMP history…</p>';
+    const fields=[['Price band',x.priceMin===null||x.priceMin===undefined?'—':'₹'+fmt(x.priceMin)+' – ₹'+fmt(x.priceMax)],['Lot size',fmt(x.lotSize)],['Issue size',x.issueSizeCr===null||x.issueSizeCr===undefined?'—':'₹'+fmt(x.issueSizeCr)+' crore'],['Unlisted Price (GMP)',g],['Subscription',x.lastSubX===null||x.lastSubX===undefined?'—':fmt(x.lastSubX)+'×'],['Open date',date(x.openDate)],['Close date',date(x.closeDate)],['Price data sources',fmt(x.gmpSources)]];
+    panel.innerHTML='<h3>'+safe(x.name||'IPO Details')+'</h3><div class="ss-ipo-detail-grid">'+fields.map(f=>'<div><small>'+f[0]+'</small><b>'+safe(f[1])+'</b></div>').join('')+'</div><p style="font-size:10px;color:#93a9c5;margin:12px 0 0">Loading subscription categories and unlisted price history…</p>';
     panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'nearest'});
     try{
       const response=await fetch('https://www.xflot.com/api/public/market/ipos/'+encodeURIComponent(x.slug),{headers:{'Accept':'application/json'},cache:'no-store'});
@@ -4161,8 +4161,8 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       const history=Array.isArray(detail.gmp)?detail.gmp:[];
       const subHtml=subs.length?'<h4 style="margin:16px 0 8px;color:#f2c94c">Subscription by category</h4><div class="ss-ipo-detail-grid">'+subs.map(v=>'<div><small>'+safe(v.category||'Category')+'</small><b>'+safe(v.timesSub===null||v.timesSub===undefined?'—':fmt(v.timesSub)+'×')+'</b></div>').join('')+'</div>':'<p style="font-size:11px;color:#91a8c7">Category-wise subscription is not available for this IPO yet.</p>';
       const recent=history.slice(-5).reverse();
-      const histHtml=recent.length?'<h4 style="margin:16px 0 8px;color:#f2c94c">Recent GMP updates</h4><div class="ss-ipo-detail-grid">'+recent.map(v=>'<div><small>'+safe(date(v.observedAt))+'</small><b>₹'+safe(fmt(v.gmp))+' ('+safe(fmt(v.gmpPct))+'%)</b></div>').join('')+'</div>':'<p style="font-size:11px;color:#91a8c7">GMP history is not available for this IPO.</p>';
-      const note='<p style="font-size:10px;color:#93a9c5;margin:12px 0 0">GMP is unofficial and may be disputed. Confirm allotment and issue information with the official registrar and exchange. Allotment status checking and company financial statements are not included in this public feed.</p>';
+      const histHtml=recent.length?'<h4 style="margin:16px 0 8px;color:#f2c94c">Recent unlisted price (GMP) updates</h4><div class="ss-ipo-detail-grid">'+recent.map(v=>'<div><small>'+safe(date(v.observedAt))+'</small><b>₹'+safe(fmt(v.gmp))+' ('+safe(fmt(v.gmpPct))+'%)</b></div>').join('')+'</div>':'<p style="font-size:11px;color:#91a8c7">Unlisted price (GMP) history is not available for this IPO.</p>';
+      const note='<p style="font-size:10px;color:#93a9c5;margin:12px 0 0">Unlisted price indication is based on unofficial GMP data and may be disputed. Confirm allotment and issue information with the official registrar and exchange. Allotment status checking and company financial statements are not included in this public feed.</p>';
       panel.innerHTML='<h3>'+safe(x.name||'IPO Details')+'</h3><div class="ss-ipo-detail-grid">'+fields.map(f=>'<div><small>'+f[0]+'</small><b>'+safe(f[1])+'</b></div>').join('')+'</div>'+subHtml+histHtml+note;
     }catch(error){
       panel.innerHTML+='<p style="font-size:10px;color:#f0c674;margin-top:12px">Additional detail feed unavailable. Summary IPO data is still shown.</p>';
@@ -4187,7 +4187,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       if(el('ss-ipo-upcoming'))el('ss-ipo-upcoming').textContent=fmt(upcoming);
       if(el('ss-ipo-board-count'))el('ss-ipo-board-count').textContent=main+' / '+sme;
       if(el('ss-ipo-updated'))el('ss-ipo-updated').textContent='UPDATED '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
-      const notice=data.disclaimer||'IPO information aggregated from public sources. GMP is unofficial.';
+      const notice='Aggregated public information. Unlisted price indication is based on unofficial GMP data; it is not a verified unlisted-share transaction price. SUNNY SAMAL TRADING JOURNAL is not a SEBI-registered investment adviser or research analyst. Nothing here is investment advice.';
       setStatus(notice+' Data is supplied by Xflot; last fetched '+new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+'.');
       render();
     }catch(error){
