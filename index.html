@@ -4103,7 +4103,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   const root=document.getElementById('trading-dashboard');
   if(!root || root.dataset.ipoModuleReady==='1') return;
   root.dataset.ipoModuleReady='1';
-  const endpoint='https://xflot.com/api/public/market/ipos?limit=200';
+  const endpoint='https://www.xflot.com/api/public/market/ipos?limit=200';
   let ipoRows=[];
   const el=id=>document.getElementById(id);
   const fmt=n=>n===null||n===undefined||n===''?'—':Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
@@ -4139,7 +4139,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     panel.innerHTML='<h3>'+safe(x.name||'IPO Details')+'</h3><div class="ss-ipo-detail-grid">'+fields.map(f=>'<div><small>'+f[0]+'</small><b>'+safe(f[1])+'</b></div>').join('')+'</div><p style="font-size:10px;color:#93a9c5;margin:12px 0 0">Loading subscription categories and GMP history…</p>';
     panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'nearest'});
     try{
-      const response=await fetch('https://xflot.com/api/public/market/ipos/'+encodeURIComponent(x.slug),{headers:{'Accept':'application/json'},cache:'no-store'});
+      const response=await fetch('https://www.xflot.com/api/public/market/ipos/'+encodeURIComponent(x.slug),{headers:{'Accept':'application/json'},cache:'no-store'});
       if(!response.ok)throw new Error('Detail feed HTTP '+response.status);
       const payload=await response.json();
       const detail=payload&&payload.ipo?payload.ipo:{};
