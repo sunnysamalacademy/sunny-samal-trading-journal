@@ -1170,7 +1170,7 @@ footer .foot b{color:#dce7d9!important}
         <div class="ss-ipo-controls">
           <input id="ss-ipo-search" type="search" placeholder="Search IPO or company name..." aria-label="Search IPOs">
           <select id="ss-ipo-board" aria-label="Filter by board"><option value="ALL">All Boards</option><option value="MAINBOARD">Mainboard</option><option value="SME">SME</option></select>
-          <select id="ss-ipo-status" aria-label="Filter by status"><option value="ALL">All Status</option><option value="UPCOMING">Upcoming</option><option value="OPEN">Open</option><option value="CLOSED">Closed</option><option value="LISTED">Listed</option></select>
+          <select id="ss-ipo-status" aria-label="Filter by status"><option value="ALL">Open &amp; Upcoming</option><option value="OPEN">Open Now</option><option value="UPCOMING">Upcoming</option></select>
         </div>
         <div class="ss-ipo-table-wrap"><table class="ss-ipo-table"><thead><tr><th>IPO / COMPANY</th><th>BOARD</th><th>STATUS</th><th>PRICE BAND</th><th>LOT SIZE</th><th>ISSUE SIZE</th><th>UNLISTED PRICE</th><th>SUBSCRIPTION</th><th>OPEN – CLOSE</th></tr></thead><tbody id="ss-ipo-rows"><tr><td colspan="9" class="ss-ipo-empty">Click “Refresh IPOs” to load current IPO data.</td></tr></tbody></table></div>
         <div id="ss-ipo-detail" class="ss-ipo-detail" hidden></div>
@@ -4128,7 +4128,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     const q=(el('ss-ipo-search')?.value||'').trim().toLowerCase();
     const board=el('ss-ipo-board')?.value||'ALL';
     const status=el('ss-ipo-status')?.value||'ALL';
-    return ipoRows.filter(x=>(board==='ALL'||String(x.board||'').toUpperCase()===board)&&(status==='ALL'||effectiveStatus(x)===status)&&(!q||String(x.name||'').toLowerCase().includes(q)||String(x.slug||'').toLowerCase().includes(q)));
+    return ipoRows.filter(x=>['OPEN','UPCOMING'].includes(effectiveStatus(x))&&(board==='ALL'||String(x.board||'').toUpperCase()===board)&&(status==='ALL'||effectiveStatus(x)===status)&&(!q||String(x.name||'').toLowerCase().includes(q)||String(x.slug||'').toLowerCase().includes(q))).sort((a,b)=>{const sa=effectiveStatus(a)==='OPEN'?0:1;const sb=effectiveStatus(b)==='OPEN'?0:1;return sa-sb||String(a.openDate||'').localeCompare(String(b.openDate||''));});
   }
   function render(){
     const rows=filtered();
@@ -4177,11 +4177,12 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       const data=await response.json();
       if(!data||data.ok!==true||!Array.isArray(data.ipos))throw new Error('The IPO data provider returned an unexpected response.');
       ipoRows=data.ipos;
-      const count=ipoRows.length;
-      const open=ipoRows.filter(x=>effectiveStatus(x)==='OPEN').length;
-      const upcoming=ipoRows.filter(x=>effectiveStatus(x)==='UPCOMING').length;
-      const main=ipoRows.filter(x=>String(x.board).toUpperCase()==='MAINBOARD').length;
-      const sme=ipoRows.filter(x=>String(x.board).toUpperCase()==='SME').length;
+      const activeRows=ipoRows.filter(x=>['OPEN','UPCOMING'].includes(effectiveStatus(x)));
+      const count=activeRows.length;
+      const open=activeRows.filter(x=>effectiveStatus(x)==='OPEN').length;
+      const upcoming=activeRows.filter(x=>effectiveStatus(x)==='UPCOMING').length;
+      const main=activeRows.filter(x=>String(x.board).toUpperCase()==='MAINBOARD').length;
+      const sme=activeRows.filter(x=>String(x.board).toUpperCase()==='SME').length;
       if(el('ss-ipo-total'))el('ss-ipo-total').textContent=fmt(count);
       if(el('ss-ipo-open'))el('ss-ipo-open').textContent=fmt(open);
       if(el('ss-ipo-upcoming'))el('ss-ipo-upcoming').textContent=fmt(upcoming);
