@@ -4111,11 +4111,24 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   const date=v=>{if(!v)return '—';const d=new Date(v);return isNaN(d)?'—':d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});};
   const safe=v=>String(v===null||v===undefined?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function setStatus(message){if(el('ss-ipo-notice'))el('ss-ipo-notice').textContent=message;}
+  function effectiveStatus(x){
+    const raw=String(x.status||'UNKNOWN').trim().toUpperCase();
+    const openDate=x.openDate?String(x.openDate).slice(0,10):'';
+    const closeDate=x.closeDate?String(x.closeDate).slice(0,10):'';
+    const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    if(openDate&&closeDate){
+      if(today<openDate)return 'UPCOMING';
+      if(today<=closeDate)return 'OPEN';
+      if(raw==='LISTED'||(x.listingDate&&today>=String(x.listingDate).slice(0,10)))return 'LISTED';
+      return 'CLOSED';
+    }
+    return raw;
+  }
   function filtered(){
     const q=(el('ss-ipo-search')?.value||'').trim().toLowerCase();
     const board=el('ss-ipo-board')?.value||'ALL';
     const status=el('ss-ipo-status')?.value||'ALL';
-    return ipoRows.filter(x=>(board==='ALL'||String(x.board||'').toUpperCase()===board)&&(status==='ALL'||String(x.status||'').toUpperCase()===status)&&(!q||String(x.name||'').toLowerCase().includes(q)||String(x.slug||'').toLowerCase().includes(q)));
+    return ipoRows.filter(x=>(board==='ALL'||String(x.board||'').toUpperCase()===board)&&(status==='ALL'||effectiveStatus(x)===status)&&(!q||String(x.name||'').toLowerCase().includes(q)||String(x.slug||'').toLowerCase().includes(q)));
   }
   function render(){
     const rows=filtered();
@@ -4128,8 +4141,8 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       const gClass=typeof g==='number'&&g<0?'ss-ipo-gmp negative':'ss-ipo-gmp';
       const price=x.priceMin===null||x.priceMin===undefined?'—':'₹'+fmt(x.priceMin)+' – ₹'+fmt(x.priceMax);
       const sub=x.lastSubX===null||x.lastSubX===undefined?'—':fmt(x.lastSubX)+'×';
-      const status=String(x.status||'Unknown').toLowerCase();
-      return '<tr><td class="ss-ipo-name"><button type="button" data-ipo-index="'+i+'">'+safe(x.name||'Unnamed IPO')+'</button><span class="ss-ipo-sub">'+safe(x.slug||'')+'</span></td><td>'+safe(x.board||'—')+'</td><td><span class="ss-ipo-status '+status+'">'+safe(x.status||'—')+'</span></td><td>'+price+'</td><td>'+fmt(x.lotSize)+'</td><td>'+(x.issueSizeCr===null||x.issueSizeCr===undefined?'—':'₹'+fmt(x.issueSizeCr)+' Cr')+'</td><td class="'+gClass+'">'+gmp+(x.gmpDisputed?' ⚠':'')+'</td><td>'+sub+'</td><td>'+date(x.openDate)+' – '+date(x.closeDate)+'</td></tr>';
+      const status=effectiveStatus(x).toLowerCase();
+      return '<tr><td class="ss-ipo-name"><button type="button" data-ipo-index="'+i+'">'+safe(x.name||'Unnamed IPO')+'</button><span class="ss-ipo-sub">'+safe(x.slug||'')+'</span></td><td>'+safe(x.board||'—')+'</td><td><span class="ss-ipo-status '+status+'">'+safe(effectiveStatus(x))+'</span></td><td>'+price+'</td><td>'+fmt(x.lotSize)+'</td><td>'+(x.issueSizeCr===null||x.issueSizeCr===undefined?'—':'₹'+fmt(x.issueSizeCr)+' Cr')+'</td><td class="'+gClass+'">'+gmp+(x.gmpDisputed?' ⚠':'')+'</td><td>'+sub+'</td><td>'+date(x.openDate)+' – '+date(x.closeDate)+'</td></tr>';
     }).join('');
     tbody.querySelectorAll('[data-ipo-index]').forEach(btn=>btn.addEventListener('click',()=>showDetail(rows[Number(btn.dataset.ipoIndex)])));
   }
@@ -4165,8 +4178,8 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       if(!data||data.ok!==true||!Array.isArray(data.ipos))throw new Error('The IPO data provider returned an unexpected response.');
       ipoRows=data.ipos;
       const count=ipoRows.length;
-      const open=ipoRows.filter(x=>String(x.status).toUpperCase()==='OPEN').length;
-      const upcoming=ipoRows.filter(x=>String(x.status).toUpperCase()==='UPCOMING').length;
+      const open=ipoRows.filter(x=>effectiveStatus(x)==='OPEN').length;
+      const upcoming=ipoRows.filter(x=>effectiveStatus(x)==='UPCOMING').length;
       const main=ipoRows.filter(x=>String(x.board).toUpperCase()==='MAINBOARD').length;
       const sme=ipoRows.filter(x=>String(x.board).toUpperCase()==='SME').length;
       if(el('ss-ipo-total'))el('ss-ipo-total').textContent=fmt(count);
