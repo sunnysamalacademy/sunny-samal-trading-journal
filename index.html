@@ -4103,7 +4103,8 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   const root=document.getElementById('trading-dashboard');
   if(!root || root.dataset.ipoModuleReady==='1') return;
   root.dataset.ipoModuleReady='1';
-  const endpoint='https://www.xflot.com/api/public/market/ipos?limit=200';
+  const endpoint='https://hzrffcpxlecbvdqeyyup.supabase.co/functions/v1/smooth-api';
+  const ipoApiKey='sb_publishable_ObDxOe9x9PA15xlX85EfCw_J4nLJUcL';
   let ipoRows=[];
   const el=id=>document.getElementById(id);
   const fmt=n=>n===null||n===undefined||n===''?'—':Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
@@ -4158,7 +4159,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     const button=el('ss-ipo-refresh');if(button)button.disabled=true;
     setStatus('Loading current IPO information…');
     try{
-      const response=await fetch(endpoint,{headers:{'Accept':'application/json'},cache:'no-store'});
+      const response=await fetch(endpoint,{headers:{'Accept':'application/json','apikey':ipoApiKey},cache:'no-store'});
       if(!response.ok)throw new Error('IPO data provider returned HTTP '+response.status);
       const data=await response.json();
       if(!data||data.ok!==true||!Array.isArray(data.ipos))throw new Error('The IPO data provider returned an unexpected response.');
