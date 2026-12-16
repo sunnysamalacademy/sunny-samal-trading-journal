@@ -700,6 +700,16 @@ footer .foot b{color:#dce7d9!important}
 #trading-dashboard .ss-ipo-gmp.negative{color:#ff929d}
 #trading-dashboard .ss-ipo-empty{text-align:center!important;padding:35px!important;color:#8ea4c0!important;white-space:normal!important}
 #trading-dashboard .ss-ipo-detail{margin-top:16px;padding:18px;background:#0d1b30;border:1px solid #365273;border-radius:12px;color:#dbe7f6}
+/* Keep all text on the white IPO detail card readable in dark dashboard mode. */
+#trading-dashboard #ss-ipo-detail > div,
+#trading-dashboard #ss-ipo-detail > div *{color:#111827!important}
+#trading-dashboard #ss-ipo-detail > div small,
+#trading-dashboard #ss-ipo-detail > div #ss-ipo-sub-updated,
+#trading-dashboard #ss-ipo-detail > div #ss-ipo-sub-note,
+#trading-dashboard #ss-ipo-detail > div #ss-ipo-gmp-history{color:#64748b!important}
+#trading-dashboard #ss-ipo-detail > div table th,
+#trading-dashboard #ss-ipo-detail > div table td{color:#111827!important}
+
 #trading-dashboard .ss-ipo-detail h3{margin:0 0 12px;color:#fff}
 #trading-dashboard .ss-ipo-detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 #trading-dashboard .ss-ipo-detail-grid div{padding:10px;background:#12233a;border-radius:8px}
