@@ -707,8 +707,21 @@ footer .foot b{color:#dce7d9!important}
 #trading-dashboard #ss-ipo-detail > div #ss-ipo-sub-updated,
 #trading-dashboard #ss-ipo-detail > div #ss-ipo-sub-note,
 #trading-dashboard #ss-ipo-detail > div #ss-ipo-gmp-history{color:#64748b!important}
+#trading-dashboard #ss-ipo-detail > div table,
+#trading-dashboard #ss-ipo-detail > div table thead,
+#trading-dashboard #ss-ipo-detail > div table tbody,
+#trading-dashboard #ss-ipo-detail > div table tr,
 #trading-dashboard #ss-ipo-detail > div table th,
-#trading-dashboard #ss-ipo-detail > div table td{color:#111827!important}
+#trading-dashboard #ss-ipo-detail > div table td{
+  background:#fff!important;
+  color:#111827!important;
+  border-color:#e5e7eb!important;
+}
+#trading-dashboard #ss-ipo-detail > div table thead tr,
+#trading-dashboard #ss-ipo-detail > div table th{background:#f1f5f9!important}
+#trading-dashboard #ss-ipo-detail > div table tbody tr:nth-child(even){background:#f8fafc!important}
+#trading-dashboard #ss-ipo-detail > div table td{background:transparent!important}
+#trading-dashboard #ss-ipo-detail > div table th{font-weight:800!important}
 
 #trading-dashboard .ss-ipo-detail h3{margin:0 0 12px;color:#fff}
 #trading-dashboard .ss-ipo-detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -4067,7 +4080,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         if(historyEl)historyEl.innerHTML=history.length?'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">'+history.slice(-6).reverse().map(v=>'<div style="border:1px solid #e5e7eb;border-radius:8px;padding:9px"><small>'+safe(date(v.observedAt))+'</small><b style="display:block;margin-top:4px">₹'+safe(fmt(v.gmp))+' ('+safe(fmt(v.gmpPct))+'%)</b></div>').join('')+'</div>':'GMP history is not available.';
       }catch(error){
         if(body)body.innerHTML='<tr><td colspan="4" style="padding:14px;text-align:center;color:#b45309">Subscription feed temporarily unavailable. Please try again.</td></tr>';
-        if(stamp)stamp.textContent='Could not fetch latest update';
+        if(stamp)stamp.textContent='Could not fetch latest update'+(error&&error.message?' ('+String(error.message).slice(0,120)+')':'');
       }finally{if(refresh)refresh.disabled=false;}
     }
     const refresh=el('ss-ipo-sub-refresh');if(refresh)refresh.addEventListener('click',loadSubscription);
