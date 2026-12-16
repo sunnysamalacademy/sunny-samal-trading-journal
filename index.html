@@ -4100,7 +4100,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         });
         const orderedCodes=['QIB','HNI','HNI10','HNI2','RETAIL','TOTAL','EMPLOYEE','SHAREHOLDER','POLICYHOLDER'];
         const extraCodes=Object.keys(byCategory).filter(k=>!orderedCodes.includes(k));
-        const entries=[...orderedCodes.filter(k=>byCategory[k]).map(k=>[k,byCategory[k]]),...extraCodes.map(k=>[k,byCategory[k]])];
+        const entries=[...orderedCodes.map(k=>[k,byCategory[k]||{}]),...extraCodes.map(k=>[k,byCategory[k]])];
         const updated=detail.as_of||detail.updated_at||detail.updatedAt||detail.timestamp||detail.last_updated||null;
         if(stamp)stamp.textContent=updated?'Last updated on '+new Date(updated).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'Latest available exchange snapshot';
         if(body){
