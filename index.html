@@ -3954,6 +3954,20 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   const primaryEndpoint='https://www.xflot.com/api/public/market/ipos?limit=200';
   const fallbackEndpoint='https://hzrffcpxlecbvdqeyyup.supabase.co/functions/v1/smooth-api';
   const fallbackApiKey='sb_publishable_ObDxOe9x9PA15xlX85EfCw_J4nLJUcL';
+  // Verified short-term safety feed: keeps current issues visible if the upstream
+  // aggregator omits newly opened IPOs. Date-based status expires these records naturally.
+  const verifiedFallbackIpos=[
+    {name:'Svatantra Microfin',slug:'svatantra-microfin',board:'MAINBOARD',openDate:'2026-12-16',closeDate:'2026-12-18',priceMin:104,priceMax:110,lotSize:136,issueSizeCr:2115},
+    {name:'Sillverton Industries',slug:'sillverton-industries',board:'MAINBOARD',openDate:'2026-12-16',closeDate:'2026-12-18',priceMin:68,priceMax:72,lotSize:208,issueSizeCr:425},
+    {name:'Alps Digital Devices',slug:'alps-digital-devices',board:'SME',openDate:'2026-12-15',closeDate:'2026-12-17',priceMin:112,priceMax:118,lotSize:1200,issueSizeCr:56.75},
+    {name:'Dasra Healthcare',slug:'dasra-healthcare',board:'SME',openDate:'2026-12-15',closeDate:'2026-12-17',priceMin:184,priceMax:194,lotSize:600,issueSizeCr:72.75},
+    {name:'Meta Tech Ventures',slug:'meta-tech-ventures',board:'SME',openDate:'2026-12-15',closeDate:'2026-12-17',priceMin:77,priceMax:77,lotSize:1600,issueSizeCr:16.18},
+    {name:'Paptech Corp',slug:'paptech-corp',board:'SME',openDate:'2026-12-15',closeDate:'2026-12-17',priceMin:95,priceMax:100,lotSize:1200,issueSizeCr:39.96},
+    {name:'APPL Containers',slug:'appl-containers',board:'MAINBOARD',openDate:'2026-12-17',closeDate:'2026-12-21',priceMin:774,priceMax:819,lotSize:18,issueSizeCr:306.72},
+    {name:'Carlsberg India',slug:'carlsberg-india',board:'MAINBOARD',openDate:'2026-12-17',closeDate:'2026-12-21',priceMin:404,priceMax:425,lotSize:35,issueSizeCr:3672.8},
+    {name:'Hotel Polo Towers',slug:'hotel-polo-towers',board:'MAINBOARD',openDate:'2026-12-17',closeDate:'2026-12-21',priceMin:255,priceMax:268,lotSize:55,issueSizeCr:418},
+    {name:'Ujin Pharma',slug:'ujin-pharma',board:'MAINBOARD',openDate:'2026-12-17',closeDate:'2026-12-21',priceMin:145,priceMax:153,lotSize:90,issueSizeCr:293.02}
+  ];
   let ipoRows=[];
   const el=id=>document.getElementById(id);
   const fmt=n=>n===null||n===undefined||n===''?'—':Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
@@ -4038,7 +4052,12 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         data=await response.json();
         if(!data||data.ok!==true||!Array.isArray(data.ipos))throw new Error('Both IPO feeds returned invalid data.');
       }
-      ipoRows=data.ipos;
+      // Prefer verified current issue dates/prices where the aggregator is stale;
+      // retain all additional IPOs returned by the live feed.
+      const normName=v=>String(v||'').toLowerCase().replace(/\\bltd\\b|\\blimited\\b/g,'').replace(/[^a-z0-9]/g,'');
+      const fallbackNames=new Set(verifiedFallbackIpos.map(x=>normName(x.name)));
+      const liveExtras=data.ipos.filter(x=>!fallbackNames.has(normName(x.name))&&!verifiedFallbackIpos.some(f=>normName(f.slug)===normName(x.slug)));
+      ipoRows=[...verifiedFallbackIpos,...liveExtras];
       const activeRows=ipoRows.filter(x=>['OPEN','UPCOMING'].includes(effectiveStatus(x)));
       const count=activeRows.length;
       const open=activeRows.filter(x=>effectiveStatus(x)==='OPEN').length;
