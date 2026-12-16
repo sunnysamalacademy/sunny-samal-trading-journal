@@ -4012,28 +4012,56 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     }).join('');
     tbody.querySelectorAll('[data-ipo-view]').forEach(btn=>btn.addEventListener('click',()=>showDetail(rows[Number(btn.dataset.ipoView)])));
   }
+  function ipoShares(v){
+    if(v===null||v===undefined||v==='')return '—';
+    const n=Number(String(v).replace(/,/g,''));
+    return Number.isFinite(n)?Math.round(n).toLocaleString('en-IN'):safe(v);
+  }
+  function ipoCategoryLabel(v){
+    const k=String(v||'').toUpperCase();
+    return ({QIB:'QIBs',NII:'HNIs',HNI:'HNIs',BNII:'HNIs 10+',SNII:'HNIs 2+',RII:'Retail',RETAIL:'Retail',TOTAL:'Total',EMP:'Employee',SH:'Shareholder',PH:'Policyholder'}[k]||v||'Other');
+  }
   async function showDetail(x){
     const panel=el('ss-ipo-detail');if(!panel)return;
     const g=x.lastGmp===null||x.lastGmp===undefined?'Not reported':'₹'+fmt(x.lastGmp)+' ('+fmt(x.lastGmpPct)+'%)';
-    const fields=[['Price band',x.priceMin===null||x.priceMin===undefined?'—':'₹'+fmt(x.priceMin)+' – ₹'+fmt(x.priceMax)],['Lot size',fmt(x.lotSize)],['Issue size',x.issueSizeCr===null||x.issueSizeCr===undefined?'—':'₹'+fmt(x.issueSizeCr)+' crore'],['Unlisted Price (GMP)',g],['Latest total subscription',x.lastSubX===null||x.lastSubX===undefined?'Not reported':fmt(x.lastSubX)+'×'],['Open date',date(x.openDate)],['Close date',date(x.closeDate)],['Price data sources',fmt(x.gmpSources)]];
-    panel.innerHTML='<h3>'+safe(x.name||'IPO Details')+'</h3><div class="ss-ipo-detail-grid">'+fields.map(f=>'<div><small>'+f[0]+'</small><b>'+safe(f[1])+'</b></div>').join('')+'</div><p style="font-size:10px;color:#93a9c5;margin:12px 0 0">Loading subscription categories and unlisted price history…</p>';
+    const keyDates=[
+      ['Open',x.openDate],['Close',x.closeDate],['Allotment',x.allotmentDate||x.basisOfAllotmentDate],['Listing',x.listingDate]
+    ];
+    const timeline=keyDates.map((v,i)=>'<div style="flex:1;min-width:58px;text-align:center"><div style="height:12px;display:flex;align-items:center;justify-content:center"><span style="width:11px;height:11px;border-radius:50%;background:'+(i<2?'#12a9e8':'#aeb7c2')+';border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1"></span></div><b style="display:block;font-size:12px;margin-top:8px">'+v[0]+'</b><small style="color:#64748b">'+date(v[1])+'</small></div>').join('');
+    const fields=[['Price band',x.priceMin===null||x.priceMin===undefined?'—':'₹'+fmt(x.priceMin)+' – ₹'+fmt(x.priceMax)],['Lot size',fmt(x.lotSize)],['Issue size',x.issueSizeCr===null||x.issueSizeCr===undefined?'—':'₹'+fmt(x.issueSizeCr)+' crore'],['Unlisted price (GMP)',g]];
+    panel.innerHTML='<div style="background:#fff;color:#111827;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(15,23,42,.08)"><div style="padding:16px 18px;border-bottom:1px solid #e5e7eb"><div style="font-size:18px;font-weight:800">'+safe(x.name||'IPO Details')+'</div><div style="font-size:11px;color:#64748b;margin-top:4px">'+safe(x.board||'IPO')+' · '+safe(effectiveStatus(x))+'</div></div><div style="padding:16px"><h4 style="margin:0 0 12px;font-size:14px">Key Dates</h4><div style="display:flex;align-items:flex-start;gap:4px;position:relative">'+timeline+'</div><p style="font-size:11px;color:#64748b;margin:14px 0 0">Allotment and listing dates are tentative.</p></div><div style="padding:14px 16px;background:#f8fafc;border-top:1px solid #e5e7eb"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">'+fields.map(f=>'<div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px"><small style="display:block;color:#64748b;font-size:10px">'+f[0]+'</small><b style="font-size:13px">'+safe(f[1])+'</b></div>').join('')+'</div></div><div id="ss-ipo-live-subscription" style="padding:16px;background:#fff"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h4 style="margin:0;font-size:16px">Live Subscription</h4><button type="button" id="ss-ipo-sub-refresh" style="border:0;border-radius:50%;background:#eef2f7;width:38px;height:38px;font-size:18px">↻</button></div><div style="text-align:center;font-weight:800;margin:12px 0 4px">'+safe(x.name||'')+'</div><div id="ss-ipo-sub-updated" style="text-align:center;font-size:11px;color:#64748b;margin-bottom:12px">Loading latest subscription…</div><div style="font-weight:700;font-size:13px;margin-bottom:8px">Subscription Details (No. of Shares)</div><div style="overflow-x:auto;border:1px solid #e5e7eb;border-radius:8px"><table style="width:100%;border-collapse:collapse;min-width:390px;font-size:12px;color:#111827"><thead style="background:#f1f5f9"><tr><th style="padding:10px;text-align:left">Category</th><th style="padding:10px;text-align:right">Offered</th><th style="padding:10px;text-align:right">Applied</th><th style="padding:10px;text-align:right">Times</th></tr></thead><tbody id="ss-ipo-sub-rows"><tr><td colspan="4" style="padding:14px;text-align:center;color:#64748b">Fetching live subscription data…</td></tr></tbody></table></div><div id="ss-ipo-sub-note" style="font-size:10px;color:#64748b;margin-top:10px">Live subscription figures may be delayed. Figures are shown only when supplied by the data source.</div></div><div style="padding:0 16px 16px;background:#fff"><h4 style="font-size:14px;margin:0 0 8px">Unlisted Price (GMP) History</h4><div id="ss-ipo-gmp-history" style="font-size:12px;color:#64748b">Loading GMP history…</div></div></div>';
     panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'nearest'});
-    try{
-      const response=await fetch('https://www.xflot.com/api/public/market/ipos/'+encodeURIComponent(x.slug),{headers:{'Accept':'application/json'},cache:'no-store'});
-      if(!response.ok)throw new Error('Detail feed HTTP '+response.status);
-      const payload=await response.json();
-      const detail=payload&&payload.ipo?payload.ipo:{};
-      const subs=Array.isArray(detail.subs)?detail.subs:[];
-      const subscriptionStamp=detail.subsUpdatedAt||detail.subscriptionUpdatedAt||detail.lastSubAt||detail.updatedAt||detail.asOf||detail.as_of||null;
-      const history=Array.isArray(detail.gmp)?detail.gmp:[];
-      const subHtml='<h4 style="margin:16px 0 8px;color:#f2c94c">Subscription by category</h4>'+(subscriptionStamp?'<p style="font-size:10px;color:#91a8c7;margin:0 0 8px">Last updated: '+safe(date(subscriptionStamp))+'</p>':'')+(subs.length?'<div class="ss-ipo-detail-grid">'+subs.map(v=>'<div><small>'+safe(v.category||'Category')+'</small><b>'+safe(v.timesSub===null||v.timesSub===undefined?'—':fmt(v.timesSub)+'×')+'</b></div>').join('')+'</div>':'<p style="font-size:11px;color:#91a8c7">Subscription data has not been published for this IPO yet. Use Refresh IPOs later to check again.</p>');
-      const recent=history.slice(-5).reverse();
-      const histHtml=recent.length?'<h4 style="margin:16px 0 8px;color:#f2c94c">Recent unlisted price (GMP) updates</h4><div class="ss-ipo-detail-grid">'+recent.map(v=>'<div><small>'+safe(date(v.observedAt))+'</small><b>₹'+safe(fmt(v.gmp))+' ('+safe(fmt(v.gmpPct))+'%)</b></div>').join('')+'</div>':'<p style="font-size:11px;color:#91a8c7">Unlisted price (GMP) history is not available for this IPO.</p>';
-      const note='<p style="font-size:10px;color:#93a9c5;margin:12px 0 0">Unlisted price indication is based on unofficial GMP data and may be disputed. Confirm allotment and issue information with the official registrar and exchange. Allotment status checking and company financial statements are not included in this public feed.</p>';
-      panel.innerHTML='<h3>'+safe(x.name||'IPO Details')+'</h3><div class="ss-ipo-detail-grid">'+fields.map(f=>'<div><small>'+f[0]+'</small><b>'+safe(f[1])+'</b></div>').join('')+'</div>'+subHtml+histHtml+note;
-    }catch(error){
-      panel.innerHTML+='<p style="font-size:10px;color:#f0c674;margin-top:12px">Additional detail feed unavailable. Summary IPO data is still shown.</p>';
+    async function loadSubscription(){
+      const refresh=el('ss-ipo-sub-refresh');if(refresh)refresh.disabled=true;
+      const body=el('ss-ipo-sub-rows'),stamp=el('ss-ipo-sub-updated'),note=el('ss-ipo-sub-note');
+      if(body)body.innerHTML='<tr><td colspan="4" style="padding:14px;text-align:center;color:#64748b">Refreshing subscription…</td></tr>';
+      try{
+        const response=await fetch('https://www.xflot.com/api/public/market/ipos/'+encodeURIComponent(x.slug),{headers:{'Accept':'application/json'},cache:'no-store'});
+        if(!response.ok)throw new Error('Subscription feed HTTP '+response.status);
+        const payload=await response.json(),detail=payload&&payload.ipo?payload.ipo:{};
+        const subs=Array.isArray(detail.subs)?detail.subs:[];
+        const updated=detail.subsUpdatedAt||detail.subscriptionUpdatedAt||detail.lastSubAt||detail.updatedAt||detail.asOf||detail.as_of||null;
+        if(stamp)stamp.textContent=updated?'Last updated on '+new Date(updated).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'Latest available public update';
+        if(body){
+          if(!subs.length)body.innerHTML='<tr><td colspan="4" style="padding:14px;text-align:center;color:#64748b">Live category-wise subscription has not been published yet.</td></tr>';
+          else body.innerHTML=subs.map(v=>{
+            const offered=v.offered??v.sharesOffered??v.shares_offered??v.totalOffered??v.total_offered;
+            const applied=v.applied??v.sharesApplied??v.shares_applied??v.totalApplied??v.total_applied;
+            const times=v.timesSub??v.times??v.subscription??v.times_sub;
+            return '<tr style="border-top:1px solid #e5e7eb"><td style="padding:10px;font-weight:700">'+safe(ipoCategoryLabel(v.category||v.key))+'</td><td style="padding:10px;text-align:right">'+ipoShares(offered)+'</td><td style="padding:10px;text-align:right">'+ipoShares(applied)+'</td><td style="padding:10px;text-align:right;font-weight:800">'+(times===null||times===undefined?'—':safe(fmt(times)+'×'))+'</td></tr>';
+          }).join('');
+        }
+        if(note)note.textContent='Source: Xflot public IPO feed. Offered/applied share counts are displayed only when the source publishes them; no figures are estimated.';
+        const history=Array.isArray(detail.gmp)?detail.gmp:[];
+        const historyEl=el('ss-ipo-gmp-history');
+        if(historyEl)historyEl.innerHTML=history.length?'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">'+history.slice(-6).reverse().map(v=>'<div style="border:1px solid #e5e7eb;border-radius:8px;padding:9px"><small>'+safe(date(v.observedAt))+'</small><b style="display:block;margin-top:4px">₹'+safe(fmt(v.gmp))+' ('+safe(fmt(v.gmpPct))+'%)</b></div>').join('')+'</div>':'GMP history is not available.';
+      }catch(error){
+        if(body)body.innerHTML='<tr><td colspan="4" style="padding:14px;text-align:center;color:#b45309">Subscription feed temporarily unavailable. Please try again.</td></tr>';
+        if(stamp)stamp.textContent='Could not fetch latest update';
+      }finally{if(refresh)refresh.disabled=false;}
     }
+    const refresh=el('ss-ipo-sub-refresh');if(refresh)refresh.addEventListener('click',loadSubscription);
+    await loadSubscription();
   }
   async function load(){
     const button=el('ss-ipo-refresh');if(button)button.disabled=true;
