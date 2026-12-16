@@ -4127,7 +4127,31 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
           }
         }
         const totalOffered=readMetric(totalRow,'offered'),totalApplied=readMetric(totalRow,'applied');
-        if(totalRow._derived&&totalOffered!==null&&totalOffered>0&&totalApplied!==null)totalRow.times=totalApplied/totalOffered;
+        if(totalOffered!==null&&totalOffered>0&&totalApplied!==null){
+          totalRow.times=totalApplied/totalOffered;
+        }else{
+          // If the feed omits Offered shares but publishes category subscription
+          // multiples, infer the denominator from Applied / Times. Use only
+          // non-overlapping primary categories and require every populated
+          // category to have a valid multiple before calculating a grand total.
+          const primary=['QIB',...(byCategory.HNI?['HNI']:['HNI10','HNI2']),'RETAIL','EMPLOYEE','SHAREHOLDER','POLICYHOLDER'];
+          const impliedOffered=[];
+          let canDerive=true;
+          for(const code of primary){
+            const row=byCategory[code];
+            if(!row)continue;
+            const applied=readMetric(row,'applied');
+            if(applied===null||applied===0)continue;
+            const raw=row.times??row.subscription??row.timesSub??row.times_subscribed??row.subscribed??row.subscription_times??null;
+            const multiple=raw===null||raw===undefined||raw===''?NaN:Number(String(raw).replace(/[×x,]/gi,'').trim());
+            if(!Number.isFinite(multiple)||multiple<=0){canDerive=false;break;}
+            impliedOffered.push(applied/multiple);
+          }
+          if(canDerive&&impliedOffered.length>=2&&totalApplied!==null){
+            const inferredTotalOffered=impliedOffered.reduce((a,b)=>a+b,0);
+            if(inferredTotalOffered>0)totalRow.times=totalApplied/inferredTotalOffered;
+          }
+        }
         const entries=[...orderedCodes.map(k=>[k,byCategory[k]||{}]),...extraCodes.map(k=>[k,byCategory[k]])];
         const updated=detail.as_of||detail.updated_at||detail.updatedAt||detail.timestamp||detail.last_updated||null;
         if(stamp)stamp.textContent=updated?'Last updated on '+new Date(updated).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'Latest available exchange snapshot';
