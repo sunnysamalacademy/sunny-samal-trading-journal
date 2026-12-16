@@ -4098,7 +4098,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
           if(!code)return;
           byCategory[code]=v;
         });
-        const orderedCodes=['QIB','HNI','HNI10','HNI2','RETAIL','TOTAL','EMPLOYEE','SHAREHOLDER','POLICYHOLDER'];
+        const orderedCodes=['QIB','HNI','HNI10','HNI2','RETAIL','EMPLOYEE','SHAREHOLDER','POLICYHOLDER','TOTAL'];
         const extraCodes=Object.keys(byCategory).filter(k=>!orderedCodes.includes(k));
         // Use the provider's Total row when populated. If it is absent/blank,
         // derive a total from non-overlapping primary categories only (never add
