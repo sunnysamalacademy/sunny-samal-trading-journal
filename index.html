@@ -4132,7 +4132,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         const match=data.ipos.find(x=>normName(x.name)===normName(f.name)||normName(x.slug)===normName(f.slug));
         if(!match)return f;
         matchedLive.add(match);
-        return {...f,...match,openDate:match.openDate||f.openDate,closeDate:match.closeDate||f.closeDate,priceMin:match.priceMin??f.priceMin,priceMax:match.priceMax??f.priceMax,lotSize:match.lotSize??f.lotSize,issueSizeCr:match.issueSizeCr??f.issueSizeCr};
+        return {...f,...match,symbol:match.symbol||f.symbol,openDate:match.openDate||f.openDate,closeDate:match.closeDate||f.closeDate,priceMin:match.priceMin??f.priceMin,priceMax:match.priceMax??f.priceMax,lotSize:match.lotSize??f.lotSize,issueSizeCr:match.issueSizeCr??f.issueSizeCr};
       });
       const liveExtras=data.ipos.filter(x=>!matchedLive.has(x)&&!verifiedFallbackIpos.some(f=>normName(f.name)===normName(x.name)||normName(f.slug)===normName(x.slug)));
       ipoRows=[...preferredRows,...liveExtras];
