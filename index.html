@@ -4040,9 +4040,21 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     const n=Number(String(v).replace(/,/g,''));
     return Number.isFinite(n)?Math.round(n).toLocaleString('en-IN'):safe(v);
   }
+  function ipoCategoryCode(v){
+    const k=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(['QIB','QIBS','QUALIFIEDINSTITUTIONALBUYERS'].includes(k))return 'QIB';
+    if(['NII','HNI','HNIS','NONINSTITUTIONAL','NONINSTITUTIONALINVESTORS','HNIALL','TOTALHNI'].includes(k))return 'HNI';
+    if(['BNII','BII','HNI10','HNI10L','HNIABOVE10L','ABOVE10L','NIIABOVE10L'].includes(k))return 'HNI10';
+    if(['SNII','SII','HNI2','HNI2L','HNI2TO10L','HNI2LTO10L','2LTO10L','NII2TO10L'].includes(k))return 'HNI2';
+    if(['RII','RETAIL','RETAILINDIVIDUAL','RETAILINDIVIDUALINVESTORS'].includes(k))return 'RETAIL';
+    if(['TOTAL','OVERALL','GRANDTOTAL'].includes(k))return 'TOTAL';
+    if(['EMP','EMPLOYEE','EMPLOYEES'].includes(k))return 'EMPLOYEE';
+    if(['SH','SHAREHOLDER','SHAREHOLDERS'].includes(k))return 'SHAREHOLDER';
+    if(['PH','POLICYHOLDER','POLICYHOLDERS'].includes(k))return 'POLICYHOLDER';
+    return k;
+  }
   function ipoCategoryLabel(v){
-    const k=String(v||'').toUpperCase();
-    return ({QIB:'QIBs',NII:'HNIs',HNI:'HNIs',BNII:'HNIs 10+',SNII:'HNIs 2+',RII:'Retail',RETAIL:'Retail',TOTAL:'Total',EMP:'Employee',SH:'Shareholder',PH:'Policyholder'}[k]||v||'Other');
+    return ({QIB:'QIB',HNI:'HNI Total',HNI10:'HNI 10L+',HNI2:'HNI 2L–10L',RETAIL:'Retail',TOTAL:'Total',EMPLOYEE:'Employee',SHAREHOLDER:'Shareholder',POLICYHOLDER:'Policyholder'}[ipoCategoryCode(v)]||v||'Other');
   }
   async function showDetail(x){
     const panel=el('ss-ipo-detail');if(!panel)return;
@@ -4077,16 +4089,29 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         const payload=await response.json();
         const detail=payload&&payload.issue?payload.issue:(payload&&payload.data?payload.data:(payload&&payload.ipo?payload.ipo:payload));
         if(!detail||detail.error||payload.error)throw new Error((detail&&detail.message)||(payload&&payload.message)||'Subscription data not found.');
-        const categories=detail.categories||detail.subscriptions||detail.category_wise||{};
-        const entries=Array.isArray(categories)?categories.map(v=>[v.key||v.category||v.code,v]):Object.entries(categories);
+        const categories=detail.categories||detail.subscriptions||detail.category_wise||detail.categoryWise||detail.subscription_details||{};
+        const rawEntries=Array.isArray(categories)?categories.map(v=>[v.key||v.category||v.code||v.name,v]):Object.entries(categories);
+        const byCategory={};
+        rawEntries.forEach(([key,v])=>{
+          if(!key||!v||typeof v!=='object')return;
+          const code=ipoCategoryCode(key);
+          if(!code)return;
+          byCategory[code]=v;
+        });
+        const orderedCodes=['QIB','HNI','HNI10','HNI2','RETAIL','TOTAL','EMPLOYEE','SHAREHOLDER','POLICYHOLDER'];
+        const extraCodes=Object.keys(byCategory).filter(k=>!orderedCodes.includes(k));
+        const entries=[...orderedCodes.filter(k=>byCategory[k]).map(k=>[k,byCategory[k]]),...extraCodes.map(k=>[k,byCategory[k]])];
         const updated=detail.as_of||detail.updated_at||detail.updatedAt||detail.timestamp||detail.last_updated||null;
         if(stamp)stamp.textContent=updated?'Last updated on '+new Date(updated).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'Latest available exchange snapshot';
         if(body){
           if(!entries.length)body.innerHTML='<tr><td colspan="4" style="padding:14px;text-align:center;color:#64748b">Exchange subscription figures are not published yet.</td></tr>';
           else body.innerHTML=entries.map(([key,v])=>{
-            const offered=v.offered??v.sharesOffered??v.shares_offered??v.reserved??null;
-            const applied=v.bid??v.applied??v.sharesApplied??v.shares_applied??v.bids??null;
-            const times=v.times??v.subscription??v.timesSub??v.times_subscribed??v.subscribed??null;
+            const offered=v.offered??v.sharesOffered??v.shares_offered??v.noOfSharesOffered??v.no_of_shares_offered??v.reserved??v.shares_reserved??null;
+            const applied=v.bid??v.applied??v.sharesApplied??v.shares_applied??v.sharesBidFor??v.shares_bid_for??v.noOfSharesBidFor??v.no_of_shares_bid_for??v.bids??null;
+            const rawTimes=v.times??v.subscription??v.timesSub??v.times_subscribed??v.subscribed??v.subscription_times??null;
+            const offeredNum=offered===null||offered===undefined?NaN:Number(String(offered).replace(/,/g,''));
+            const appliedNum=applied===null||applied===undefined?NaN:Number(String(applied).replace(/,/g,''));
+            const times=rawTimes!==null&&rawTimes!==undefined&&rawTimes!==''?rawTimes:(Number.isFinite(offeredNum)&&offeredNum>0&&Number.isFinite(appliedNum)?appliedNum/offeredNum:null);
             return '<tr style="border-top:1px solid #e5e7eb"><td style="padding:10px;font-weight:700">'+safe(ipoCategoryLabel(key))+'</td><td style="padding:10px;text-align:right">'+ipoShares(offered)+'</td><td style="padding:10px;text-align:right">'+ipoShares(applied)+'</td><td style="padding:10px;text-align:right;font-weight:800">'+(times===null||times===undefined?'—':safe(fmt(times)+'×'))+'</td></tr>';
           }).join('');
         }
