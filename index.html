@@ -4100,6 +4100,34 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         });
         const orderedCodes=['QIB','HNI','HNI10','HNI2','RETAIL','TOTAL','EMPLOYEE','SHAREHOLDER','POLICYHOLDER'];
         const extraCodes=Object.keys(byCategory).filter(k=>!orderedCodes.includes(k));
+        // Use the provider's Total row when populated. If it is absent/blank,
+        // derive a total from non-overlapping primary categories only (never add
+        // HNI total and its HNI sub-categories together).
+        const readMetric=(v,kind)=>{
+          if(!v||typeof v!=='object')return null;
+          const raw=kind==='offered'
+            ?(v.offered??v.sharesOffered??v.shares_offered??v.noOfSharesOffered??v.no_of_shares_offered??v.reserved??v.shares_reserved)
+            :(v.bid??v.applied??v.sharesApplied??v.shares_applied??v.sharesBidFor??v.shares_bid_for??v.noOfSharesBidFor??v.no_of_shares_bid_for??v.bids);
+          if(raw===null||raw===undefined||raw==='')return null;
+          const n=Number(String(raw).replace(/,/g,''));
+          return Number.isFinite(n)?n:null;
+        };
+        const totalRow=byCategory.TOTAL||(byCategory.TOTAL={});
+        for(const metric of ['offered','applied']){
+          if(readMetric(totalRow,metric)!==null)continue;
+          const primary=['QIB'];
+          if(byCategory.HNI)primary.push('HNI');else primary.push('HNI10','HNI2');
+          primary.push('RETAIL','EMPLOYEE','SHAREHOLDER','POLICYHOLDER');
+          const vals=primary.map(k=>readMetric(byCategory[k],metric)).filter(v=>v!==null);
+          if(vals.length>=2){
+            const sum=vals.reduce((a,b)=>a+b,0);
+            if(metric==='offered')totalRow.offered=sum;
+            else totalRow.bid=sum;
+            totalRow._derived=true;
+          }
+        }
+        const totalOffered=readMetric(totalRow,'offered'),totalApplied=readMetric(totalRow,'applied');
+        if(totalRow._derived&&totalOffered!==null&&totalOffered>0&&totalApplied!==null)totalRow.times=totalApplied/totalOffered;
         const entries=[...orderedCodes.map(k=>[k,byCategory[k]||{}]),...extraCodes.map(k=>[k,byCategory[k]])];
         const updated=detail.as_of||detail.updated_at||detail.updatedAt||detail.timestamp||detail.last_updated||null;
         if(stamp)stamp.textContent=updated?'Last updated on '+new Date(updated).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'Latest available exchange snapshot';
