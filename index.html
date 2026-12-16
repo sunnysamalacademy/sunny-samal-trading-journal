@@ -3980,10 +3980,10 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   // Verified short-term safety feed: keeps current issues visible if the upstream
   // aggregator omits newly opened IPOs. Date-based status expires these records naturally.
   const verifiedFallbackIpos=[
-    {name:'Svatantra Microfin',slug:'svatantra-microfin',board:'MAINBOARD',openDate:'2026-12-16',closeDate:'2026-12-18',priceMin:104,priceMax:110,lotSize:136,issueSizeCr:2115},
+    {name:'Svatantra Microfin',slug:'svatantra-microfin',symbol:'SVATANTRA',board:'MAINBOARD',openDate:'2026-12-16',closeDate:'2026-12-18',priceMin:104,priceMax:110,lotSize:136,issueSizeCr:2115},
     {name:'Sillverton Industries',slug:'sillverton-industries',symbol:'SILLVERTON',board:'MAINBOARD',openDate:'2026-12-16',closeDate:'2026-12-18',priceMin:68,priceMax:72,lotSize:208,issueSizeCr:425},
     {name:'Alps Digital Devices',slug:'alps-digital-devices',symbol:'ADD',board:'SME',openDate:'2026-12-15',closeDate:'2026-12-17',priceMin:112,priceMax:118,lotSize:1200,issueSizeCr:56.75},
-    {name:'Dasra Healthcare',slug:'dasra-healthcare',board:'SME',openDate:'2026-12-15',closeDate:'2026-12-17',priceMin:184,priceMax:194,lotSize:600,issueSizeCr:72.75},
+    {name:'Dasra Healthcare',slug:'dasra-healthcare',symbol:'DASRA',board:'SME',openDate:'2026-12-15',closeDate:'2026-12-17',priceMin:184,priceMax:194,lotSize:600,issueSizeCr:72.75},
     {name:'Meta Tech Ventures',slug:'meta-tech-ventures',board:'SME',openDate:'2026-12-15',closeDate:'2026-12-17',priceMin:77,priceMax:77,lotSize:1600,issueSizeCr:16.18},
     {name:'Paptech Corp',slug:'paptech-corp',board:'SME',openDate:'2026-12-15',closeDate:'2026-12-17',priceMin:95,priceMax:100,lotSize:1200,issueSizeCr:39.96},
     {name:'APPL Containers',slug:'appl-containers',board:'MAINBOARD',openDate:'2026-12-17',closeDate:'2026-12-21',priceMin:774,priceMax:819,lotSize:18,issueSizeCr:306.72},
@@ -4062,7 +4062,9 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       try{
         // The subscription feed indexes mainboard issues by their exchange symbol.
         // Try the NSE/BSE symbol first; use the issue slug only as a fallback.
-        const subscriptionKeys=[x.symbol,x.slug].filter((v,i,a)=>v&&a.indexOf(v)===i);
+        const baseSlug=String(x.subscriptionSlug||x.slug||'').trim();
+        const slugWithLimited=baseSlug&&!/-limited$/i.test(baseSlug)?baseSlug+'-limited':'';
+        const subscriptionKeys=[x.symbol,baseSlug,slugWithLimited].filter((v,i,a)=>v&&a.indexOf(v)===i);
         if(!subscriptionKeys.length)throw new Error('IPO symbol is not available for subscription lookup.');
         let response=null,lastStatus=0;
         for(const subscriptionKey of subscriptionKeys){
