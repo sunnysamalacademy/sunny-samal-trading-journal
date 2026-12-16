@@ -3949,8 +3949,11 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   const root=document.getElementById('trading-dashboard');
   if(!root || root.dataset.ipoModuleReady==='1') return;
   root.dataset.ipoModuleReady='1';
-  const endpoint='https://hzrffcpxlecbvdqeyyup.supabase.co/functions/v1/smooth-api';
-  const ipoApiKey='sb_publishable_ObDxOe9x9PA15xlX85EfCw_J4nLJUcL';
+  // Use Xflot's documented public IPO endpoint directly; retain the Supabase
+  // proxy only as a fallback if the public endpoint is temporarily unreachable.
+  const primaryEndpoint='https://www.xflot.com/api/public/market/ipos?limit=200';
+  const fallbackEndpoint='https://hzrffcpxlecbvdqeyyup.supabase.co/functions/v1/smooth-api';
+  const fallbackApiKey='sb_publishable_ObDxOe9x9PA15xlX85EfCw_J4nLJUcL';
   let ipoRows=[];
   const el=id=>document.getElementById(id);
   const fmt=n=>n===null||n===undefined||n===''?'—':Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
@@ -4021,10 +4024,20 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     const button=el('ss-ipo-refresh');if(button)button.disabled=true;
     setStatus('Loading current IPO information…');
     try{
-      const response=await fetch(endpoint,{headers:{'Accept':'application/json','apikey':ipoApiKey},cache:'no-store'});
-      if(!response.ok)throw new Error('IPO data provider returned HTTP '+response.status);
-      const data=await response.json();
-      if(!data||data.ok!==true||!Array.isArray(data.ipos))throw new Error('The IPO data provider returned an unexpected response.');
+      let data=null;
+      let primaryError=null;
+      try{
+        const response=await fetch(primaryEndpoint,{headers:{'Accept':'application/json'},cache:'no-store'});
+        if(!response.ok)throw new Error('Xflot public API returned HTTP '+response.status);
+        data=await response.json();
+        if(!data||data.ok!==true||!Array.isArray(data.ipos))throw new Error('Xflot public API returned an unexpected response.');
+      }catch(error){
+        primaryError=error;
+        const response=await fetch(fallbackEndpoint,{headers:{'Accept':'application/json','apikey':fallbackApiKey},cache:'no-store'});
+        if(!response.ok)throw new Error('Xflot API unavailable ('+(error&&error.message?error.message:'network error')+'); backup feed returned HTTP '+response.status);
+        data=await response.json();
+        if(!data||data.ok!==true||!Array.isArray(data.ipos))throw new Error('Both IPO feeds returned invalid data.');
+      }
       ipoRows=data.ipos;
       const activeRows=ipoRows.filter(x=>['OPEN','UPCOMING'].includes(effectiveStatus(x)));
       const count=activeRows.length;
