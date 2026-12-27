@@ -399,6 +399,7 @@ body{background:#090a0c}
 #trading-dashboard .ss-content .ss-page-head h1 { letter-spacing: -.7px; }
 #trading-dashboard .ss-content .ss-page-head .ss-primary { white-space: nowrap; }
 #trading-dashboard .ss-page-view-hidden { display: none !important; }
+#trading-dashboard .ss-content > :not(#ss-overview):not(.ss-page-view-active){display:none!important;}
 @media (min-width: 701px) {
   #trading-dashboard .ss-sidebar .ss-nav { min-height: 40px; }
 }
@@ -3740,6 +3741,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     // then reveal only the panels belonging to the selected page.
     Array.from(content.children).forEach(panel => {
       if (panel === overview) return;
+      panel.classList.remove('ss-page-view-active');
       panel.classList.add('ss-page-view-hidden');
       panel.style.setProperty('display', 'none', 'important');
       panel.setAttribute('aria-hidden', 'true');
@@ -3748,6 +3750,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     pageContent[page].forEach(section => {
       if (!section) return;
       section.classList.remove('ss-page-view-hidden');
+      section.classList.add('ss-page-view-active');
       section.style.removeProperty('display');
       section.removeAttribute('aria-hidden');
     });
