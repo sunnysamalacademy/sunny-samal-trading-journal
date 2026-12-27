@@ -3739,11 +3739,17 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     // top-level content panel first, including panels added by other modules,
     // then reveal only the panels belonging to the selected page.
     Array.from(content.children).forEach(panel => {
-      if (panel !== overview) panel.classList.add('ss-page-view-hidden');
+      if (panel === overview) return;
+      panel.classList.add('ss-page-view-hidden');
+      panel.style.setProperty('display', 'none', 'important');
+      panel.setAttribute('aria-hidden', 'true');
     });
 
     pageContent[page].forEach(section => {
-      if (section) section.classList.remove('ss-page-view-hidden');
+      if (!section) return;
+      section.classList.remove('ss-page-view-hidden');
+      section.style.removeProperty('display');
+      section.removeAttribute('aria-hidden');
     });
 
     const title = overview.querySelector('h1');
