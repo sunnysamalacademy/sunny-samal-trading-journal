@@ -399,7 +399,7 @@ body{background:#090a0c}
 #trading-dashboard .ss-content .ss-page-head h1 { letter-spacing: -.7px; }
 #trading-dashboard .ss-content .ss-page-head .ss-primary { white-space: nowrap; }
 #trading-dashboard .ss-page-view-hidden { display: none !important; }
-#trading-dashboard .ss-content > :not(#ss-overview):not(.ss-page-view-active){display:none!important;}
+/* Page visibility is controlled by the navigation script; keep content visible if JavaScript fails. */
 @media (min-width: 701px) {
   #trading-dashboard .ss-sidebar .ss-nav { min-height: 40px; }
 }
@@ -4311,6 +4311,108 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   load();
   setInterval(()=>{if(!document.hidden)load();},15*60*1000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+})();
+</script>
+
+
+<script>
+/* Reliable sidebar navigation fallback: works even if another dashboard module fails. */
+(function () {
+  const root = document.getElementById('trading-dashboard');
+  if (!root || root.dataset.ssNavFallbackReady === '1') return;
+  root.dataset.ssNavFallbackReady = '1';
+  const content = root.querySelector('.ss-content');
+  const overview = root.querySelector('#ss-overview');
+  if (!content || !overview) return;
+
+  const pagePanels = {
+    dashboard: ['.ss-toolbar', '.ss-stats', '#ss-home-analytics', '#ss-home-extra-grid', '#ss-home-performance'],
+    trades: ['#ss-history'],
+    add: ['#ss-add-trade'],
+    dhanImport: ['#ss-dhan-import'],
+    backtesting: ['#ss-backtesting'],
+    optionOi: ['#ss-option-oi'],
+    ipoDashboard: ['#ss-ipo-dashboard'],
+    reports: ['#ss-reports'],
+    psychology: ['#ss-psychology'],
+    aiCoach: ['#ss-ai-coach'],
+    charts: ['#ss-chart'],
+    equityCurve: ['#ss-equity-curve'],
+    calendar: ['#ss-trading-calendar']
+  };
+  const pageByHref = {
+    '#ss-overview':'dashboard', '#ss-history':'trades', '#ss-add-trade':'add',
+    '#ss-dhan-import':'dhanImport', '#ss-backtesting':'backtesting',
+    '#ss-option-oi':'optionOi', '#ss-ipo-dashboard':'ipoDashboard',
+    '#ss-reports':'reports', '#ss-psychology':'psychology',
+    '#ss-ai-coach':'aiCoach', '#ss-chart':'charts',
+    '#ss-equity-curve':'equityCurve'
+  };
+  const titles = {
+    dashboard:['Dashboard','Your trading performance at a glance.'],
+    trades:['Trade History','Review, search, edit and export your recorded trades.'],
+    add:['Add New Trade','Record a trade with execution and psychology details.'],
+    dhanImport:['Import Dhan Trades','Connect your Dhan account and preview executed trades before import.'],
+    backtesting:['NIFTY Backtesting','Test strategies with historical candle data.'],
+    optionOi:['Options OI Dashboard','Option-chain positioning and strike-wise OI analytics.'],
+    ipoDashboard:['IPO Dashboard','Track Indian Mainboard and SME IPO updates.'],
+    reports:['Performance Reports','Review your trading performance.'],
+    psychology:['Psychology Analytics','Understand your trading emotions and discipline.'],
+    aiCoach:['AI Trade Coach','Get an educational review of your saved trading records.'],
+    charts:['Reports & Charts','Review risk and performance statistics.'],
+    equityCurve:['Equity Curve','Track your cumulative net P&L.'],
+    calendar:['Trading Calendar','Review daily results and monthly trading activity.']
+  };
+
+  function activate(page) {
+    if (!pagePanels[page]) page = 'dashboard';
+    const visible = new Set(pagePanels[page].map(selector => content.querySelector(selector)).filter(Boolean));
+    Array.from(content.children).forEach(panel => {
+      if (panel === overview) return;
+      const show = visible.has(panel);
+      panel.classList.toggle('ss-page-view-active', show);
+      panel.classList.toggle('ss-page-view-hidden', !show);
+      panel.style.setProperty('display', show ? (panel.id === 'ss-trading-calendar' ? 'block' : '') : 'none', 'important');
+      if (show) panel.removeAttribute('aria-hidden');
+      else panel.setAttribute('aria-hidden', 'true');
+    });
+    const title = overview.querySelector('h1');
+    const desc = overview.querySelector('p');
+    if (title) title.textContent = titles[page][0];
+    if (desc) desc.textContent = titles[page][1];
+    root.querySelectorAll('.ss-sidebar .ss-nav').forEach(item => item.classList.remove('active'));
+    const href = Object.keys(pageByHref).find(key => pageByHref[key] === page);
+    if (href) {
+      const link = root.querySelector('.ss-sidebar .ss-nav[href="' + href + '"]');
+      if (link) link.classList.add('active');
+    }
+    if (page === 'calendar') {
+      const btn = root.querySelector('#ss-calendar-toggle');
+      if (btn) btn.classList.add('active');
+    }
+    root.dataset.currentPage = page;
+    content.scrollTop = 0;
+  }
+
+  root.addEventListener('click', function (event) {
+    const link = event.target.closest('.ss-sidebar a.ss-nav[href^="#ss-"]');
+    if (link && root.contains(link)) {
+      const page = pageByHref[link.getAttribute('href')];
+      if (page) { event.preventDefault(); activate(page); }
+      return;
+    }
+    const calendar = event.target.closest('#ss-calendar-toggle');
+    if (calendar && root.contains(calendar)) { event.preventDefault(); activate('calendar'); return; }
+    const add = event.target.closest('#ss-overview .ss-primary');
+    if (add && root.contains(add)) { event.preventDefault(); activate('add'); return; }
+    const tab = event.target.closest('.ss-view-tabs a[href^="#ss-"]');
+    if (tab && root.contains(tab)) {
+      event.preventDefault();
+      activate(tab.getAttribute('href') === '#ss-chart' ? 'charts' : 'trades');
+    }
+  });
+
+  activate('dashboard');
 })();
 </script>
 
