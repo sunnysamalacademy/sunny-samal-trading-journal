@@ -1,0 +1,61 @@
+name: Refresh IPO market data
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ipo-market-data-refresh
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fetch and validate Xflot IPO feed
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            "https://www.xflot.com/api/public/market/ipos?limit=200" \
+            -H "Accept: application/json" \
+            -o /tmp/ipo-source.json
+          node <<'NODE'
+          const fs = require('fs');
+          const raw = JSON.parse(fs.readFileSync('/tmp/ipo-source.json', 'utf8'));
+          if (raw.ok !== true || !Array.isArray(raw.ipos)) {
+            throw new Error('Xflot response did not contain ok=true and an ipos array');
+          }
+          const clean = {
+            ok: true,
+            ipos: raw.ipos,
+            snapshotUpdatedAt: new Date().toISOString(),
+            source: 'Xflot public IPO API'
+          };
+          fs.writeFileSync('ipo-data.json', JSON.stringify(clean));
+          console.log('Validated IPO records:', clean.ipos.length);
+          NODE
+
+      - name: Publish snapshot to GitHub Pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ipo-data.json
+          if git diff --cached --quiet; then
+            echo "IPO snapshot unchanged; no commit needed."
+          else
+            git commit -m "chore: refresh scheduled IPO market data"
+            git push origin HEAD:main
+          fi
