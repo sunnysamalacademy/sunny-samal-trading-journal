@@ -1168,7 +1168,7 @@ footer .foot b{color:#dce7d9!important}
       </section>
 
       <section id="ss-ipo-dashboard" class="ss-chart-panel" style="display:block">
-        <div class="ss-section-title"><div><div class="ss-eyebrow">INDIAN PRIMARY MARKET</div><h2>IPO Dashboard</h2><p>Track Mainboard &amp; SME IPOs, unlisted price indicators, subscription and listing updates.</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="ss-panel-tag" id="ss-ipo-updated">DATA NOT LOADED</span><button class="ss-primary" id="ss-ipo-refresh" type="button">↻ Refresh IPOs</button></div></div>
+        <div class="ss-section-title"><div><div class="ss-eyebrow">INDIAN PRIMARY MARKET</div><h2>IPO Dashboard</h2><p>Track Mainboard &amp; SME IPOs, unofficial GMP, subscription and listing updates.</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="ss-panel-tag" id="ss-ipo-updated">DATA NOT LOADED</span><button class="ss-primary" id="ss-ipo-refresh" type="button">↻ Refresh IPOs</button></div></div>
         <div class="ss-ipo-notice" id="ss-ipo-notice" role="status" aria-live="polite">IPO data loads from a public market-data feed. GMP is unofficial and may be delayed. Verify all details before applying.</div>
         <div class="ss-ipo-kpis">
           <article><small>TRACKED IPOs</small><strong id="ss-ipo-total">—</strong><span>All statuses</span></article>
@@ -1181,9 +1181,9 @@ footer .foot b{color:#dce7d9!important}
           <select id="ss-ipo-board" aria-label="Filter by board"><option value="ALL">All Boards</option><option value="MAINBOARD">Mainboard</option><option value="SME">SME</option></select>
           <select id="ss-ipo-status" aria-label="Filter by status"><option value="ALL">Open &amp; Upcoming</option><option value="OPEN">Open Now</option><option value="UPCOMING">Upcoming</option></select>
         </div>
-        <div class="ss-ipo-table-wrap"><table class="ss-ipo-table"><thead><tr><th>IPO / COMPANY</th><th>BOARD</th><th>STATUS</th><th>PRICE BAND</th><th>LOT SIZE</th><th>ISSUE SIZE</th><th>UNLISTED PRICE</th><th>SUBSCRIPTION</th><th>OPEN – CLOSE</th><th>DETAILS</th></tr></thead><tbody id="ss-ipo-rows"><tr><td colspan="9" class="ss-ipo-empty">Click “Refresh IPOs” to load current IPO data.</td></tr></tbody></table></div>
+        <div class="ss-ipo-table-wrap"><table class="ss-ipo-table"><thead><tr><th>IPO / COMPANY</th><th>BOARD</th><th>STATUS</th><th>PRICE BAND</th><th>LOT SIZE</th><th>ISSUE SIZE</th><th>GMP (UNOFFICIAL)</th><th>SUBSCRIPTION</th><th>OPEN – CLOSE</th><th>DETAILS</th></tr></thead><tbody id="ss-ipo-rows"><tr><td colspan="9" class="ss-ipo-empty">Click “Refresh IPOs” to load current IPO data.</td></tr></tbody></table></div>
         <div id="ss-ipo-detail" class="ss-ipo-detail" hidden></div>
-        <div class="ss-ipo-footer"><span>Market data: <a href="https://www.xflot.com/api-docs" target="_blank" rel="noopener">Xflot public API</a>. Please retain source attribution.</span><span>Unlisted price indication is based on unofficial GMP data; it is not a verified unlisted-share transaction price or guaranteed listing price.</span></div>
+        <div class="ss-ipo-footer"><span>Market data: <a href="https://www.xflot.com/api-docs" target="_blank" rel="noopener">Xflot public API</a>. Please retain source attribution.</span><span>GMP is unofficial market sentiment data; it is not an unlisted-share transaction price or a guaranteed listing price.</span></div>
       </section>
       <section id="ss-backtesting" class="ss-chart-panel ss-backtest-panel">
         <div class="ss-section-title"><div><div class="ss-eyebrow">STRATEGY TESTER</div><h2>NIFTY Backtesting</h2><p>Backtest NIFTY using daily index data or a specific NIFTY option contract using historical candle CSV.</p></div><span class="ss-panel-tag">CSV • LOCAL TEST</span></div>
@@ -3975,23 +3975,12 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   // Use Xflot's documented public IPO endpoint directly; retain the Supabase
   // proxy only as a fallback if the public endpoint is temporarily unreachable.
   const primaryEndpoint='https://www.xflot.com/api/public/market/ipos?limit=200';
+  const snapshotEndpoint='/ipo-data.json';
   const fallbackEndpoint='https://hzrffcpxlecbvdqeyyup.supabase.co/functions/v1/smooth-api';
   const fallbackApiKey='sb_publishable_ObDxOe9x9PA15xlX85EfCw_J4nLJUcL';
-  // Verified short-term safety feed: keeps current issues visible if the upstream
-  // aggregator omits newly opened IPOs. Date-based status expires these records naturally.
-  const verifiedFallbackIpos=[
-    {name:'Svatantra Microfin',slug:'svatantra-microfin',symbol:'SVATANTRA',board:'MAINBOARD',openDate:'2026-12-16',closeDate:'2026-12-18',priceMin:104,priceMax:110,lotSize:136,issueSizeCr:2115},
-    {name:'Sillverton Industries',slug:'sillverton-industries',symbol:'SILLVERTON',board:'MAINBOARD',openDate:'2026-12-16',closeDate:'2026-12-18',priceMin:68,priceMax:72,lotSize:208,issueSizeCr:425},
-    {name:'Alps Digital Devices',slug:'alps-digital-devices',symbol:'ADD',board:'SME',openDate:'2026-12-15',closeDate:'2026-12-17',priceMin:112,priceMax:118,lotSize:1200,issueSizeCr:56.75},
-    {name:'Dasra Healthcare',slug:'dasra-healthcare',symbol:'DASRA',board:'SME',openDate:'2026-12-15',closeDate:'2026-12-17',priceMin:184,priceMax:194,lotSize:600,issueSizeCr:72.75},
-    {name:'Meta Tech Ventures',slug:'meta-tech-ventures',board:'SME',openDate:'2026-12-15',closeDate:'2026-12-17',priceMin:77,priceMax:77,lotSize:1600,issueSizeCr:16.18},
-    {name:'Paptech Corp',slug:'paptech-corp',board:'SME',openDate:'2026-12-15',closeDate:'2026-12-17',priceMin:95,priceMax:100,lotSize:1200,issueSizeCr:39.96},
-    {name:'APPL Containers',slug:'appl-containers',board:'MAINBOARD',openDate:'2026-12-17',closeDate:'2026-12-21',priceMin:774,priceMax:819,lotSize:18,issueSizeCr:306.72},
-    {name:'Carlsberg India',slug:'carlsberg-india',board:'MAINBOARD',openDate:'2026-12-17',closeDate:'2026-12-21',priceMin:404,priceMax:425,lotSize:35,issueSizeCr:3672.8},
-    {name:'Hotel Polo Towers',slug:'hotel-polo-towers',board:'MAINBOARD',openDate:'2026-12-17',closeDate:'2026-12-21',priceMin:255,priceMax:268,lotSize:55,issueSizeCr:418},
-    {name:'Ujin Pharma',slug:'ujin-pharma',board:'MAINBOARD',openDate:'2026-12-17',closeDate:'2026-12-21',priceMin:145,priceMax:153,lotSize:90,issueSizeCr:293.02}
-  ];
+  // Never inject hardcoded IPOs: only show records returned by a live or scheduled feed.
   let ipoRows=[];
+  let activeDetailRefreshTimer=null;
   const el=id=>document.getElementById(id);
   const fmt=n=>n===null||n===undefined||n===''?'—':Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
   const date=v=>{if(!v)return '—';const d=new Date(v);return isNaN(d)?'—':d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});};
@@ -4026,7 +4015,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     if(!rows.length){tbody.innerHTML='<tr><td colspan="10" class="ss-ipo-empty">No IPOs match these filters. Try another board or status.</td></tr>';return;}
     tbody.innerHTML=rows.map((x,i)=>{
       const g=x.lastGmp;
-      const gmp=g===null||g===undefined||g===''?'GMP not reported':'₹'+fmt(g)+(x.lastGmpPct===null||x.lastGmpPct===undefined?'':' ('+fmt(x.lastGmpPct)+'%)');
+      const gmp=g===null||g===undefined||g===''?'—':'₹'+fmt(g)+(x.lastGmpPct===null||x.lastGmpPct===undefined?'':' ('+fmt(x.lastGmpPct)+'%)');
       const gClass=typeof g==='number'&&g<0?'ss-ipo-gmp negative':'ss-ipo-gmp';
       const price=x.priceMin===null||x.priceMin===undefined?'—':'₹'+fmt(x.priceMin)+' – ₹'+fmt(x.priceMax);
       const sub=x.lastSubX===null||x.lastSubX===undefined?'—':fmt(x.lastSubX)+'×';
@@ -4058,14 +4047,14 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   }
   async function showDetail(x){
     const panel=el('ss-ipo-detail');if(!panel)return;
-    const hasGmp=x.lastGmp!==null&&x.lastGmp!==undefined&&x.lastGmp!=='';
-    const indicativeUnlisted=hasGmp&&x.priceMax!==null&&x.priceMax!==undefined?'₹'+fmt(Number(x.priceMax)+Number(x.lastGmp))+' (GMP ₹'+fmt(x.lastGmp)+')':'Not reported';
+    if(activeDetailRefreshTimer){clearInterval(activeDetailRefreshTimer);activeDetailRefreshTimer=null;}
+    const gmpDisplay=x.lastGmp===null||x.lastGmp===undefined||x.lastGmp===''?'—':'₹'+fmt(x.lastGmp)+(x.lastGmpPct===null||x.lastGmpPct===undefined?'':' ('+fmt(x.lastGmpPct)+'%)');
     const keyDates=[
       ['Open',x.openDate],['Close',x.closeDate],['Allotment',x.allotmentDate||x.basisOfAllotmentDate],['Listing',x.listingDate]
     ];
     const timeline=keyDates.map((v,i)=>'<div style="flex:1;min-width:58px;text-align:center"><div style="height:12px;display:flex;align-items:center;justify-content:center"><span style="width:11px;height:11px;border-radius:50%;background:'+(i<2?'#12a9e8':'#aeb7c2')+';border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1"></span></div><b style="display:block;font-size:12px;margin-top:8px">'+v[0]+'</b><small style="color:#64748b">'+date(v[1])+'</small></div>').join('');
-    const fields=[['Price band',x.priceMin===null||x.priceMin===undefined?'—':'₹'+fmt(x.priceMin)+' – ₹'+fmt(x.priceMax)],['Lot size',fmt(x.lotSize)],['Issue size',x.issueSizeCr===null||x.issueSizeCr===undefined?'—':'₹'+fmt(x.issueSizeCr)+' crore'],['Indicative unlisted price',indicativeUnlisted]];
-    panel.innerHTML='<div style="background:#fff;color:#111827;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(15,23,42,.08)"><div style="padding:16px 18px;border-bottom:1px solid #e5e7eb"><div style="font-size:18px;font-weight:800">'+safe(x.name||'IPO Details')+'</div><div style="font-size:11px;color:#64748b;margin-top:4px">'+safe(x.board||'IPO')+' · '+safe(effectiveStatus(x))+'</div></div><div style="padding:16px"><h4 style="margin:0 0 12px;font-size:14px">Key Dates</h4><div style="display:flex;align-items:flex-start;gap:4px;position:relative">'+timeline+'</div><p style="font-size:11px;color:#64748b;margin:14px 0 0">Allotment and listing dates are tentative.</p></div><div style="padding:14px 16px;background:#f8fafc;border-top:1px solid #e5e7eb"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">'+fields.map(f=>'<div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px"><small style="display:block;color:#64748b;font-size:10px">'+f[0]+'</small><b style="font-size:13px">'+safe(f[1])+'</b></div>').join('')+'</div></div><div id="ss-ipo-live-subscription" style="padding:16px;background:#fff"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h4 style="margin:0;font-size:16px">Live Subscription</h4><button type="button" id="ss-ipo-sub-refresh" style="border:0;border-radius:50%;background:#eef2f7;width:38px;height:38px;font-size:18px">↻</button></div><div style="text-align:center;font-weight:800;margin:12px 0 4px">'+safe(x.name||'')+'</div><div id="ss-ipo-sub-updated" style="text-align:center;font-size:11px;color:#64748b;margin-bottom:12px">Loading latest subscription…</div><div style="font-weight:700;font-size:13px;margin-bottom:8px">Subscription Details (No. of Shares)</div><div style="overflow-x:auto;border:1px solid #e5e7eb;border-radius:8px"><table style="width:100%;border-collapse:collapse;min-width:390px;font-size:12px;color:#111827"><thead style="background:#f1f5f9"><tr><th style="padding:10px;text-align:left">Category</th><th style="padding:10px;text-align:right">Offered</th><th style="padding:10px;text-align:right">Applied</th><th style="padding:10px;text-align:right">Times</th></tr></thead><tbody id="ss-ipo-sub-rows"><tr><td colspan="4" style="padding:14px;text-align:center;color:#64748b">Fetching live subscription data…</td></tr></tbody></table></div><div id="ss-ipo-sub-note" style="font-size:10px;color:#64748b;margin-top:10px">Live subscription figures may be delayed. Figures are shown only when supplied by the data source.</div></div><div style="padding:0 16px 16px;background:#fff"><h4 style="font-size:14px;margin:0 0 8px">Unlisted Price (GMP) History</h4><div id="ss-ipo-gmp-history" style="font-size:12px;color:#64748b">Loading GMP history…</div></div></div>';
+    const fields=[['Price band',x.priceMin===null||x.priceMin===undefined?'—':'₹'+fmt(x.priceMin)+' – ₹'+fmt(x.priceMax)],['Lot size',fmt(x.lotSize)],['Issue size',x.issueSizeCr===null||x.issueSizeCr===undefined?'—':'₹'+fmt(x.issueSizeCr)+' crore'],['GMP indication (unofficial)',gmpDisplay]];
+    panel.innerHTML='<div style="background:#fff;color:#111827;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(15,23,42,.08)"><div style="padding:16px 18px;border-bottom:1px solid #e5e7eb"><div style="font-size:18px;font-weight:800">'+safe(x.name||'IPO Details')+'</div><div style="font-size:11px;color:#64748b;margin-top:4px">'+safe(x.board||'IPO')+' · '+safe(effectiveStatus(x))+'</div></div><div style="padding:16px"><h4 style="margin:0 0 12px;font-size:14px">Key Dates</h4><div style="display:flex;align-items:flex-start;gap:4px;position:relative">'+timeline+'</div><p style="font-size:11px;color:#64748b;margin:14px 0 0">Allotment and listing dates are tentative.</p></div><div style="padding:14px 16px;background:#f8fafc;border-top:1px solid #e5e7eb"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">'+fields.map(f=>'<div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px"><small style="display:block;color:#64748b;font-size:10px">'+f[0]+'</small><b style="font-size:13px">'+safe(f[1])+'</b></div>').join('')+'</div></div><div id="ss-ipo-live-subscription" style="padding:16px;background:#fff"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h4 style="margin:0;font-size:16px">Live Subscription</h4><button type="button" id="ss-ipo-sub-refresh" style="border:0;border-radius:50%;background:#eef2f7;width:38px;height:38px;font-size:18px">↻</button></div><div style="text-align:center;font-weight:800;margin:12px 0 4px">'+safe(x.name||'')+'</div><div id="ss-ipo-sub-updated" style="text-align:center;font-size:11px;color:#64748b;margin-bottom:12px">Loading latest subscription…</div><div style="font-weight:700;font-size:13px;margin-bottom:8px">Subscription Details (No. of Shares)</div><div style="overflow-x:auto;border:1px solid #e5e7eb;border-radius:8px"><table style="width:100%;border-collapse:collapse;min-width:390px;font-size:12px;color:#111827"><thead style="background:#f1f5f9"><tr><th style="padding:10px;text-align:left">Category</th><th style="padding:10px;text-align:right">Offered</th><th style="padding:10px;text-align:right">Applied</th><th style="padding:10px;text-align:right">Times</th></tr></thead><tbody id="ss-ipo-sub-rows"><tr><td colspan="4" style="padding:14px;text-align:center;color:#64748b">Fetching live subscription data…</td></tr></tbody></table></div><div id="ss-ipo-sub-note" style="font-size:10px;color:#64748b;margin-top:10px">Live subscription figures may be delayed. Figures are shown only when supplied by the data source.</div></div><div style="padding:0 16px 16px;background:#fff"><h4 style="font-size:14px;margin:0 0 8px">Unofficial GMP History</h4><div id="ss-ipo-gmp-history" style="font-size:12px;color:#64748b">Loading GMP history…</div></div></div>';
     panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'nearest'});
     async function loadSubscription(){
       const refresh=el('ss-ipo-sub-refresh');if(refresh)refresh.disabled=true;
@@ -4190,39 +4179,37 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     }
     const refresh=el('ss-ipo-sub-refresh');if(refresh)refresh.addEventListener('click',loadSubscription);
     await loadSubscription();
+    activeDetailRefreshTimer=setInterval(()=>{if(!document.hidden)loadSubscription();},5*60*1000);
   }
   async function load(){
     const button=el('ss-ipo-refresh');if(button)button.disabled=true;
     setStatus('Loading current IPO information…');
     try{
       let data=null;
-      let primaryError=null;
+      let dataSource='Xflot live API';
+      let dataUpdatedAt=new Date();
       try{
         const response=await fetch(primaryEndpoint,{headers:{'Accept':'application/json'},cache:'no-store'});
         if(!response.ok)throw new Error('Xflot public API returned HTTP '+response.status);
         data=await response.json();
         if(!data||data.ok!==true||!Array.isArray(data.ipos))throw new Error('Xflot public API returned an unexpected response.');
-      }catch(error){
-        primaryError=error;
-        const response=await fetch(fallbackEndpoint,{headers:{'Accept':'application/json','apikey':fallbackApiKey},cache:'no-store'});
-        if(!response.ok)throw new Error('Xflot API unavailable ('+(error&&error.message?error.message:'network error')+'); backup feed returned HTTP '+response.status);
-        data=await response.json();
-        if(!data||data.ok!==true||!Array.isArray(data.ipos))throw new Error('Both IPO feeds returned invalid data.');
+      }catch(primaryError){
+        try{
+          const snapshotResponse=await fetch(snapshotEndpoint+'?t='+Date.now(),{headers:{'Accept':'application/json'},cache:'no-store'});
+          if(!snapshotResponse.ok)throw new Error('Scheduled IPO snapshot HTTP '+snapshotResponse.status);
+          data=await snapshotResponse.json();
+          if(!data||data.ok!==true||!Array.isArray(data.ipos))throw new Error('Scheduled IPO snapshot is not ready or invalid.');
+          dataSource='Scheduled Xflot snapshot';
+          if(data.snapshotUpdatedAt&&!isNaN(new Date(data.snapshotUpdatedAt)))dataUpdatedAt=new Date(data.snapshotUpdatedAt);
+        }catch(snapshotError){
+          const response=await fetch(fallbackEndpoint,{headers:{'Accept':'application/json','apikey':fallbackApiKey},cache:'no-store'});
+          if(!response.ok)throw new Error('Live feed unavailable ('+(primaryError&&primaryError.message?primaryError.message:'network error')+'); scheduled snapshot unavailable; backup feed HTTP '+response.status);
+          data=await response.json();
+          if(!data||data.ok!==true||!Array.isArray(data.ipos))throw new Error('All IPO data feeds returned invalid data.');
+          dataSource='Supabase backup feed';
+        }
       }
-      // Prefer verified current issue dates/prices where the aggregator is stale;
-      // retain all additional IPOs returned by the live feed.
-      // Match fallback rows to the live API by normalized company name and keep
-      // the provider's real slug (required by its per-IPO subscription endpoint).
-      const normName=v=>String(v||'').toLowerCase().replace(/\bltd\b|\blimited\b/g,'').replace(/[^a-z0-9]/g,'');
-      const matchedLive=new Set();
-      const preferredRows=verifiedFallbackIpos.map(f=>{
-        const match=data.ipos.find(x=>normName(x.name)===normName(f.name)||normName(x.slug)===normName(f.slug));
-        if(!match)return f;
-        matchedLive.add(match);
-        return {...f,...match,symbol:match.symbol||f.symbol,openDate:match.openDate||f.openDate,closeDate:match.closeDate||f.closeDate,priceMin:match.priceMin??f.priceMin,priceMax:match.priceMax??f.priceMax,lotSize:match.lotSize??f.lotSize,issueSizeCr:match.issueSizeCr??f.issueSizeCr};
-      });
-      const liveExtras=data.ipos.filter(x=>!matchedLive.has(x)&&!verifiedFallbackIpos.some(f=>normName(f.name)===normName(x.name)||normName(f.slug)===normName(x.slug)));
-      ipoRows=[...preferredRows,...liveExtras];
+      ipoRows=data.ipos.filter(x=>x&&typeof x==='object'&&x.name);
       const activeRows=ipoRows.filter(x=>['OPEN','UPCOMING'].includes(effectiveStatus(x)));
       const count=activeRows.length;
       const open=activeRows.filter(x=>effectiveStatus(x)==='OPEN').length;
@@ -4233,19 +4220,23 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
       if(el('ss-ipo-open'))el('ss-ipo-open').textContent=fmt(open);
       if(el('ss-ipo-upcoming'))el('ss-ipo-upcoming').textContent=fmt(upcoming);
       if(el('ss-ipo-board-count'))el('ss-ipo-board-count').textContent=main+' / '+sme;
-      if(el('ss-ipo-updated'))el('ss-ipo-updated').textContent='UPDATED '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
-      const notice='Aggregated public information. Unlisted price indication is based on unofficial GMP data; it is not a verified unlisted-share transaction price. SUNNY SAMAL TRADING JOURNAL is not a SEBI-registered investment adviser or research analyst. Nothing here is investment advice.';
-      setStatus(notice+' Data is supplied by Xflot; last fetched '+new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+'.');
+      if(el('ss-ipo-updated'))el('ss-ipo-updated').textContent='UPDATED '+dataUpdatedAt.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
+      const notice='Aggregated public information. GMP is unofficial and does not represent a verified unlisted-share transaction price. SUNNY SAMAL TRADING JOURNAL is not a SEBI-registered investment adviser or research analyst. Nothing here is investment advice.';
+      setStatus(notice+' Source: '+dataSource+'; latest source update '+dataUpdatedAt.toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+'.');
       render();
     }catch(error){
       setStatus('Could not load IPO data: '+(error&&error.message?error.message:'Unknown error')+'. Please try Refresh again. No sample figures are displayed.');
-      if(el('ss-ipo-rows'))el('ss-ipo-rows').innerHTML='<tr><td colspan="9" class="ss-ipo-empty">IPO feed is temporarily unavailable. Please refresh later.</td></tr>';
+      if(el('ss-ipo-rows'))el('ss-ipo-rows').innerHTML='<tr><td colspan="10" class="ss-ipo-empty">IPO feed is temporarily unavailable. Please refresh later.</td></tr>';
     }finally{if(button)button.disabled=false;}
   }
   ['ss-ipo-search','ss-ipo-board','ss-ipo-status'].forEach(id=>{const node=el(id);if(node)node.addEventListener('input',render);});
   const refresh=el('ss-ipo-refresh');if(refresh)refresh.addEventListener('click',load);
   const nav=root.querySelector('.ss-sidebar .ss-nav[href="#ss-ipo-dashboard"]');
   if(nav)nav.addEventListener('click',()=>{if(!ipoRows.length)load();});
+  // Refresh automatically on entry, every 15 minutes, and when the tab becomes active.
+  load();
+  setInterval(()=>{if(!document.hidden)load();},15*60*1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 })();
 </script>
 
