@@ -3995,8 +3995,8 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
         }
         const panel = document.querySelector('#ss-option-oi .ss-panel-tag');
         if (panel) panel.textContent='CSV ANALYSIS • NOT LIVE';
-        const underlying=document.getElementById('ss-oi-underlying');
-        const chosen=underlying?underlying.value:'NIFTY';
+        const chosenUnderlying=document.getElementById('ss-oi-underlying');
+        const chosen=chosenUnderlying?chosenUnderlying.value:'NIFTY';
         const feedTag=document.getElementById('ss-oi-feed-tag');if(feedTag)feedTag.textContent=chosen+' • CSV SNAPSHOT';
         say('Analysis complete: '+data.length+' strike rows from '+file.name+'. '+chosen+' is shown as the selected label; confirm the CSV belongs to this index. This is not live data.', '#72d9a7');
       } catch (error) {
