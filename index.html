@@ -3711,7 +3711,7 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
     reports: [reports],
     psychology: [psychology],
     aiCoach: [dashboard.querySelector("#ss-ai-coach")],
-    charts: [reports, charts],
+    charts: [charts],
     equityCurve: [equityCurve],
     calendar: [calendar]
   };
@@ -3735,8 +3735,11 @@ calendar.querySelector('#ss-cal-loss-days').textContent = lossDays;
   function showPage(page) {
     if (!pageContent[page]) page = 'dashboard';
 
-    sections.forEach(section => {
-      if (section) section.classList.add('ss-page-view-hidden');
+    // Treat each navigation destination as a separate screen. Hide every
+    // top-level content panel first, including panels added by other modules,
+    // then reveal only the panels belonging to the selected page.
+    Array.from(content.children).forEach(panel => {
+      if (panel !== overview) panel.classList.add('ss-page-view-hidden');
     });
 
     pageContent[page].forEach(section => {
