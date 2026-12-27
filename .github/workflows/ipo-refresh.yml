@@ -1,6 +1,9 @@
 name: Refresh IPO market data
 
 on:
+  push:
+    paths:
+      - ".github/workflows/ipo-refresh.yml"
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
