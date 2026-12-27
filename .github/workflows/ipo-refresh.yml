@@ -36,6 +36,13 @@ jobs:
           if (raw.ok !== true || !Array.isArray(raw.ipos)) {
             throw new Error('Xflot response did not contain ok=true and an ipos array');
           }
+          const previous = fs.existsSync('ipo-data.json')
+            ? JSON.parse(fs.readFileSync('ipo-data.json', 'utf8'))
+            : null;
+          if (previous && JSON.stringify(previous.ipos) === JSON.stringify(raw.ipos)) {
+            console.log('IPO records unchanged; keeping the existing snapshot and avoiding an unnecessary Pages deployment.');
+            process.exit(0);
+          }
           const clean = {
             ok: true,
             ipos: raw.ipos,
@@ -43,7 +50,7 @@ jobs:
             source: 'Xflot public IPO API'
           };
           fs.writeFileSync('ipo-data.json', JSON.stringify(clean));
-          console.log('Validated IPO records:', clean.ipos.length);
+          console.log('Validated and changed IPO records:', clean.ipos.length);
           NODE
 
       - name: Publish snapshot to GitHub Pages
